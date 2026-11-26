@@ -2,9 +2,9 @@ singleton
 
 var console = Console()
 var _sites = List<String>()
-var _counts = List<Integer>()
+var _counts = List<Long>()
 var _newest = -1
-var _lines = 0
+var _lines: Long = 0
 
 func failed(site: String, streams: Boolean) {
     if streams {
