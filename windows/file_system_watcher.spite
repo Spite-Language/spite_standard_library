@@ -111,12 +111,12 @@ var file_names = List<String>()
 var _backup_semantics_and_overlapped_flags = 1107296256
 var _io_incomplete_error = 996
 
-func watch_folder(path: Path): Boolean {
+func _watch_folder(path: Path): Boolean {
     var written = path.written
     return _open_watch(written, written, "")
 }
 
-func watch_file(file_path: Path): Boolean {
+func _watch_file(file_path: Path): Boolean {
     var path = file_path.written
     var cut = path.length()
     var found = false
