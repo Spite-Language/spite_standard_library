@@ -31,6 +31,10 @@ func get_parent(): Path {
         return _parent_on_a_volume(opening)
     }
     var parts = _text.split("/")
+    var last = parts.last()
+    if last and last == ".." {
+        return _climbed_once_more()
+    }
     var parent = Path()
     fallback parts.count() > 1
     crash parts.remove_last()
@@ -43,6 +47,13 @@ func get_parent(): Path {
     parent._text = kept
     parent._written = parent._opened(kept)
     return parent
+}
+
+func _climbed_once_more(): Path {
+    var climbed = Path()
+    climbed._text = "{_text}/.."
+    climbed._written = climbed._text
+    return climbed
 }
 
 func get_written(): String {
