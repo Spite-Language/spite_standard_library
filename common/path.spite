@@ -37,9 +37,11 @@ func get_parent(): Path {
     var kept = parts.join("/")
     if kept.is_empty() {
         parent._text = "/"
+        parent._written = "/"
         return parent
     }
     parent._text = kept
+    parent._written = parent._opened(kept)
     return parent
 }
 
@@ -63,8 +65,16 @@ func joined(other: Path): Path {
     var together = "{_text}/{other._text}"
     var made = Path()
     made._text = made._normalised(together)
-    made._written = together
+    made._written = made._opened(made._text)
     return made
+}
+
+func _opened(tidied: String): String {
+    var is_a_bare_drive = tidied.length() == 2 and tidied.byte_at(1) == 58
+    if is_a_bare_drive {
+        return "{tidied}/"
+    }
+    return tidied
 }
 
 func equals(other: Path): Boolean {
@@ -180,6 +190,7 @@ func _parent_on_a_volume(opening: String): Path {
         var kept = parts.join("/")
         parent._text = "{opening}{kept}"
     }
+    parent._written = parent._text
     return parent
 }
 
