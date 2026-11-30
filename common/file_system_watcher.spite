@@ -15,8 +15,8 @@ func watch_for_changes(target: Target): Boolean {
         fallback not target_path.is_on_a_volume
     }
     switch target {
-        Directory: return watch_folder(target_path)
-        File: return watch_file(target_path)
+        Directory: return _watch_folder(target_path)
+        File: return _watch_file(target_path)
     }
 }
 
