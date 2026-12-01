@@ -199,7 +199,7 @@ func _arguments(): List<String> {
 }
 
 func _loads_the_common_library() {
-    load "../common"
+    load "../../common"
 }
 
 func _sleep_for(milliseconds: Long) {
