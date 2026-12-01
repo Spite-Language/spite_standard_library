@@ -20,6 +20,9 @@ var _writes: List<Spite.AttributeDeclaration>
 var _signature: String
 var _source: String
 var _source_path: String
+var _calls: List<Spite.FunctionDeclaration>
+var _called_by: List<Spite.FunctionDeclaration>
+var _has_calls: Boolean
 
 func FunctionDeclaration(
     starting_name: String,
@@ -37,6 +40,9 @@ func FunctionDeclaration(
     starting_signature: String,
     starting_source: String,
     starting_source_path: String,
+    starting_calls: List<Spite.FunctionDeclaration>,
+    starting_called_by: List<Spite.FunctionDeclaration>,
+    starting_has_calls: Boolean,
 ) {
     _name = starting_name
     _hole = starting_hole
@@ -53,6 +59,9 @@ func FunctionDeclaration(
     _signature = starting_signature
     _source = starting_source
     _source_path = starting_source_path
+    _calls = starting_calls
+    _called_by = starting_called_by
+    _has_calls = starting_has_calls
 }
 
 func get_name(): String {
@@ -93,6 +102,18 @@ func get_reads(): List<Spite.AttributeDeclaration> {
 func get_writes(): List<Spite.AttributeDeclaration> {
     crash _has_reach
     return _writes
+}
+
+# https://github.com/Spite-Language/spite_documentation/blob/master/reflection.md#who-calls-whom
+func get_calls(): List<Spite.FunctionDeclaration> {
+    crash _has_calls
+    return _calls
+}
+
+# https://github.com/Spite-Language/spite_documentation/blob/master/reflection.md#who-calls-whom
+func get_called_by(): List<Spite.FunctionDeclaration> {
+    crash _has_calls
+    return _called_by
 }
 
 func get_source(): String {
