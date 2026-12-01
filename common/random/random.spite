@@ -103,6 +103,13 @@ func integer_between(low: Integer, high: Integer): Integer {
     return answer
 }
 
+func random_list_item(items: List<Console.Debuggable>): Console.Debuggable? {
+    fallback not items.is_empty()
+    var last = items.count() - 1
+    var place = integer_between(0, last)
+    return items[place]
+}
+
 func weighted_index(weights: List<Float>): Integer {
     var total = 0.0
     var place = 0
