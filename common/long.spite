@@ -34,6 +34,25 @@ func Long(from: String): Long? {
     return 0 - value
 }
 
+# https://github.com/Spite-Language/spite_documentation/blob/master/values_and_types.md#the-casts-between-numbers
+func Long(from: Tiny): Long?
+
+func Long(from: Byte): Long?
+
+func Long(from: Short): Long?
+
+func Long(from: UnsignedShort): Long?
+
+func Long(from: Integer): Long?
+
+func Long(from: UnsignedInteger): Long?
+
+func Long(from: UnsignedLong): Long?
+
+func Long(from: Float): Long?
+
+func Long(from: Double): Long?
+
 func Largest(): Long {
     return 9223372036854775807
 }

@@ -38,7 +38,7 @@ func _parse(): $value_type {
         return _read_text()
     } else if $value_type == Boolean {
         return _read_boolean()
-    } else if $value_type.is_number {
+    } else if $value_type.satisfies_type(Number) {
         return _parse_number()
     } else if $value_type == Enum {
         return _read_enum()

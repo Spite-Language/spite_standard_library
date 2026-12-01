@@ -14,6 +14,25 @@ func Integer(from: String): Integer? {
     return value
 }
 
+# https://github.com/Spite-Language/spite_documentation/blob/master/values_and_types.md#the-casts-between-numbers
+func Integer(from: Tiny): Integer?
+
+func Integer(from: Byte): Integer?
+
+func Integer(from: Short): Integer?
+
+func Integer(from: UnsignedShort): Integer?
+
+func Integer(from: UnsignedInteger): Integer?
+
+func Integer(from: Long): Integer?
+
+func Integer(from: UnsignedLong): Integer?
+
+func Integer(from: Float): Integer?
+
+func Integer(from: Double): Integer?
+
 func Largest(): Integer {
     return 2147483647
 }

@@ -94,8 +94,10 @@ func less_than(other: Integer): Boolean {
 }
 ```
 
-A conversion answers the value in the other type, and the language checks it: a value that does not fit
-the narrower type stops the program instead of wrapping. A `Boolean` is one byte read the same way.
+Each number class declares a cast from each of the other nine, which the compiler makes one machine
+conversion: a value that does not fit the narrower type answers `null` instead of wrapping
+([the casts between numbers](https://github.com/Spite-Language/spite_documentation/blob/master/values_and_types.md#the-casts-between-numbers)).
+A `Boolean` is one byte read the same way.
 
 The widths are the ones the language has: `Tiny` and `Byte` are one byte, `Short` and `UnsignedShort`
 two, `Integer` and `UnsignedInteger` four, `Long` and `UnsignedLong` eight, and `Float` four and

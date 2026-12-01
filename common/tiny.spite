@@ -14,6 +14,25 @@ func Tiny(from: String): Tiny? {
     return value
 }
 
+# https://github.com/Spite-Language/spite_documentation/blob/master/values_and_types.md#the-casts-between-numbers
+func Tiny(from: Byte): Tiny?
+
+func Tiny(from: Short): Tiny?
+
+func Tiny(from: UnsignedShort): Tiny?
+
+func Tiny(from: Integer): Tiny?
+
+func Tiny(from: UnsignedInteger): Tiny?
+
+func Tiny(from: Long): Tiny?
+
+func Tiny(from: UnsignedLong): Tiny?
+
+func Tiny(from: Float): Tiny?
+
+func Tiny(from: Double): Tiny?
+
 func Largest(): Tiny {
     return 127
 }

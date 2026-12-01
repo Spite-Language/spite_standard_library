@@ -24,6 +24,25 @@ func Float(from: String): Float? {
     return _decimal_of(text, no_end)
 }
 
+# https://github.com/Spite-Language/spite_documentation/blob/master/values_and_types.md#the-casts-between-numbers
+func Float(from: Tiny): Float?
+
+func Float(from: Byte): Float?
+
+func Float(from: Short): Float?
+
+func Float(from: UnsignedShort): Float?
+
+func Float(from: Integer): Float?
+
+func Float(from: UnsignedInteger): Float?
+
+func Float(from: Long): Float?
+
+func Float(from: UnsignedLong): Float?
+
+func Float(from: Double): Float?
+
 func Pi(): Float {
     return 3.1415927
 }

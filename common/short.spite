@@ -14,6 +14,25 @@ func Short(from: String): Short? {
     return value
 }
 
+# https://github.com/Spite-Language/spite_documentation/blob/master/values_and_types.md#the-casts-between-numbers
+func Short(from: Tiny): Short?
+
+func Short(from: Byte): Short?
+
+func Short(from: UnsignedShort): Short?
+
+func Short(from: Integer): Short?
+
+func Short(from: UnsignedInteger): Short?
+
+func Short(from: Long): Short?
+
+func Short(from: UnsignedLong): Short?
+
+func Short(from: Float): Short?
+
+func Short(from: Double): Short?
+
 func Largest(): Short {
     return 32767
 }

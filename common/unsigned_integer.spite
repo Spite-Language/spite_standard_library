@@ -14,6 +14,25 @@ func UnsignedInteger(from: String): UnsignedInteger? {
     return value
 }
 
+# https://github.com/Spite-Language/spite_documentation/blob/master/values_and_types.md#the-casts-between-numbers
+func UnsignedInteger(from: Tiny): UnsignedInteger?
+
+func UnsignedInteger(from: Byte): UnsignedInteger?
+
+func UnsignedInteger(from: Short): UnsignedInteger?
+
+func UnsignedInteger(from: UnsignedShort): UnsignedInteger?
+
+func UnsignedInteger(from: Integer): UnsignedInteger?
+
+func UnsignedInteger(from: Long): UnsignedInteger?
+
+func UnsignedInteger(from: UnsignedLong): UnsignedInteger?
+
+func UnsignedInteger(from: Float): UnsignedInteger?
+
+func UnsignedInteger(from: Double): UnsignedInteger?
+
 func Largest(): UnsignedInteger {
     return 4294967295
 }

@@ -29,6 +29,25 @@ func UnsignedLong(from: String): UnsignedLong? {
     return value
 }
 
+# https://github.com/Spite-Language/spite_documentation/blob/master/values_and_types.md#the-casts-between-numbers
+func UnsignedLong(from: Tiny): UnsignedLong?
+
+func UnsignedLong(from: Byte): UnsignedLong?
+
+func UnsignedLong(from: Short): UnsignedLong?
+
+func UnsignedLong(from: UnsignedShort): UnsignedLong?
+
+func UnsignedLong(from: Integer): UnsignedLong?
+
+func UnsignedLong(from: UnsignedInteger): UnsignedLong?
+
+func UnsignedLong(from: Long): UnsignedLong?
+
+func UnsignedLong(from: Float): UnsignedLong?
+
+func UnsignedLong(from: Double): UnsignedLong?
+
 func Largest(): UnsignedLong {
     var every_bit: Long = -1
     return every_bit.bits_as_unsigned()
