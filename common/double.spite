@@ -20,6 +20,25 @@ func Double(from: String): Double? {
     return _decimal_of(text, no_end)
 }
 
+# https://github.com/Spite-Language/spite_documentation/blob/master/values_and_types.md#the-casts-between-numbers
+func Double(from: Tiny): Double?
+
+func Double(from: Byte): Double?
+
+func Double(from: Short): Double?
+
+func Double(from: UnsignedShort): Double?
+
+func Double(from: Integer): Double?
+
+func Double(from: UnsignedInteger): Double?
+
+func Double(from: Long): Double?
+
+func Double(from: UnsignedLong): Double?
+
+func Double(from: Float): Double?
+
 func Pi(): Double {
     return 3.141592653589793
 }

@@ -18,6 +18,25 @@ func UnsignedShort(from: String): UnsignedShort? {
     return value
 }
 
+# https://github.com/Spite-Language/spite_documentation/blob/master/values_and_types.md#the-casts-between-numbers
+func UnsignedShort(from: Tiny): UnsignedShort?
+
+func UnsignedShort(from: Byte): UnsignedShort?
+
+func UnsignedShort(from: Short): UnsignedShort?
+
+func UnsignedShort(from: Integer): UnsignedShort?
+
+func UnsignedShort(from: UnsignedInteger): UnsignedShort?
+
+func UnsignedShort(from: Long): UnsignedShort?
+
+func UnsignedShort(from: UnsignedLong): UnsignedShort?
+
+func UnsignedShort(from: Float): UnsignedShort?
+
+func UnsignedShort(from: Double): UnsignedShort?
+
 func Largest(): UnsignedShort {
     return 65535
 }

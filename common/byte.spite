@@ -14,6 +14,25 @@ func Byte(from: String): Byte? {
     return value
 }
 
+# https://github.com/Spite-Language/spite_documentation/blob/master/values_and_types.md#the-casts-between-numbers
+func Byte(from: Tiny): Byte?
+
+func Byte(from: Short): Byte?
+
+func Byte(from: UnsignedShort): Byte?
+
+func Byte(from: Integer): Byte?
+
+func Byte(from: UnsignedInteger): Byte?
+
+func Byte(from: Long): Byte?
+
+func Byte(from: UnsignedLong): Byte?
+
+func Byte(from: Float): Byte?
+
+func Byte(from: Double): Byte?
+
 func Largest(): Byte {
     return 255
 }
