@@ -330,7 +330,6 @@ func call_text(table: Long, index: Long): String {
 func _module_handle(name: Long): Long {
     var kernel = DynamicLibrary(
         "kernel32.dll",
-        "",
         {
             "module_handle": DynamicLibrary.FunctionDeclaration(
                 "GetModuleHandleA",
@@ -349,7 +348,6 @@ func _module_handle(name: Long): Long {
 func _module_handle_ex(flags: Integer, address: Long, room: Buffer): Integer {
     var kernel = DynamicLibrary(
         "kernel32.dll",
-        "",
         {
             "module_handle_ex": DynamicLibrary.FunctionDeclaration(
                 "GetModuleHandleExA",
@@ -372,7 +370,6 @@ func _module_handle_ex(flags: Integer, address: Long, room: Buffer): Integer {
 func _module_file_name(module: Long): String {
     var kernel = DynamicLibrary(
         "kernel32.dll",
-        "",
         {
             "module_file_name": DynamicLibrary.FunctionDeclaration(
                 "GetModuleFileNameA",
@@ -395,7 +392,6 @@ func _module_file_name(module: Long): String {
 func _standard_handle(kind: Integer): Long {
     var kernel = DynamicLibrary(
         "kernel32.dll",
-        "",
         {
             "standard_handle": DynamicLibrary.FunctionDeclaration(
                 "GetStdHandle",
@@ -414,7 +410,6 @@ func _standard_handle(kind: Integer): Long {
 func _write_file(handle: Long, text: String, length: Integer, written: Buffer, overlapped: Long) {
     var kernel = DynamicLibrary(
         "kernel32.dll",
-        "",
         {
             "write_file": DynamicLibrary.FunctionDeclaration(
                 "WriteFile",
@@ -449,7 +444,6 @@ func _create_file(
 ): Long {
     var kernel = DynamicLibrary(
         "kernel32.dll",
-        "",
         {
             "create_file": DynamicLibrary.FunctionDeclaration(
                 "CreateFileA",
@@ -480,7 +474,6 @@ func _create_file(
 func _file_size(handle: Long, high: Long): Integer {
     var kernel = DynamicLibrary(
         "kernel32.dll",
-        "",
         {
             "file_size": DynamicLibrary.FunctionDeclaration(
                 "GetFileSize",
@@ -501,7 +494,6 @@ func _file_size(handle: Long, high: Long): Integer {
 func _close_handle(handle: Long) {
     var kernel = DynamicLibrary(
         "kernel32.dll",
-        "",
         {
             "close_handle": DynamicLibrary.FunctionDeclaration(
                 "CloseHandle",
@@ -520,7 +512,6 @@ func _close_handle(handle: Long) {
 func _read_file(handle: Long, room: Buffer, size: Integer, read: Buffer, overlapped: Long) {
     var kernel = DynamicLibrary(
         "kernel32.dll",
-        "",
         {
             "read_file": DynamicLibrary.FunctionDeclaration(
                 "ReadFile",

@@ -1,6 +1,5 @@
 var _sockets = DynamicLibrary(
     "ws2_32.dll",
-    "",
     {
         "socket_startup": DynamicLibrary.FunctionDeclaration(
             "WSAStartup",

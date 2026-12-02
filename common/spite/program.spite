@@ -2,7 +2,6 @@ singleton
 
 var _library = DynamicLibrary(
     "ucrtbase.dll",
-    "",
     {
         "exit": DynamicLibrary.FunctionDeclaration("exit", [DynamicLibrary.Argument("code", Integer)], Nothing),
     },

@@ -5,7 +5,6 @@ type ReadRoom {
 
 var library = DynamicLibrary(
     "ucrtbase.dll",
-    "",
     {
         "close_handle": DynamicLibrary.FunctionDeclaration(
             "fclose",
@@ -73,7 +72,6 @@ var library = DynamicLibrary(
 )
 var kernel = DynamicLibrary(
     "kernel32.dll",
-    "",
     {
         "file_attributes": DynamicLibrary.FunctionDeclaration(
             "GetFileAttributesW",

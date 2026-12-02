@@ -1,6 +1,5 @@
 var _crypt = DynamicLibrary(
     "bcrypt.dll",
-    "",
     {
         "generate_random": DynamicLibrary.FunctionDeclaration(
             "BCryptGenRandom",

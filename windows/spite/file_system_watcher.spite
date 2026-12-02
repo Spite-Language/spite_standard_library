@@ -1,6 +1,5 @@
 var kernel = DynamicLibrary(
     "kernel32.dll",
-    "",
     {
         "create_file": DynamicLibrary.FunctionDeclaration(
             "CreateFileW",

@@ -1,6 +1,5 @@
 var kernel = DynamicLibrary(
     "kernel32.dll",
-    "",
     {
         "file_attributes": DynamicLibrary.FunctionDeclaration(
             "GetFileAttributesW",

@@ -1,6 +1,5 @@
 var kernel = DynamicLibrary(
     "kernel32.dll",
-    "",
     {
         "standard_handle": DynamicLibrary.FunctionDeclaration(
             "GetStdHandle",
@@ -91,7 +90,6 @@ var kernel = DynamicLibrary(
 )
 var runtime = DynamicLibrary(
     "ucrtbase.dll",
-    "",
     {
         "open_file": DynamicLibrary.FunctionDeclaration(
             "_open",

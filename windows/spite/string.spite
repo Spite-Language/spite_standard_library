@@ -77,7 +77,6 @@ func _to_wide(): Buffer {
 func _start_sockets(version: Integer, information: Buffer) {
     var sockets = DynamicLibrary(
         "ws2_32.dll",
-        "",
         {
             "start_sockets": DynamicLibrary.FunctionDeclaration(
                 "WSAStartup",
@@ -98,7 +97,6 @@ func _start_sockets(version: Integer, information: Buffer) {
 func _address_information(node: String, service: Long, hints: Buffer, found: Buffer): Integer {
     var sockets = DynamicLibrary(
         "ws2_32.dll",
-        "",
         {
             "address_information": DynamicLibrary.FunctionDeclaration(
                 "getaddrinfo",
@@ -123,7 +121,6 @@ func _address_information(node: String, service: Long, hints: Buffer, found: Buf
 func _copy_memory(destination: Buffer, source: Long, size: Long) {
     var memory_library = DynamicLibrary(
         "ucrtbase.dll",
-        "",
         {
             "copy_memory": DynamicLibrary.FunctionDeclaration(
                 "memcpy",
@@ -146,7 +143,6 @@ func _copy_memory(destination: Buffer, source: Long, size: Long) {
 func _free_address_information(first: Long) {
     var sockets = DynamicLibrary(
         "ws2_32.dll",
-        "",
         {
             "free_address_information": DynamicLibrary.FunctionDeclaration(
                 "freeaddrinfo",
@@ -172,7 +168,6 @@ func _measured_multi_byte_to_wide_character(
 ): Integer {
     var kernel = DynamicLibrary(
         "kernel32.dll",
-        "",
         {
             "measured_multi_byte_to_wide_character": DynamicLibrary.FunctionDeclaration(
                 "MultiByteToWideChar",
@@ -208,7 +203,6 @@ func _multi_byte_to_wide_character(
 ): Integer {
     var kernel = DynamicLibrary(
         "kernel32.dll",
-        "",
         {
             "multi_byte_to_wide_character": DynamicLibrary.FunctionDeclaration(
                 "MultiByteToWideChar",
