@@ -1,0 +1,294 @@
+# https://github.com/Spite-Language/spite_documentation/blob/master/markup.md#a-tree-the-language-keeps
+
+type Placed {
+    node: Node
+}
+
+type Keyed {
+    node: Node
+    key: String
+}
+
+var _owner: Placed? = null
+var _parent: Node? = null
+var _children = List<Placed>()
+var _watchers: Observer<Node>? = null
+
+func _held_by(owner: Placed) {
+    _owner = owner
+}
+
+func get_parent(): Placed? {
+    fallback _parent
+    return _parent._owner
+}
+
+func get_children(): List<Placed> {
+    return _children.copy()
+}
+
+func get_root(): Placed? {
+    var top = this
+    var above = _parent
+    while above {
+        top = above
+        above = above._parent
+    }
+    return top._owner
+}
+
+func closest(wanted: Spite.Class): Placed? {
+    var above = _parent
+    while above {
+        var owner = above._owner
+        if owner and owner.class == wanted {
+            return owner
+        }
+        above = above._parent
+    }
+    return null
+}
+
+func parents(wanted: Spite.Class): List<Placed> {
+    var found = List<wanted>()
+    var above = _parent
+    while above {
+        var owner = above._owner
+        if owner and owner.class == wanted {
+            found.append(owner)
+        }
+        above = above._parent
+    }
+    return found
+}
+
+func children_of(wanted: Spite.Class): List<Placed> {
+    var found = List<wanted>()
+    var index = 0
+    while index < _children.count() {
+        var child = _children[index]
+        crash child
+        if child.class == wanted {
+            found.append(child)
+        }
+        index = index + 1
+    }
+    return found
+}
+
+func find(wanted: Spite.Class): List<Placed> {
+    var found = List<wanted>()
+    var below = _below()
+    var index = 0
+    while index < below.count() {
+        var owner = below[index]
+        crash owner
+        if owner.class == wanted {
+            found.append(owner)
+        }
+        index = index + 1
+    }
+    return found
+}
+
+func find_first(wanted: Spite.Class): Placed? {
+    var below = _below()
+    var index = 0
+    while index < below.count() {
+        var owner = below[index]
+        crash owner
+        if owner.class == wanted {
+            return owner
+        }
+        index = index + 1
+    }
+    return null
+}
+
+func find_key(key: String): Placed? {
+    var below = _below()
+    var index = 0
+    while index < below.count() {
+        var owner = below[index]
+        var owner_key = _key_of(owner)
+        if owner_key == key {
+            return owner
+        }
+        index = index + 1
+    }
+    return null
+}
+
+func _key_of(owner: Placed): String? {
+    fallback owner.class.satisfies_type(Keyed)
+    return owner.key
+}
+
+func get_index(): Integer? {
+    fallback _parent
+    return _parent._place_of(this)
+}
+
+func get_siblings(): List<Placed> {
+    var found = List<Placed>()
+    fallback _parent
+    var index = 0
+    while index < _parent._children.count() {
+        var child = _parent._children[index]
+        if child.node !== this {
+            found.append(child)
+        }
+        index = index + 1
+    }
+    return found
+}
+
+func get_next(): Placed? {
+    fallback _parent
+    var place = _parent._place_of(this)
+    crash place
+    return _parent._children[place + 1]
+}
+
+func get_previous(): Placed? {
+    fallback _parent
+    var place = _parent._place_of(this)
+    crash place
+    fallback place > 0
+    return _parent._children[place - 1]
+}
+
+func contains(other: Placed): Boolean {
+    var above = other.node._parent
+    while above {
+        if above === this {
+            return true
+        }
+        above = above._parent
+    }
+    return false
+}
+
+func get_inside_tree(): Boolean {
+    return _parent or not _children.is_empty()
+}
+
+func append(child: Placed) {
+    var end = _children.count()
+    insert(child, end)
+}
+
+func insert(child: Placed, index: Integer) {
+    var placed = child.node
+    crash placed !== this
+    crash not placed._is_above(this)
+    placed.remove()
+    placed._parent = this
+    _children.insert(index, child)
+    placed._tell_the_move()
+}
+
+func remove() {
+    var above = _parent
+    fallback above
+    var place = above._place_of(this)
+    crash place
+    above._children.remove_at(place)
+    _parent = null
+    above._tell_up()
+    _tell_down()
+}
+
+func _watch_changes(heard: Spite.Function<Node, Nothing>) {
+    if not _watchers {
+        _watchers = Observer<Node>()
+    }
+    crash _watchers
+    _watchers.subscribe(heard)
+}
+
+func _unwatch_changes(heard: Spite.Function<Node, Nothing>) {
+    fallback _watchers
+    _watchers.unsubscribe(heard)
+}
+
+func _tell_the_move() {
+    if _parent {
+        _parent._tell_up()
+    }
+    _tell_down()
+}
+
+func _tell_up() {
+    var told: Node? = this
+    while told {
+        told._tell()
+        told = told._parent
+    }
+}
+
+func _tell_down() {
+    var waiting = List<Node>()
+    waiting.append(this)
+    while not waiting.is_empty() {
+        var next_node = waiting.remove_last()
+        crash next_node
+        next_node._tell()
+        var index = 0
+        while index < next_node._children.count() {
+            var child = next_node._children[index]
+            waiting.append(child.node)
+            index = index + 1
+        }
+    }
+}
+
+func _tell() {
+    fallback _watchers
+    _watchers.notify(this)
+}
+
+func _is_above(other: Node): Boolean {
+    var above: Node? = other
+    while above {
+        if above === this {
+            return true
+        }
+        above = above._parent
+    }
+    return false
+}
+
+func _place_of(child: Node): Integer? {
+    var index = 0
+    while index < _children.count() {
+        var held = _children[index]
+        if held.node === child {
+            return index
+        }
+        index = index + 1
+    }
+    return null
+}
+
+func _below(): List<Placed> {
+    var below = List<Placed>()
+    var waiting = List<Node>()
+    waiting.append(this)
+    while not waiting.is_empty() {
+        var next_node = waiting.remove_last()
+        crash next_node
+        if next_node !== this {
+            crash next_node._owner
+            below.append(next_node._owner)
+        }
+        var index = next_node._children.count() - 1
+        while index >= 0 {
+            var child = next_node._children[index]
+            crash child
+            waiting.append(child.node)
+            index = index - 1
+        }
+    }
+    return below
+}
