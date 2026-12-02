@@ -36,7 +36,6 @@ func _wide_characters_before_zero(at: Integer, most: Integer): Integer {
 func _utf8_of_wide(code_page: Integer, flags: Integer, wide: Buffer, characters: Integer): Utf8Room? {
     var kernel = DynamicLibrary(
         "kernel32.dll",
-        "",
         {
             "utf8_of_wide": DynamicLibrary.FunctionDeclaration(
                 "WideCharToMultiByte",

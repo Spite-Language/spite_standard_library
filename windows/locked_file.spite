@@ -1,6 +1,5 @@
 var kernel = DynamicLibrary(
     "kernel32.dll",
-    "",
     {
         "lock_file": DynamicLibrary.FunctionDeclaration(
             "LockFileEx",

@@ -1,6 +1,5 @@
 var _icu = DynamicLibrary(
     "icu.dll",
-    "",
     {
         "close_calendar": DynamicLibrary.FunctionDeclaration(
             "ucal_close",

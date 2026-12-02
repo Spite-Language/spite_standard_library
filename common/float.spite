@@ -425,7 +425,6 @@ func _as_unsigned_long(): UnsignedLong {
 func _decimal_of(text: String, end: Long): Float {
     var library = DynamicLibrary(
         "ucrtbase.dll",
-        "",
         {
             "decimal_of": DynamicLibrary.FunctionDeclaration(
                 "strtof",

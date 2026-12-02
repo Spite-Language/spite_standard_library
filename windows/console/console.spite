@@ -1,6 +1,5 @@
 var kernel = DynamicLibrary(
     "kernel32.dll",
-    "",
     {
         "standard_handle": DynamicLibrary.FunctionDeclaration(
             "GetStdHandle",

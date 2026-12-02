@@ -1,11 +1,18 @@
 var _name: String
 var _name_with_outer_classes: String
 var _owner: Spite.Class = Nothing
+var _attributes: Dictionary<String, Spite.AttributeDeclaration>
 
-func Type(starting_name: String, starting_name_with_outer_classes: String, starting_owner: Spite.Class) {
+func Type(
+    starting_name: String,
+    starting_name_with_outer_classes: String,
+    starting_owner: Spite.Class,
+    starting_attributes: Dictionary<String, Spite.AttributeDeclaration>,
+) {
     _name = starting_name
     _name_with_outer_classes = starting_name_with_outer_classes
     _owner = starting_owner
+    _attributes = starting_attributes
 }
 
 func get_name(): String {
@@ -18,6 +25,10 @@ func get_name_with_outer_classes(): String {
 
 func get_owner(): Spite.Class {
     return _owner
+}
+
+func get_attributes(): Dictionary<String, Spite.AttributeDeclaration> {
+    return _attributes
 }
 
 func equals(other: Type): Boolean {

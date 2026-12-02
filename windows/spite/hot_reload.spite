@@ -5,7 +5,6 @@ type ChunkRoom {
 
 var kernel = DynamicLibrary(
     "kernel32.dll",
-    "",
     {
         "virtual_allocate": DynamicLibrary.FunctionDeclaration(
             "VirtualAlloc",
@@ -55,7 +54,6 @@ var kernel = DynamicLibrary(
 )
 var runtime = DynamicLibrary(
     "ucrtbase.dll",
-    "",
     {
         "open_pipe": DynamicLibrary.FunctionDeclaration(
             "_popen",

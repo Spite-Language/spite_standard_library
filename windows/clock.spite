@@ -1,6 +1,5 @@
 var kernel = DynamicLibrary(
     "kernel32.dll",
-    "",
     {
         "query_performance_frequency": DynamicLibrary.FunctionDeclaration(
             "QueryPerformanceFrequency",

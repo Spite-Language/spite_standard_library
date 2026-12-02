@@ -5,7 +5,6 @@ type WideRoom {
 
 var kernel = DynamicLibrary(
     "kernel32.dll",
-    "",
     {
         "sleep_for": DynamicLibrary.FunctionDeclaration(
             "Sleep",
