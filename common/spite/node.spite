@@ -19,9 +19,8 @@ func _held_by(owner: Placed) {
 }
 
 func get_parent(): Placed? {
-    var above = _parent
-    fallback above
-    return above._owner
+    fallback _parent
+    return _parent._owner
 }
 
 func get_children(): List<Placed> {
@@ -111,12 +110,18 @@ func find_key(key: String): Placed? {
     var index = 0
     while index < below.count() {
         var owner = below[index]
-        if owner.class.satisfies_type(Keyed) and owner.key == key {
+        var owner_key = _key_of(owner)
+        if owner_key == key {
             return owner
         }
         index = index + 1
     }
     return null
+}
+
+func _key_of(owner: Placed): String? {
+    fallback owner.class.satisfies_type(Keyed)
+    return owner.key
 }
 
 func get_index(): Integer? {
@@ -126,12 +131,10 @@ func get_index(): Integer? {
 
 func get_siblings(): List<Placed> {
     var found = List<Placed>()
-    var above = _parent
-    fallback above
+    fallback _parent
     var index = 0
-    while index < above._children.count() {
-        var child = above._children[index]
-        crash child
+    while index < _parent._children.count() {
+        var child = _parent._children[index]
         if child.node !== this {
             found.append(child)
         }
