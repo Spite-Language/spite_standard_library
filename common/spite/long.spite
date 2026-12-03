@@ -10,7 +10,7 @@ func Long(from: Null): Long? {
 
 func Long(from: String): Long? {
     var text = from.trim()
-    var size = text._length
+    var size = text.length()
     var index = 0
     var negative = false
     if size > 0 and (text.byte_at(0) == 45 or text.byte_at(0) == 43) {
