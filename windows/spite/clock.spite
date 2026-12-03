@@ -1,29 +1,10 @@
-var kernel = DynamicLibrary(
-    "kernel32.dll",
-    {
-        "query_performance_frequency": DynamicLibrary.FunctionDeclaration(
-            "QueryPerformanceFrequency",
-            [
-                DynamicLibrary.Argument("frequency", Buffer),
-            ],
-            Nothing,
-        ),
-        "query_performance_counter": DynamicLibrary.FunctionDeclaration(
-            "QueryPerformanceCounter",
-            [
-                DynamicLibrary.Argument("counter", Buffer),
-            ],
-            Nothing,
-        ),
-        "system_time_as_file_time": DynamicLibrary.FunctionDeclaration(
-            "GetSystemTimeAsFileTime",
-            [
-                DynamicLibrary.Argument("time", Buffer),
-            ],
-            Nothing,
-        ),
-    },
-)
+type Kernel32 {
+    query_performance_frequency: Function<Buffer, Nothing>
+    query_performance_counter: Function<Buffer, Nothing>
+    system_time_as_file_time: Function<Buffer, Nothing>
+}
+
+var kernel = DynamicLibrary<Kernel32>("kernel32.dll")
 var _ticks_per_second: Long = 1
 var _reading = Buffer(8)
 var _seconds_from_1601_to_1970: Long = 11644473600
@@ -56,19 +37,13 @@ func now(): Instant {
 }
 
 func _query_performance_frequency(frequency: Buffer) {
-    var call = DynamicLibrary.Call(kernel.functions["query_performance_frequency"])
-    call.arguments["frequency"] = frequency
-    call.call()
+    kernel.query_performance_frequency(frequency)
 }
 
 func _query_performance_counter(counter: Buffer) {
-    var call = DynamicLibrary.Call(kernel.functions["query_performance_counter"])
-    call.arguments["counter"] = counter
-    call.call()
+    kernel.query_performance_counter(counter)
 }
 
 func _system_time_as_file_time(time: Buffer) {
-    var call = DynamicLibrary.Call(kernel.functions["system_time_as_file_time"])
-    call.arguments["time"] = time
-    call.call()
+    kernel.system_time_as_file_time(time)
 }

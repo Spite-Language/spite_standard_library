@@ -1,31 +1,10 @@
-var kernel = DynamicLibrary(
-    "kernel32.dll",
-    {
-        "standard_handle": DynamicLibrary.FunctionDeclaration(
-            "GetStdHandle",
-            [
-                DynamicLibrary.Argument("kind", Integer),
-            ],
-            Long,
-        ),
-        "console_mode": DynamicLibrary.FunctionDeclaration(
-            "GetConsoleMode",
-            [
-                DynamicLibrary.Argument("handle", Long),
-                DynamicLibrary.Argument("mode", Buffer),
-            ],
-            Integer,
-        ),
-        "set_console_mode": DynamicLibrary.FunctionDeclaration(
-            "SetConsoleMode",
-            [
-                DynamicLibrary.Argument("handle", Long),
-                DynamicLibrary.Argument("mode", Integer),
-            ],
-            Integer,
-        ),
-    },
-)
+type Kernel32 {
+    std_handle: Function<Integer, Long>
+    console_mode: Function<Long, Buffer, Integer>
+    set_console_mode: Function<Long, Integer, Integer>
+}
+
+var kernel = DynamicLibrary<Kernel32>("kernel32.dll")
 var input: Long = 0
 var _output_codes = 0
 var _error_codes = 0
@@ -135,21 +114,13 @@ func _escape_codes_turned_on(kind: Integer): Boolean {
 }
 
 func _standard_handle(kind: Integer): Long {
-    var call = DynamicLibrary.Call(kernel.functions["standard_handle"])
-    call.arguments["kind"] = kind
-    return call.call()
+    return kernel.std_handle(kind)
 }
 
 func _console_mode(handle: Long, mode: Buffer): Integer {
-    var call = DynamicLibrary.Call(kernel.functions["console_mode"])
-    call.arguments["handle"] = handle
-    call.arguments["mode"] = mode
-    return call.call()
+    return kernel.console_mode(handle, mode)
 }
 
 func _set_console_mode(handle: Long, mode: Integer): Integer {
-    var call = DynamicLibrary.Call(kernel.functions["set_console_mode"])
-    call.arguments["handle"] = handle
-    call.arguments["mode"] = mode
-    return call.call()
+    return kernel.set_console_mode(handle, mode)
 }

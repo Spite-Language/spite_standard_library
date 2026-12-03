@@ -3,53 +3,21 @@ type WideRoom {
     text: DynamicLibrary.WideText
 }
 
-var kernel = DynamicLibrary(
+type Kernel32 {
+    sleep: Function<Long, Nothing>
+    create_waitable_timer_ex: Function<Long, Long, Integer, Integer, Long>
+    close_handle: Function<Long, Nothing>
+    set_waitable_timer: Function<Long, Buffer, Integer, Long, Long, Integer, Integer>
+    wait_for_single_object: Function<Long, Integer, Integer>
+    command_line: Function<Long>
+    lstrlen: Function<Long, Integer>
+    lstrcpyn: Function<Buffer, Long, Integer, Nothing>
+}
+
+var kernel = DynamicLibrary<Kernel32>("kernel32.dll")
+var kernel_declared = DynamicLibrary(
     "kernel32.dll",
     {
-        "sleep_for": DynamicLibrary.FunctionDeclaration(
-            "Sleep",
-            [
-                DynamicLibrary.Argument("milliseconds", Long),
-            ],
-            Nothing,
-        ),
-        "create_waitable_timer": DynamicLibrary.FunctionDeclaration(
-            "CreateWaitableTimerExW",
-            [
-                DynamicLibrary.Argument("security", Long),
-                DynamicLibrary.Argument("name", Long),
-                DynamicLibrary.Argument("flags", Integer),
-                DynamicLibrary.Argument("access", Integer),
-            ],
-            Long,
-        ),
-        "close_handle": DynamicLibrary.FunctionDeclaration(
-            "CloseHandle",
-            [
-                DynamicLibrary.Argument("handle", Long),
-            ],
-            Nothing,
-        ),
-        "set_waitable_timer": DynamicLibrary.FunctionDeclaration(
-            "SetWaitableTimer",
-            [
-                DynamicLibrary.Argument("timer", Long),
-                DynamicLibrary.Argument("due", Buffer),
-                DynamicLibrary.Argument("period", Integer),
-                DynamicLibrary.Argument("completion", Long),
-                DynamicLibrary.Argument("argument", Long),
-                DynamicLibrary.Argument("resume", Integer),
-            ],
-            Integer,
-        ),
-        "wait_for_single_object": DynamicLibrary.FunctionDeclaration(
-            "WaitForSingleObject",
-            [
-                DynamicLibrary.Argument("handle", Long),
-                DynamicLibrary.Argument("milliseconds", Integer),
-            ],
-            Integer,
-        ),
         "current_directory": DynamicLibrary.FunctionDeclaration(
             "GetCurrentDirectoryW",
             [
@@ -75,23 +43,6 @@ var kernel = DynamicLibrary(
                 DynamicLibrary.RoomSize("size", Integer),
             ],
             Integer,
-        ),
-        "command_line_address": DynamicLibrary.FunctionDeclaration("GetCommandLineW", [], Long),
-        "wide_text_length": DynamicLibrary.FunctionDeclaration(
-            "lstrlenW",
-            [
-                DynamicLibrary.Argument("address", Long),
-            ],
-            Integer,
-        ),
-        "copy_wide_text": DynamicLibrary.FunctionDeclaration(
-            "lstrcpynW",
-            [
-                DynamicLibrary.Argument("room", Buffer),
-                DynamicLibrary.Argument("address", Long),
-                DynamicLibrary.Argument("length", Integer),
-            ],
-            Nothing,
         ),
     },
 )
@@ -132,14 +83,14 @@ func _wait_on_the_timer(timer: Long, milliseconds: Long) {
 }
 
 func working_directory(): String? {
-    var call = DynamicLibrary.Call(kernel.functions["current_directory"])
+    var call = DynamicLibrary.Call(kernel_declared.functions["current_directory"])
     var room = call.call()
     fallback room
     return room.text.to_string()
 }
 
 func executable_path(): String? {
-    var call = DynamicLibrary.Call(kernel.functions["module_file_name"])
+    var call = DynamicLibrary.Call(kernel_declared.functions["module_file_name"])
     call.arguments["module"] = 0
     var room = call.call()
     fallback room
@@ -148,7 +99,7 @@ func executable_path(): String? {
 
 func environment(name: String): String? {
     var wide_name = name._to_wide()
-    var call = DynamicLibrary.Call(kernel.functions["environment_variable"])
+    var call = DynamicLibrary.Call(kernel_declared.functions["environment_variable"])
     call.arguments["name"] = wide_name
     var room = call.call()
     fallback room
@@ -202,24 +153,15 @@ func _loads_the_common_library() {
 }
 
 func _sleep_for(milliseconds: Long) {
-    var call = DynamicLibrary.Call(kernel.functions["sleep_for"])
-    call.arguments["milliseconds"] = milliseconds
-    call.call()
+    kernel.sleep(milliseconds)
 }
 
 func _create_waitable_timer(security: Long, name: Long, flags: Integer, access: Integer): Long {
-    var call = DynamicLibrary.Call(kernel.functions["create_waitable_timer"])
-    call.arguments["security"] = security
-    call.arguments["name"] = name
-    call.arguments["flags"] = flags
-    call.arguments["access"] = access
-    return call.call()
+    return kernel.create_waitable_timer_ex(security, name, flags, access)
 }
 
 func _close_handle(handle: Long) {
-    var call = DynamicLibrary.Call(kernel.functions["close_handle"])
-    call.arguments["handle"] = handle
-    call.call()
+    kernel.close_handle(handle)
 }
 
 func _set_waitable_timer(
@@ -230,38 +172,21 @@ func _set_waitable_timer(
     argument: Long,
     resume: Integer,
 ): Integer {
-    var call = DynamicLibrary.Call(kernel.functions["set_waitable_timer"])
-    call.arguments["timer"] = timer
-    call.arguments["due"] = due
-    call.arguments["period"] = period
-    call.arguments["completion"] = completion
-    call.arguments["argument"] = argument
-    call.arguments["resume"] = resume
-    return call.call()
+    return kernel.set_waitable_timer(timer, due, period, completion, argument, resume)
 }
 
 func _wait_for_single_object(handle: Long, milliseconds: Integer): Integer {
-    var call = DynamicLibrary.Call(kernel.functions["wait_for_single_object"])
-    call.arguments["handle"] = handle
-    call.arguments["milliseconds"] = milliseconds
-    return call.call()
+    return kernel.wait_for_single_object(handle, milliseconds)
 }
 
 func _command_line_address(): Long {
-    var call = DynamicLibrary.Call(kernel.functions["command_line_address"])
-    return call.call()
+    return kernel.command_line()
 }
 
 func _wide_text_length(address: Long): Integer {
-    var call = DynamicLibrary.Call(kernel.functions["wide_text_length"])
-    call.arguments["address"] = address
-    return call.call()
+    return kernel.lstrlen(address)
 }
 
 func _copy_wide_text(room: Buffer, address: Long, length: Integer) {
-    var call = DynamicLibrary.Call(kernel.functions["copy_wide_text"])
-    call.arguments["room"] = room
-    call.arguments["address"] = address
-    call.arguments["length"] = length
-    call.call()
+    kernel.lstrcpyn(room, address, length)
 }
