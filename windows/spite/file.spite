@@ -3,6 +3,13 @@ type ReadRoom {
     bytes: DynamicLibrary.Bytes
 }
 
+type Kernel32 {
+    file_attributes: Function<Buffer, Integer>
+    move_file_ex: Function<Buffer, Buffer, Integer, Integer>
+    create_file: Function<Buffer, Integer, Integer, Long, Integer, Integer, Long, Long>
+    file_attributes_ex: Function<Buffer, Integer, Buffer, Integer>
+}
+
 var library = DynamicLibrary(
     "ucrtbase.dll",
     {
@@ -70,49 +77,7 @@ var library = DynamicLibrary(
         ),
     },
 )
-var kernel = DynamicLibrary(
-    "kernel32.dll",
-    {
-        "file_attributes": DynamicLibrary.FunctionDeclaration(
-            "GetFileAttributesW",
-            [
-                DynamicLibrary.Argument("path", Buffer),
-            ],
-            Integer,
-        ),
-        "move_file": DynamicLibrary.FunctionDeclaration(
-            "MoveFileExW",
-            [
-                DynamicLibrary.Argument("path", Buffer),
-                DynamicLibrary.Argument("new_path", Buffer),
-                DynamicLibrary.Argument("flags", Integer),
-            ],
-            Integer,
-        ),
-        "create_file": DynamicLibrary.FunctionDeclaration(
-            "CreateFileW",
-            [
-                DynamicLibrary.Argument("path", Buffer),
-                DynamicLibrary.Argument("access", Integer),
-                DynamicLibrary.Argument("sharing", Integer),
-                DynamicLibrary.Argument("security", Long),
-                DynamicLibrary.Argument("disposition", Integer),
-                DynamicLibrary.Argument("flags", Integer),
-                DynamicLibrary.Argument("template", Long),
-            ],
-            Long,
-        ),
-        "file_attributes_of": DynamicLibrary.FunctionDeclaration(
-            "GetFileAttributesExW",
-            [
-                DynamicLibrary.Argument("path", Buffer),
-                DynamicLibrary.Argument("level", Integer),
-                DynamicLibrary.Argument("data", Buffer),
-            ],
-            Integer,
-        ),
-    },
-)
+var kernel = DynamicLibrary<Kernel32>("kernel32.dll")
 var _hundred_nanoseconds_from_1601_to_1970: Long = 116444736000000000
 
 func exists(): Boolean {
@@ -243,9 +208,7 @@ func _modified_nanoseconds_since_1970(): Long? {
 }
 
 func _file_attributes(path: Buffer): Integer {
-    var call = DynamicLibrary.Call(kernel.functions["file_attributes"])
-    call.arguments["path"] = path
-    return call.call()
+    return kernel.file_attributes(path)
 }
 
 func _remove_file(path: Buffer): Integer {
@@ -255,11 +218,7 @@ func _remove_file(path: Buffer): Integer {
 }
 
 func _move_file(path: Buffer, new_path: Buffer, flags: Integer): Integer {
-    var call = DynamicLibrary.Call(kernel.functions["move_file"])
-    call.arguments["path"] = path
-    call.arguments["new_path"] = new_path
-    call.arguments["flags"] = flags
-    return call.call()
+    return kernel.move_file_ex(path, new_path, flags)
 }
 
 func _create_file(
@@ -271,15 +230,7 @@ func _create_file(
     flags: Integer,
     template: Long,
 ): Long {
-    var call = DynamicLibrary.Call(kernel.functions["create_file"])
-    call.arguments["path"] = path
-    call.arguments["access"] = access
-    call.arguments["sharing"] = sharing
-    call.arguments["security"] = security
-    call.arguments["disposition"] = disposition
-    call.arguments["flags"] = flags
-    call.arguments["template"] = template
-    return call.call()
+    return kernel.create_file(path, access, sharing, security, disposition, flags, template)
 }
 
 func _open_file(path: Buffer, mode: Buffer): Long {
@@ -308,9 +259,5 @@ func _write_text_items(text: String, size: Long, count: Long, handle: Long): Lon
 }
 
 func _file_attributes_of(path: Buffer, level: Integer, data: Buffer): Integer {
-    var call = DynamicLibrary.Call(kernel.functions["file_attributes_of"])
-    call.arguments["path"] = path
-    call.arguments["level"] = level
-    call.arguments["data"] = data
-    return call.call()
+    return kernel.file_attributes_ex(path, level, data)
 }
