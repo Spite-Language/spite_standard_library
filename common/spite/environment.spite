@@ -59,7 +59,7 @@ func _refuse_the_undeclared() {
 func _refuse_if_undeclared(argument: String) {
     if not argument.starts_with("--") {
         var first = "error: '{argument}' is given by position: every value on the command line is a named setting"
-        _console.error("{first}, like --name={argument}, declared in environment.spite as 'var name = \"\"'")
+        _console.error("{first}, like --name={argument}, declared in spite/environment.spite as 'var name = \"\"'")
         _program.exit(1)
     }
     fallback not _defers_the_undeclared
@@ -74,7 +74,7 @@ func _refuse_if_undeclared(argument: String) {
     var flag = name.replace("_", "-")
     var first = "error: '--{flag}' names no setting of Environment"
     _console.error(
-        "{first}: declare it in environment.spite, like 'var {name} = \"\"', and the program reads it as Environment().{name}",
+        "{first}: declare it in spite/environment.spite, like 'var {name} = \"\"', and the program reads it as Environment().{name}",
     )
     _program.exit(1)
 }
