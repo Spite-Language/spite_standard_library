@@ -117,13 +117,16 @@ func length(): Integer {
     return _length
 }
 
-func code_at(index: Integer): Integer {
+func _byte_at(index: Integer): Byte {
     return _buffer._read_byte_at(index)
 }
 ```
 
-A string reads the byte of its own room through the two methods the compiler writes, the way every
-class that holds a buffer does. The characters are added with `append_code`, and the text of another
+A string reaches its room only through a few private functions of its own: `_byte_at`, `_long_at` and
+`_unsigned_long_at` read, `_set_byte_at` writes, `_room_for` grows the room, and `_append_byte`,
+`_append_text`, `_append_part`, `_append_bytes` and `_appended_to` copy bytes in and out. Every other
+function of the string, and the dictionary's hashing and comparing of texts, goes through them, so how a
+text is held changes only there (spite_compiler#394). The characters are added with `append_code`, and the text of another
 string is added with `sum`, which is the way two strings are put together.
 
 A string compares itself with another through the characters, one at a time, and answers `equals`,

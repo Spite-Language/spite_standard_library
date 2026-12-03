@@ -10,7 +10,7 @@ func UnsignedLong(from: Null): UnsignedLong? {
 
 func UnsignedLong(from: String): UnsignedLong? {
     var text = from.trim()
-    var size = text._length
+    var size = text.length()
     var index = 0
     if size > 0 and text.byte_at(0) == 43 {
         index = 1

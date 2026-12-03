@@ -86,13 +86,13 @@ func is_empty(): Boolean {
 
 func byte_at(index: Integer): Integer {
     crash index >= 0 and index < _length
-    return _buffer._read_byte_at(index)
+    return _byte_at(index)
 }
 
 func append_code(code: Integer) {
     var written: Byte? = code
     crash written
-    _buffer.append(written)
+    _append_byte(written)
     _length = _length + 1
 }
 
@@ -123,6 +123,47 @@ func _append_bytes(source: Buffer, start: Integer, count: Integer) {
     _length = wanted
 }
 
+func _append_part(source: String, start: Integer, count: Integer) {
+    var kept = _length
+    var wanted = kept + count
+    _buffer.item_count = wanted
+    var index = 0
+    while index < count {
+        var copied = source._buffer._read_byte_at(start + index)
+        _buffer._write_byte_at(kept + index, copied)
+        index = index + 1
+    }
+    _length = wanted
+}
+
+func _append_byte(code: Byte) {
+    _buffer.append(code)
+}
+
+func _byte_at(index: Integer): Byte {
+    return _buffer._read_byte_at(index)
+}
+
+func _long_at(index: Integer): Long {
+    return _buffer._read_long_at(index)
+}
+
+func _unsigned_long_at(index: Integer): UnsignedLong {
+    return _buffer._read_unsigned_long_at(index)
+}
+
+func _set_byte_at(index: Integer, value: Byte) {
+    _buffer._write_byte_at(index, value)
+}
+
+func _room_for(count: Integer) {
+    _buffer.item_count = count
+}
+
+func _appended_to(target: Buffer) {
+    target.append_buffer(_buffer, 0, _length)
+}
+
 func _append_whole(value: Long) {
     var digits = 1
     var left = value / 10
@@ -135,9 +176,9 @@ func _append_whole(value: Long) {
         digits = digits + 1
     }
     var wanted = start + digits
-    _buffer.item_count = wanted
+    _room_for(wanted)
     if value < 0 {
-        _buffer._write_byte_at(start, 45)
+        _set_byte_at(start, 45)
     }
     var position = wanted - 1
     left = value
@@ -148,7 +189,7 @@ func _append_whole(value: Long) {
             remainder = 0 - remainder
         }
         var digit: Byte = remainder + 48
-        _buffer._write_byte_at(position, digit)
+        _set_byte_at(position, digit)
         position = position - 1
         left = left / 10
         more = left != 0
@@ -164,13 +205,13 @@ func _append_unsigned_whole(value: UnsignedLong) {
         left = left / 10
     }
     var wanted = _length + digits
-    _buffer.item_count = wanted
+    _room_for(wanted)
     var position = wanted - 1
     left = value
     var more = true
     while more {
         var remainder: Integer = left % 10
-        _buffer._write_byte_at(position, remainder + 48)
+        _set_byte_at(position, remainder + 48)
         position = position - 1
         left = left / 10
         more = left != 0
@@ -180,13 +221,13 @@ func _append_unsigned_whole(value: UnsignedLong) {
 
 func get_at(index: Integer): Rune? {
     fallback index >= 0 and index < _length
-    var lead: Integer = _buffer._read_byte_at(index)
+    var lead: Integer = _byte_at(index)
     var size = _character_size(lead)
     fallback size > 0 and index + size <= _length
     var unicode = lead - _lead_start(size)
     var place = 1
     while place < size {
-        var following: Integer = _buffer._read_byte_at(index + place)
+        var following: Integer = _byte_at(index + place)
         unicode = unicode * _continuation_room + following - _continuation_start
         place = place + 1
     }
@@ -223,7 +264,7 @@ func _character_size(lead: Integer): Integer {
 func slice(start: Integer, end: Integer): String? {
     fallback start >= 0 and start <= end and end <= _length
     var sliced = String()
-    sliced._append_bytes(_buffer, start, end - start)
+    sliced._append_part(this, start, end - start)
     return sliced
 }
 
@@ -243,11 +284,11 @@ func _matches_at(start: Integer, text: String): Boolean {
     var count = text._length
     var index = 0
     while index + 8 <= count {
-        fallback _buffer._read_long_at(start + index) == text._buffer._read_long_at(index)
+        fallback _long_at(start + index) == text._long_at(index)
         index = index + 8
     }
     while index < count {
-        fallback _buffer._read_byte_at(start + index) == text._buffer._read_byte_at(index)
+        fallback _byte_at(start + index) == text._byte_at(index)
         index = index + 1
     }
     return true
@@ -259,10 +300,10 @@ func _found_at(text: String, from: Integer): Integer {
     if count == 0 {
         return from
     }
-    var lead = text._buffer._read_byte_at(0)
+    var lead = text._byte_at(0)
     var index = from
     while index <= last {
-        if _buffer._read_byte_at(index) == lead and _matches_at(index, text) {
+        if _byte_at(index) == lead and _matches_at(index, text) {
             return index
         }
         index = index + 1
@@ -754,12 +795,12 @@ func replace(from: String, to: String): String {
     var start = 0
     var found = _found_at(from, 0)
     while found >= 0 {
-        replaced._append_bytes(_buffer, start, found - start)
+        replaced._append_part(this, start, found - start)
         replaced._append_text(to)
         start = found + from._length
         found = _found_at(from, start)
     }
-    replaced._append_bytes(_buffer, start, _length - start)
+    replaced._append_part(this, start, _length - start)
     return replaced
 }
 
@@ -808,14 +849,14 @@ func lower_case(): String {
 
 func _shifted_case(first: Integer, last: Integer, shift: Integer): String {
     var shifted = String()
-    shifted._append_bytes(_buffer, 0, _length)
+    shifted._append_part(this, 0, _length)
     var index = 0
     while index < _length {
-        var code: Integer = _buffer._read_byte_at(index)
+        var code: Integer = _byte_at(index)
         if code >= first and code <= last {
             var turned: Byte? = code + shift
             crash turned
-            shifted._buffer._write_byte_at(index, turned)
+            shifted._set_byte_at(index, turned)
         }
         index = index + 1
     }
@@ -871,7 +912,7 @@ func _capitalized(): String {
     if _length > 0 {
         var first = shaped.byte_at(0)
         if first >= 97 and first <= _lowercase_z_code {
-            shaped._buffer._write_byte_at(0, first - 32)
+            shaped._set_byte_at(0, first - 32)
         }
     }
     return shaped
@@ -1310,6 +1351,6 @@ func _ending(word: String, count: Integer, ending: String): String {
 
 func to_buffer(): Buffer {
     var bytes = Buffer(_length)
-    bytes.append_buffer(_buffer, 0, _length)
+    _appended_to(bytes)
     return bytes
 }
