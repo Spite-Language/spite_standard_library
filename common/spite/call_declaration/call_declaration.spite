@@ -1,0 +1,43 @@
+# https://github.com/Spite-Language/spite_documentation/blob/master/reflection.md#the-calls-written-in-the-source
+var _name: String
+var _arguments: List<Spite.CallDeclaration.Argument>
+var _source_path: String
+var _line: Integer
+
+func CallDeclaration(
+    starting_name: String,
+    starting_arguments: List<Spite.CallDeclaration.Argument>,
+    starting_source_path: String,
+    starting_line: Integer,
+) {
+    _name = starting_name
+    _arguments = starting_arguments
+    _source_path = starting_source_path
+    _line = starting_line
+}
+
+func get_name(): String {
+    return _name
+}
+
+func get_arguments(): List<Spite.CallDeclaration.Argument> {
+    return _arguments
+}
+
+func get_source_file(): File {
+    var source_path: Path? = _source_path
+    crash source_path
+    return File(source_path)
+}
+
+func get_line(): Integer {
+    return _line
+}
+
+func to_string(): String {
+    return _name
+}
+
+func to_debug(): String {
+    return _name
+}
