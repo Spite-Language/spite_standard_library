@@ -197,18 +197,17 @@ func _decimal_bits(key: $key_type): UnsignedLong {
 }
 
 func _text_hash(text: String): UnsignedLong {
-    var length = text._length
-    var bytes = text._buffer
+    var length = text.length()
     var hashed: UnsignedLong = _text_hash_offset_basis
     var at = 0
     while at + 8 <= length {
-        var word = bytes._read_unsigned_long_at(at)
+        var word = text._unsigned_long_at(at)
         var mixed = hashed._bits_xor(word)
         hashed = mixed._wrapping_multiply(_hash_multiplier)
         at = at + 8
     }
     while at < length {
-        var code = bytes._read_byte_at(at)
+        var code = text._byte_at(at)
         var wide: UnsignedLong = code
         var mixed_code = hashed._bits_xor(wide)
         hashed = mixed_code._wrapping_multiply(_text_hash_prime)
@@ -220,20 +219,18 @@ func _text_hash(text: String): UnsignedLong {
 }
 
 func _same_text(left: String, right: String): Boolean {
-    var length = left._length
-    fallback length == right._length
-    var left_bytes = left._buffer
-    var right_bytes = right._buffer
+    var length = left.length()
+    fallback length == right.length()
     var at = 0
     while at + 8 <= length {
-        var left_word = left_bytes._read_unsigned_long_at(at)
-        var right_word = right_bytes._read_unsigned_long_at(at)
+        var left_word = left._unsigned_long_at(at)
+        var right_word = right._unsigned_long_at(at)
         fallback left_word == right_word
         at = at + 8
     }
     while at < length {
-        var left_code = left_bytes._read_byte_at(at)
-        var right_code = right_bytes._read_byte_at(at)
+        var left_code = left._byte_at(at)
+        var right_code = right._byte_at(at)
         fallback left_code == right_code
         at = at + 1
     }

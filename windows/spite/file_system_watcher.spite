@@ -1,50 +1,20 @@
-var kernel = DynamicLibrary(
+type Kernel32 {
+    create_file: Function<Buffer, Integer, Integer, Long, Integer, Integer, Long, Long>
+    create_event: Function<Long, Integer, Integer, Long, Long>
+    reset_event: Function<Long, Nothing>
+    read_directory_changes: Function<Long, Buffer, Integer, Integer, Integer, Long, Buffer, Long, Integer>
+    last_error: Function<Integer>
+    file_attributes: Function<Buffer, Integer>
+    wait_for_multiple_objects: Function<Integer, Buffer, Integer, Long, Nothing>
+    sleep: Function<Long, Nothing>
+    cancel_io_ex: Function<Long, Buffer, Nothing>
+    close_handle: Function<Long, Nothing>
+}
+
+var kernel = DynamicLibrary<Kernel32>("kernel32.dll")
+var kernel_declared = DynamicLibrary(
     "kernel32.dll",
     {
-        "create_file": DynamicLibrary.FunctionDeclaration(
-            "CreateFileW",
-            [
-                DynamicLibrary.Argument("path", Buffer),
-                DynamicLibrary.Argument("access", Integer),
-                DynamicLibrary.Argument("sharing", Integer),
-                DynamicLibrary.Argument("security", Long),
-                DynamicLibrary.Argument("disposition", Integer),
-                DynamicLibrary.Argument("flags", Integer),
-                DynamicLibrary.Argument("template", Long),
-            ],
-            Long,
-        ),
-        "create_event": DynamicLibrary.FunctionDeclaration(
-            "CreateEventW",
-            [
-                DynamicLibrary.Argument("security", Long),
-                DynamicLibrary.Argument("manual_reset", Integer),
-                DynamicLibrary.Argument("initial_state", Integer),
-                DynamicLibrary.Argument("name", Long),
-            ],
-            Long,
-        ),
-        "reset_event": DynamicLibrary.FunctionDeclaration(
-            "ResetEvent",
-            [
-                DynamicLibrary.Argument("event", Long),
-            ],
-            Nothing,
-        ),
-        "read_directory_changes": DynamicLibrary.FunctionDeclaration(
-            "ReadDirectoryChangesW",
-            [
-                DynamicLibrary.Argument("handle", Long),
-                DynamicLibrary.Argument("buffer", Buffer),
-                DynamicLibrary.Argument("length", Integer),
-                DynamicLibrary.Argument("subtree", Integer),
-                DynamicLibrary.Argument("filter", Integer),
-                DynamicLibrary.Argument("returned", Long),
-                DynamicLibrary.Argument("overlapped", Buffer),
-                DynamicLibrary.Argument("completion", Long),
-            ],
-            Integer,
-        ),
         "overlapped_result": DynamicLibrary.FunctionDeclaration(
             "GetOverlappedResult",
             [
@@ -54,40 +24,6 @@ var kernel = DynamicLibrary(
                 DynamicLibrary.Argument("wait", Integer),
             ],
             Integer,
-        ),
-        "last_error": DynamicLibrary.FunctionDeclaration("GetLastError", [], Integer),
-        "file_attributes": DynamicLibrary.FunctionDeclaration(
-            "GetFileAttributesW",
-            [
-                DynamicLibrary.Argument("path", Buffer),
-            ],
-            Integer,
-        ),
-        "wait_for_multiple_objects": DynamicLibrary.FunctionDeclaration(
-            "WaitForMultipleObjects",
-            [
-                DynamicLibrary.Argument("count", Integer),
-                DynamicLibrary.Argument("handles", Buffer),
-                DynamicLibrary.Argument("wait_all", Integer),
-                DynamicLibrary.Argument("milliseconds", Long),
-            ],
-            Nothing,
-        ),
-        "sleep": DynamicLibrary.FunctionDeclaration("Sleep", [DynamicLibrary.Argument("milliseconds", Long)], Nothing),
-        "cancel_input_output": DynamicLibrary.FunctionDeclaration(
-            "CancelIoEx",
-            [
-                DynamicLibrary.Argument("handle", Long),
-                DynamicLibrary.Argument("overlapped", Buffer),
-            ],
-            Nothing,
-        ),
-        "close_handle": DynamicLibrary.FunctionDeclaration(
-            "CloseHandle",
-            [
-                DynamicLibrary.Argument("handle", Long),
-            ],
-            Nothing,
         ),
         "finish_overlapped": DynamicLibrary.FunctionDeclaration(
             "GetOverlappedResult",
@@ -356,30 +292,15 @@ func _create_file(
     flags: Integer,
     template: Long,
 ): Long {
-    var call = DynamicLibrary.Call(kernel.functions["create_file"])
-    call.arguments["path"] = path
-    call.arguments["access"] = access
-    call.arguments["sharing"] = sharing
-    call.arguments["security"] = security
-    call.arguments["disposition"] = disposition
-    call.arguments["flags"] = flags
-    call.arguments["template"] = template
-    return call.call()
+    return kernel.create_file(path, access, sharing, security, disposition, flags, template)
 }
 
 func _create_event(security: Long, manual_reset: Integer, initial_state: Integer, name: Long): Long {
-    var call = DynamicLibrary.Call(kernel.functions["create_event"])
-    call.arguments["security"] = security
-    call.arguments["manual_reset"] = manual_reset
-    call.arguments["initial_state"] = initial_state
-    call.arguments["name"] = name
-    return call.call()
+    return kernel.create_event(security, manual_reset, initial_state, name)
 }
 
 func _reset_event(event: Long) {
-    var call = DynamicLibrary.Call(kernel.functions["reset_event"])
-    call.arguments["event"] = event
-    call.call()
+    kernel.reset_event(event)
 }
 
 func _read_directory_changes(
@@ -392,20 +313,11 @@ func _read_directory_changes(
     overlapped: Buffer,
     completion: Long,
 ): Integer {
-    var call = DynamicLibrary.Call(kernel.functions["read_directory_changes"])
-    call.arguments["handle"] = handle
-    call.arguments["buffer"] = buffer
-    call.arguments["length"] = length
-    call.arguments["subtree"] = subtree
-    call.arguments["filter"] = filter
-    call.arguments["returned"] = returned
-    call.arguments["overlapped"] = overlapped
-    call.arguments["completion"] = completion
-    return call.call()
+    return kernel.read_directory_changes(handle, buffer, length, subtree, filter, returned, overlapped, completion)
 }
 
 func _overlapped_result(handle: Long, overlapped: Buffer, transferred: Buffer, wait: Integer): Integer {
-    var call = DynamicLibrary.Call(kernel.functions["overlapped_result"])
+    var call = DynamicLibrary.Call(kernel_declared.functions["overlapped_result"])
     call.arguments["handle"] = handle
     call.arguments["overlapped"] = overlapped
     call.arguments["transferred"] = transferred
@@ -414,46 +326,31 @@ func _overlapped_result(handle: Long, overlapped: Buffer, transferred: Buffer, w
 }
 
 func _last_error(): Integer {
-    var call = DynamicLibrary.Call(kernel.functions["last_error"])
-    return call.call()
+    return kernel.last_error()
 }
 
 func _file_attributes(path: Buffer): Integer {
-    var call = DynamicLibrary.Call(kernel.functions["file_attributes"])
-    call.arguments["path"] = path
-    return call.call()
+    return kernel.file_attributes(path)
 }
 
 func _wait_for_multiple_objects(count: Integer, handles: Buffer, wait_all: Integer, milliseconds: Long) {
-    var call = DynamicLibrary.Call(kernel.functions["wait_for_multiple_objects"])
-    call.arguments["count"] = count
-    call.arguments["handles"] = handles
-    call.arguments["wait_all"] = wait_all
-    call.arguments["milliseconds"] = milliseconds
-    call.call()
+    kernel.wait_for_multiple_objects(count, handles, wait_all, milliseconds)
 }
 
 func _sleep(milliseconds: Long) {
-    var call = DynamicLibrary.Call(kernel.functions["sleep"])
-    call.arguments["milliseconds"] = milliseconds
-    call.call()
+    kernel.sleep(milliseconds)
 }
 
 func _cancel_input_output(handle: Long, overlapped: Buffer) {
-    var call = DynamicLibrary.Call(kernel.functions["cancel_input_output"])
-    call.arguments["handle"] = handle
-    call.arguments["overlapped"] = overlapped
-    call.call()
+    kernel.cancel_io_ex(handle, overlapped)
 }
 
 func _close_handle(handle: Long) {
-    var call = DynamicLibrary.Call(kernel.functions["close_handle"])
-    call.arguments["handle"] = handle
-    call.call()
+    kernel.close_handle(handle)
 }
 
 func _finish_overlapped(handle: Long, overlapped: Buffer, transferred: Buffer, wait: Integer) {
-    var call = DynamicLibrary.Call(kernel.functions["finish_overlapped"])
+    var call = DynamicLibrary.Call(kernel_declared.functions["finish_overlapped"])
     call.arguments["handle"] = handle
     call.arguments["overlapped"] = overlapped
     call.arguments["transferred"] = transferred

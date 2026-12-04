@@ -3,55 +3,16 @@ type ChunkRoom {
     bytes: DynamicLibrary.Bytes
 }
 
-var kernel = DynamicLibrary(
-    "kernel32.dll",
-    {
-        "virtual_allocate": DynamicLibrary.FunctionDeclaration(
-            "VirtualAlloc",
-            [
-                DynamicLibrary.Argument("address", Long),
-                DynamicLibrary.Argument("size", Long),
-                DynamicLibrary.Argument("allocation", Integer),
-                DynamicLibrary.Argument("protection", Integer),
-            ],
-            Long,
-        ),
-        "move_memory": DynamicLibrary.FunctionDeclaration(
-            "RtlMoveMemory",
-            [
-                DynamicLibrary.Argument("destination", Long),
-                DynamicLibrary.Argument("source", Buffer),
-                DynamicLibrary.Argument("size", Integer),
-            ],
-            Nothing,
-        ),
-        "current_process": DynamicLibrary.FunctionDeclaration("GetCurrentProcess", [], Long),
-        "flush_instruction_cache": DynamicLibrary.FunctionDeclaration(
-            "FlushInstructionCache",
-            [
-                DynamicLibrary.Argument("process", Long),
-                DynamicLibrary.Argument("address", Long),
-                DynamicLibrary.Argument("size", Integer),
-            ],
-            Nothing,
-        ),
-        "load_library": DynamicLibrary.FunctionDeclaration(
-            "LoadLibraryA",
-            [
-                DynamicLibrary.Argument("name", String),
-            ],
-            Long,
-        ),
-        "procedure_address": DynamicLibrary.FunctionDeclaration(
-            "GetProcAddress",
-            [
-                DynamicLibrary.Argument("module", Long),
-                DynamicLibrary.Argument("name", String),
-            ],
-            Long,
-        ),
-    },
-)
+type Kernel32 {
+    virtual_alloc: Function<Long, Long, Integer, Integer, Long>
+    rtl_move_memory: Function<Long, Buffer, Integer, Nothing>
+    current_process: Function<Long>
+    flush_instruction_cache: Function<Long, Long, Integer, Nothing>
+    load_library: Function<String, Long>
+    proc_address: Function<Long, String, Long>
+}
+
+var kernel = DynamicLibrary<Kernel32>("kernel32.dll")
 var runtime = DynamicLibrary(
     "ucrtbase.dll",
     {
@@ -207,12 +168,7 @@ func _resolve_the_imports(bytes: Buffer, start: Integer): String {
 }
 
 func _virtual_allocate(address: Long, size: Long, allocation: Integer, protection: Integer): Long {
-    var call = DynamicLibrary.Call(kernel.functions["virtual_allocate"])
-    call.arguments["address"] = address
-    call.arguments["size"] = size
-    call.arguments["allocation"] = allocation
-    call.arguments["protection"] = protection
-    return call.call()
+    return kernel.virtual_alloc(address, size, allocation, protection)
 }
 
 func _open_pipe(command: String, mode: String): Long {
@@ -241,35 +197,21 @@ func _close_pipe(handle: Long): Integer {
 }
 
 func _move_memory(destination: Long, source: Buffer, size: Integer) {
-    var call = DynamicLibrary.Call(kernel.functions["move_memory"])
-    call.arguments["destination"] = destination
-    call.arguments["source"] = source
-    call.arguments["size"] = size
-    call.call()
+    kernel.rtl_move_memory(destination, source, size)
 }
 
 func _current_process(): Long {
-    var call = DynamicLibrary.Call(kernel.functions["current_process"])
-    return call.call()
+    return kernel.current_process()
 }
 
 func _flush_instruction_cache(process: Long, address: Long, size: Integer) {
-    var call = DynamicLibrary.Call(kernel.functions["flush_instruction_cache"])
-    call.arguments["process"] = process
-    call.arguments["address"] = address
-    call.arguments["size"] = size
-    call.call()
+    kernel.flush_instruction_cache(process, address, size)
 }
 
 func _load_library(name: String): Long {
-    var call = DynamicLibrary.Call(kernel.functions["load_library"])
-    call.arguments["name"] = name
-    return call.call()
+    return kernel.load_library(name)
 }
 
 func _procedure_address(module: Long, name: String): Long {
-    var call = DynamicLibrary.Call(kernel.functions["procedure_address"])
-    call.arguments["module"] = module
-    call.arguments["name"] = name
-    return call.call()
+    return kernel.proc_address(module, name)
 }
