@@ -8,6 +8,12 @@ var _float_not_a_number_bits: UnsignedInteger = 2143289344
 var _smallest_value: Long = 0
 var _largest_value: Long = 65535
 
+# https://github.com/Spite-Language/spite_documentation/blob/master/json.md#a-class-converts-from-a-json-value
+func UnsignedShort(from: Json.Value): UnsignedShort? {
+    fallback from.class == Json.Number
+    return from.text
+}
+
 func UnsignedShort(from: Null): UnsignedShort? {
     return 0
 }

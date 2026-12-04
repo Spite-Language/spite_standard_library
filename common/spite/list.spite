@@ -314,16 +314,8 @@ func sum(): $element_type? {
     return total
 }
 
-func sum_by(measure: Spite.Function<$element_type, Integer>): Integer {
-    var total = 0
-    var index = 0
-    while index < _length {
-        var item = _read_value(index)
-        total = total + measure(item)
-        index = index + 1
-    }
-    return total
-}
+# https://github.com/Spite-Language/spite_documentation/blob/master/collections.md#passing-a-function-for-each-element
+func sum_by(measure: Spite.Function<$element_type, Number>): Number
 
 func sort_by(measure: Spite.Function<$element_type, Integer>): List<$element_type> {
     var keys = List<Integer>()
