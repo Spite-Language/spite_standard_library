@@ -4,6 +4,12 @@ var _buffer = Buffer(4)
 var _smallest_value: Long = -2147483648
 var _largest_value: Long = 2147483647
 
+# https://github.com/Spite-Language/spite_documentation/blob/master/json.md#a-class-converts-from-a-json-value
+func Integer(from: Json.Value): Integer? {
+    fallback from.class == Json.Number
+    return from.text
+}
+
 func Integer(from: Null): Integer? {
     return 0
 }

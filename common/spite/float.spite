@@ -12,6 +12,12 @@ var _subnormal_shift_origin: Long = 126
 var _smallest_value: Double = -340282346638528859811704183484516925440.0
 var _largest_value: Double = 340282346638528859811704183484516925440.0
 
+# https://github.com/Spite-Language/spite_documentation/blob/master/json.md#a-class-converts-from-a-json-value
+func Float(from: Json.Value): Float? {
+    fallback from.class == Json.Number
+    return from.text
+}
+
 func Float(from: Null): Float? {
     return 0
 }

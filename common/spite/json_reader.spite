@@ -33,21 +33,20 @@ func _continue(text: String, start: Integer, wanted: String): $value_type {
     return _parse()
 }
 
+# https://github.com/Spite-Language/spite_documentation/blob/master/json.md#a-class-converts-from-a-json-value
 func _parse(): $value_type {
-    if $value_type == String {
-        return _read_text()
-    } else if $value_type == Boolean {
-        return _read_boolean()
-    } else if $value_type.satisfies_type(Number) {
-        return _parse_number()
-    } else if $value_type == Enum {
-        return _read_enum()
-    } else if $value_type == Null {
+    if $value_type == Null {
         return _parse_present()
+    } else if $value_type.satisfies_type(Json.Value) {
+        return _parse_value()
     } else if $value_type == List {
         return _parse_list()
     } else if $value_type == Dictionary {
         return _parse_dictionary()
+    } else if $value_type == Enum {
+        return _read_enum()
+    } else if $value_type.converted_type.satisfies_type(Json.Value) {
+        return _parse_converted()
     } else if $value_type.is_made_plainly {
         return _parse_object()
     } else {
@@ -55,14 +54,66 @@ func _parse(): $value_type {
     }
 }
 
-func _parse_number(): $value_type {
-    var number_text = _read_number()
-    var number: $value_type? = number_text
-    if not number {
-        _fail("a number that fits")
-        return 0
+func _parse_value(): $value_type {
+    _skip_space()
+    var code = 0
+    if position < _text.length() {
+        code = _text.byte_at(position)
     }
+    if code == 34 {
+        var text = Json.Text()
+        text.text = _read_text()
+        return text
+    } else if code == _opening_brace_code {
+        return _parse_json_object()
+    } else if code == 91 {
+        return _parse_json_array()
+    } else if code == _lowercase_t_code or code == _lowercase_f_code {
+        var flag = Json.Flag()
+        flag.is_true = _read_boolean()
+        return flag
+    }
+    var number = Json.Number()
+    number.text = _read_number()
     return number
+}
+
+func _parse_json_array(): Json.Array {
+    var array = Json.Array()
+    var item_json = JsonReader<Json.Value?>()
+    _expect("[")
+    var more = not _consume("]")
+    while more and not _failed() {
+        var item = item_json._continue(_text, position, _expected)
+        position = item_json.position
+        _expected = item_json._expected
+        array.items.append(item)
+        more = _consume(",")
+        if not more {
+            _expect("]")
+        }
+    }
+    return array
+}
+
+func _parse_json_object(): Json.Object {
+    var made = Json.Object()
+    var member_json = JsonReader<Json.Value?>()
+    _expect("\{")
+    var more = not _consume("}")
+    while more and not _failed() {
+        var key = _read_text()
+        _expect(":")
+        var member = member_json._continue(_text, position, _expected)
+        position = member_json.position
+        _expected = member_json._expected
+        made.members[key] = member
+        more = _consume(",")
+        if not more {
+            _expect("}")
+        }
+    }
+    return made
 }
 
 func _parse_present(): $value_type {

@@ -38,9 +38,8 @@ func filter(test: Spite.Function<$value_type, Boolean>): List<$value_type> {
     return _values.filter(test)
 }
 
-func sum_by(measure: Spite.Function<$value_type, Integer>): Integer {
-    return _values.sum_by(measure)
-}
+# https://github.com/Spite-Language/spite_documentation/blob/master/collections.md#passing-a-function-for-each-element
+func sum_by(measure: Spite.Function<$value_type, Number>): Number
 
 # https://github.com/Spite-Language/spite_documentation/blob/master/collections.md#a-dictionary-tells-its-changes
 func subscribe(function: Spite.Function<DictionaryChange<$key_type, $value_type>, Nothing>) {
