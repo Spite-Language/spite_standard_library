@@ -1,33 +1,35 @@
 # https://github.com/Spite-Language/spite_documentation/blob/master/markup.md#a-tree-the-language-keeps
 
-type Placed {
-    node: Node
+generic $tree_type
+
+union Wanted {
+    Spite.Class
+    Spite.Type
 }
 
 type Keyed {
-    node: Node
     key: String
 }
 
-var _owner: Placed? = null
-var _parent: Node? = null
-var _children = List<Placed>()
-var _watchers: Observer<Node>? = null
+var _parent: Node<$tree_type>? = null
+var _children = List<$tree_type>()
+var _watchers: Observer<Node<$tree_type>>? = null
+var _owner: $tree_type
 
-func _held_by(owner: Placed) {
+func Node(owner: $tree_type) {
     _owner = owner
 }
 
-func get_parent(): Placed? {
+func get_parent(): $tree_type? {
     fallback _parent
     return _parent._owner
 }
 
-func get_children(): List<Placed> {
+func get_children(): List<$tree_type> {
     return _children.copy()
 }
 
-func get_root(): Placed? {
+func get_root(): $tree_type {
     var top = this
     var above = _parent
     while above {
@@ -37,11 +39,14 @@ func get_root(): Placed? {
     return top._owner
 }
 
-func closest(wanted: Spite.Class): Placed? {
+func closest(wanted: Wanted): $tree_type? {
     var above = _parent
     while above {
         var owner = above._owner
-        if owner and owner.class == wanted {
+        if wanted.class == Spite.Class and owner.class == wanted {
+            return owner
+        }
+        if wanted.class == Spite.Type and owner.class.satisfies_type(wanted) {
             return owner
         }
         above = above._parent
@@ -49,12 +54,15 @@ func closest(wanted: Spite.Class): Placed? {
     return null
 }
 
-func parents(wanted: Spite.Class): List<Placed> {
+func parents(wanted: Wanted): List<$tree_type> {
     var found = List<wanted>()
     var above = _parent
     while above {
         var owner = above._owner
-        if owner and owner.class == wanted {
+        if wanted.class == Spite.Class and owner.class == wanted {
+            found.append(owner)
+        }
+        if wanted.class == Spite.Type and owner.class.satisfies_type(wanted) {
             found.append(owner)
         }
         above = above._parent
@@ -62,13 +70,16 @@ func parents(wanted: Spite.Class): List<Placed> {
     return found
 }
 
-func children_of(wanted: Spite.Class): List<Placed> {
+func children_of(wanted: Wanted): List<$tree_type> {
     var found = List<wanted>()
     var index = 0
     while index < _children.count() {
         var child = _children[index]
         crash child
-        if child.class == wanted {
+        if wanted.class == Spite.Class and child.class == wanted {
+            found.append(child)
+        }
+        if wanted.class == Spite.Type and child.class.satisfies_type(wanted) {
             found.append(child)
         }
         index = index + 1
@@ -76,14 +87,17 @@ func children_of(wanted: Spite.Class): List<Placed> {
     return found
 }
 
-func find(wanted: Spite.Class): List<Placed> {
+func find(wanted: Wanted): List<$tree_type> {
     var found = List<wanted>()
     var below = _below()
     var index = 0
     while index < below.count() {
         var owner = below[index]
         crash owner
-        if owner.class == wanted {
+        if wanted.class == Spite.Class and owner.class == wanted {
+            found.append(owner)
+        }
+        if wanted.class == Spite.Type and owner.class.satisfies_type(wanted) {
             found.append(owner)
         }
         index = index + 1
@@ -91,13 +105,16 @@ func find(wanted: Spite.Class): List<Placed> {
     return found
 }
 
-func find_first(wanted: Spite.Class): Placed? {
+func find_first(wanted: Wanted): $tree_type? {
     var below = _below()
     var index = 0
     while index < below.count() {
         var owner = below[index]
         crash owner
-        if owner.class == wanted {
+        if wanted.class == Spite.Class and owner.class == wanted {
+            return owner
+        }
+        if wanted.class == Spite.Type and owner.class.satisfies_type(wanted) {
             return owner
         }
         index = index + 1
@@ -105,7 +122,7 @@ func find_first(wanted: Spite.Class): Placed? {
     return null
 }
 
-func find_key(key: String): Placed? {
+func find_key(key: String): $tree_type? {
     var below = _below()
     var index = 0
     while index < below.count() {
@@ -119,7 +136,7 @@ func find_key(key: String): Placed? {
     return null
 }
 
-func _key_of(owner: Placed): String? {
+func _key_of(owner: $tree_type): String? {
     fallback owner.class.satisfies_type(Keyed)
     return owner.key
 }
@@ -129,8 +146,8 @@ func get_index(): Integer? {
     return _parent._place_of(this)
 }
 
-func get_siblings(): List<Placed> {
-    var found = List<Placed>()
+func get_siblings(): List<$tree_type> {
+    var found = List<$tree_type>()
     fallback _parent
     var index = 0
     while index < _parent._children.count() {
@@ -143,14 +160,14 @@ func get_siblings(): List<Placed> {
     return found
 }
 
-func get_next(): Placed? {
+func get_next(): $tree_type? {
     fallback _parent
     var place = _parent._place_of(this)
     crash place
     return _parent._children[place + 1]
 }
 
-func get_previous(): Placed? {
+func get_previous(): $tree_type? {
     fallback _parent
     var place = _parent._place_of(this)
     crash place
@@ -158,7 +175,7 @@ func get_previous(): Placed? {
     return _parent._children[place - 1]
 }
 
-func contains(other: Placed): Boolean {
+func contains(other: $tree_type): Boolean {
     var above = other.node._parent
     while above {
         if above === this {
@@ -173,12 +190,12 @@ func get_inside_tree(): Boolean {
     return _parent or not _children.is_empty()
 }
 
-func append(child: Placed) {
+func append(child: $tree_type) {
     var end = _children.count()
     insert(child, end)
 }
 
-func insert(child: Placed, index: Integer) {
+func insert(child: $tree_type, index: Integer) {
     var placed = child.node
     crash placed !== this
     crash not placed._is_above(this)
@@ -199,15 +216,15 @@ func remove() {
     _tell_down()
 }
 
-func _watch_changes(heard: Spite.Function<Node, Nothing>) {
+func _watch_changes(heard: Spite.Function<Node<$tree_type>, Nothing>) {
     if not _watchers {
-        _watchers = Observer<Node>()
+        _watchers = Observer<Node<$tree_type>>()
     }
     crash _watchers
     _watchers.subscribe(heard)
 }
 
-func _unwatch_changes(heard: Spite.Function<Node, Nothing>) {
+func _unwatch_changes(heard: Spite.Function<Node<$tree_type>, Nothing>) {
     fallback _watchers
     _watchers.unsubscribe(heard)
 }
@@ -220,7 +237,7 @@ func _tell_the_move() {
 }
 
 func _tell_up() {
-    var told: Node? = this
+    var told: Node<$tree_type>? = this
     while told {
         told._tell()
         told = told._parent
@@ -228,7 +245,7 @@ func _tell_up() {
 }
 
 func _tell_down() {
-    var waiting = List<Node>()
+    var waiting = List<Node<$tree_type>>()
     waiting.append(this)
     while not waiting.is_empty() {
         var next_node = waiting.remove_last()
@@ -248,8 +265,8 @@ func _tell() {
     _watchers.notify(this)
 }
 
-func _is_above(other: Node): Boolean {
-    var above: Node? = other
+func _is_above(other: Node<$tree_type>): Boolean {
+    var above: Node<$tree_type>? = other
     while above {
         if above === this {
             return true
@@ -259,7 +276,7 @@ func _is_above(other: Node): Boolean {
     return false
 }
 
-func _place_of(child: Node): Integer? {
+func _place_of(child: Node<$tree_type>): Integer? {
     var index = 0
     while index < _children.count() {
         var held = _children[index]
@@ -271,15 +288,14 @@ func _place_of(child: Node): Integer? {
     return null
 }
 
-func _below(): List<Placed> {
-    var below = List<Placed>()
-    var waiting = List<Node>()
+func _below(): List<$tree_type> {
+    var below = List<$tree_type>()
+    var waiting = List<Node<$tree_type>>()
     waiting.append(this)
     while not waiting.is_empty() {
         var next_node = waiting.remove_last()
         crash next_node
         if next_node !== this {
-            crash next_node._owner
             below.append(next_node._owner)
         }
         var index = next_node._children.count() - 1
