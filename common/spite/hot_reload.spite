@@ -124,6 +124,7 @@ func reload_now(): String {
         return refused(swapped)
     }
     keep_the_manifest(manifest_path)
+    _settle_the_reload()
     reload.rebuilt.append(rebuilt)
     if rebuilt.contains("Environment") {
         environment._read_settings()
@@ -134,6 +135,9 @@ func reload_now(): String {
     }
     return last_answer
 }
+
+# https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#a-changed-default-reaches-the-objects-already-made
+func _settle_the_reload()
 
 func keep_the_manifest(pending: String) {
     var pending_length = pending.length()
