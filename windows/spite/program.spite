@@ -14,6 +14,12 @@ type Kernel32 {
     lstrcpyn: Function<Buffer, Long, Integer, Nothing>
 }
 
+var _library = DynamicLibrary(
+    "ucrtbase.dll",
+    {
+        "exit": DynamicLibrary.FunctionDeclaration("exit", [DynamicLibrary.Argument("code", Integer)], Nothing),
+    },
+)
 var kernel = DynamicLibrary<Kernel32>("kernel32.dll")
 var kernel_declared = DynamicLibrary(
     "kernel32.dll",
@@ -47,6 +53,12 @@ var kernel_declared = DynamicLibrary(
     },
 )
 var _timer_all_access = 2031619
+
+func exit(code: Integer) {
+    var call = DynamicLibrary.Call(_library.functions["exit"])
+    call.arguments["code"] = code
+    call.call()
+}
 
 func sleep(duration: Duration) {
     var milliseconds = duration.total('milliseconds')
