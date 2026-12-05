@@ -148,6 +148,45 @@ func to_debug(): String {
     return "\{{joined}}"
 }
 
+# https://github.com/Spite-Language/spite_documentation/blob/master/json.md#every-type-answers-to_json
+func to_json(): String {
+    var written = List<String>()
+    var index = 0
+    while index < _keys.count() and index < _values.count() {
+        var key = _keys[index]
+        var value = _values[index]
+        var key_json = _json_key_of(key)
+        var value_json = _json_of(value)
+        written.append("{key_json}:{value_json}")
+        index = index + 1
+    }
+    var joined = written.join(",")
+    return "\{{joined}}"
+}
+
+func _json_key_of(key: $key_type): String {
+    if $key_type == String {
+        return key.to_json()
+    }
+    return "\"{key}\""
+}
+
+func _json_of(held: $value_type): String {
+    if $value_type == Null {
+        return _json_or_null(held)
+    }
+    return held.to_json()
+}
+
+func _json_or_null(held: $value_type): String {
+    if $value_type.value_type == Boolean {
+        return _flag_text(held)
+    } else if held {
+        return held.to_json()
+    }
+    return "null"
+}
+
 func _debugged(held: $value_type): String {
     if $value_type == Null {
         return _debugged_or_null(held)

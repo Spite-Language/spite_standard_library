@@ -7,3 +7,8 @@ func to_string(): String {
 func to_debug(): String {
     return "null"
 }
+
+# https://github.com/Spite-Language/spite_documentation/blob/master/json.md#every-type-answers-to_json
+func to_json(): String {
+    return "null"
+}

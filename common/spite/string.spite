@@ -789,6 +789,48 @@ func to_debug(): String {
     return quoted
 }
 
+# https://github.com/Spite-Language/spite_documentation/blob/master/json.md#every-type-answers-to_json
+func to_json(): String {
+    var made = String()
+    var index = 0
+    while index < _length {
+        var code = byte_at(index)
+        var escape = _json_escape_of(code)
+        if escape.is_empty() {
+            made.append_code(code)
+        } else {
+            made = made + escape
+        }
+        index = index + 1
+    }
+    return "\"{made}\""
+}
+
+func _json_escape_of(code: Integer): String {
+    if code == 34 {
+        return "\\\""
+    } else if code == 92 {
+        return "\\\\"
+    } else if code == 10 {
+        return "\\n"
+    } else if code == 13 {
+        return "\\r"
+    } else if code == 9 {
+        return "\\t"
+    } else {
+        return _json_control_escape_of(code)
+    }
+}
+
+func _json_control_escape_of(code: Integer): String {
+    fallback code < 32
+    var digits = "0123456789abcdef"
+    var high = digits[code / 16]
+    var low = digits[code % 16]
+    crash high and low
+    return "\\u00{high}{low}"
+}
+
 func index_of(text: String): Integer? {
     var found = _found_at(text, 0)
     fallback found >= 0
