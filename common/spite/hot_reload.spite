@@ -159,7 +159,8 @@ func asked_the_server(executable: String, address: Long): Boolean {
     var asked_path: Path? = "{stem}.compile_server_asks"
     crash asked_path
     var asked = File(asked_path)
-    crash asked.write_string("{address}")
+    var address_text: String = address
+    crash asked.write_string(address_text)
     var socket = Tcp.Client()
     fallback socket.connect_locally(port)
     var sent = socket.write_line("program {address}")
@@ -169,9 +170,10 @@ func asked_the_server(executable: String, address: Long): Boolean {
         return false
     }
     var lines = List<String>()
-    while line and line != "end" {
-        lines.append(line)
-        line = socket.read_line()
+    var told: String? = line
+    while told and told != "end" {
+        lines.append(told)
+        told = socket.read_line()
     }
     socket.close()
     compiler_output = lines.join("\n")
