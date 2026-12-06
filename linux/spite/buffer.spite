@@ -1,0 +1,50 @@
+# https://github.com/Spite-Language/spite_documentation/blob/master/compiler.md#linux-builds
+var _high_surrogates_start = 55296
+var _low_surrogates_start = 56320
+var _low_surrogates_end = 57344
+var _two_byte_lead = 192
+var _three_byte_lead = 224
+var _four_byte_lead = 240
+
+# https://github.com/Spite-Language/spite_documentation/blob/master/foreign_libraries.md#rooms
+func _read_wide_string_at(at: Integer, characters: Integer): String? {
+    var text = String()
+    var index = 0
+    while index < characters {
+        var unit = read_unsigned_short_little_endian_at(at + index * 2)
+        fallback unit
+        var code: Integer = unit
+        index = index + 1
+        if code >= _high_surrogates_start and code < _low_surrogates_start {
+            fallback index < characters
+            var low = read_unsigned_short_little_endian_at(at + index * 2)
+            fallback low
+            var low_code: Integer = low
+            fallback low_code >= _low_surrogates_start and low_code < _low_surrogates_end
+            code = 65536 + (code - _high_surrogates_start) * 1024 + (low_code - _low_surrogates_start)
+            index = index + 1
+        } else {
+            fallback code < _low_surrogates_start or code >= _low_surrogates_end
+        }
+        _append_as_utf8(text, code)
+    }
+    return text
+}
+
+func _append_as_utf8(text: String, code: Integer) {
+    if code < 128 {
+        text.append_code(code)
+    } else if code < 2048 {
+        text.append_code(_two_byte_lead + code / 64)
+        text.append_code(128 + code % 64)
+    } else if code < 65536 {
+        text.append_code(_three_byte_lead + code / 4096)
+        text.append_code(128 + code / 64 % 64)
+        text.append_code(128 + code % 64)
+    } else {
+        text.append_code(_four_byte_lead + code / 262144)
+        text.append_code(128 + code / 4096 % 64)
+        text.append_code(128 + code / 64 % 64)
+        text.append_code(128 + code % 64)
+    }
+}
