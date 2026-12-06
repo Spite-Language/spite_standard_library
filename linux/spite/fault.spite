@@ -1,0 +1,143 @@
+# https://github.com/Spite-Language/spite_documentation/blob/master/compiler.md#linux-builds
+var _system = DynamicLibrary(
+    "libc.so.6",
+    {
+        "write": DynamicLibrary.FunctionDeclaration(
+            "write",
+            [
+                DynamicLibrary.Argument("file", Long),
+                DynamicLibrary.Argument("text", String),
+                DynamicLibrary.Argument("length", Integer),
+            ],
+            Nothing,
+        ),
+        "open": DynamicLibrary.FunctionDeclaration(
+            "open",
+            [
+                DynamicLibrary.Argument("path", String),
+                DynamicLibrary.Argument("flags", Integer),
+                DynamicLibrary.Argument("mode", Integer),
+            ],
+            Integer,
+        ),
+        "seek": DynamicLibrary.FunctionDeclaration(
+            "lseek",
+            [
+                DynamicLibrary.Argument("file", Long),
+                DynamicLibrary.Argument("offset", Long),
+                DynamicLibrary.Argument("origin", Integer),
+            ],
+            Long,
+        ),
+        "read": DynamicLibrary.FunctionDeclaration(
+            "read",
+            [
+                DynamicLibrary.Argument("file", Long),
+                DynamicLibrary.Argument("room", Buffer),
+                DynamicLibrary.Argument("size", Long),
+            ],
+            Nothing,
+        ),
+        "close": DynamicLibrary.FunctionDeclaration("close", [DynamicLibrary.Argument("file", Long)], Nothing),
+        "read_link": DynamicLibrary.FunctionDeclaration(
+            "readlink",
+            [
+                DynamicLibrary.Argument("path", String),
+                DynamicLibrary.Room("room", NameRoom, 'answer_is_what_arrived'),
+                DynamicLibrary.RoomSize("size", Integer),
+            ],
+            Integer,
+        ),
+    },
+)
+var _image_start: Long = 4194304
+var _image_reach: Long = 2147483648
+var _standard_input = -10
+var _standard_output = -11
+var _longest_path = 4096
+
+func _module_handle(_name: Long): Long {
+    return _image_start
+}
+
+func _module_handle_ex(_flags: Integer, address: Long, room: Buffer): Integer {
+    fallback address >= _image_start and address < _image_start + _image_reach
+    room.write_long_little_endian_at(0, _image_start)
+    return 1
+}
+
+func _module_file_name(_module: Long): String {
+    var call = DynamicLibrary.Call(_system.functions["read_link"])
+    call.arguments["path"] = "/proc/self/exe"
+    call.arguments["size"] = _longest_path
+    var room = call.call()
+    fallback room
+    return room.text.to_string()
+}
+
+func _standard_handle(kind: Integer): Long {
+    if kind == _standard_output {
+        return 1
+    }
+    fallback kind != _standard_input
+    return 2
+}
+
+func _write_file(handle: Long, text: String, length: Integer, _written: Buffer, _overlapped: Long) {
+    var call = DynamicLibrary.Call(_system.functions["write"])
+    call.arguments["file"] = handle
+    call.arguments["text"] = text
+    call.arguments["length"] = length
+    call.call()
+}
+
+func _create_file(
+    path: String,
+    _access: Long,
+    _sharing: Integer,
+    _security: Long,
+    _disposition: Integer,
+    _flags: Integer,
+    _template: Long,
+): Long {
+    var call = DynamicLibrary.Call(_system.functions["open"])
+    call.arguments["path"] = path
+    call.arguments["flags"] = 0
+    call.arguments["mode"] = 0
+    var file: Integer = call.call()
+    if file < 0 {
+        return -1
+    }
+    return file
+}
+
+func _file_size(handle: Long, _high: Long): Integer {
+    var call = DynamicLibrary.Call(_system.functions["seek"])
+    call.arguments["file"] = handle
+    call.arguments["offset"] = 0
+    call.arguments["origin"] = 2
+    var size: Long = call.call()
+    var rewind = DynamicLibrary.Call(_system.functions["seek"])
+    rewind.arguments["file"] = handle
+    rewind.arguments["offset"] = 0
+    rewind.arguments["origin"] = 0
+    var rewound: Long = rewind.call()
+    fallback rewound == 0
+    var counted: Integer? = size
+    fallback counted
+    return counted
+}
+
+func _close_handle(handle: Long) {
+    var call = DynamicLibrary.Call(_system.functions["close"])
+    call.arguments["file"] = handle
+    call.call()
+}
+
+func _read_file(handle: Long, room: Buffer, size: Integer, _read: Buffer, _overlapped: Long) {
+    var call = DynamicLibrary.Call(_system.functions["read"])
+    call.arguments["file"] = handle
+    call.arguments["room"] = room
+    call.arguments["size"] = size
+    call.call()
+}

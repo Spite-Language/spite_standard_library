@@ -1,0 +1,12 @@
+# https://github.com/Spite-Language/spite_documentation/blob/master/compiler.md#linux-builds
+var build = Build()
+
+func _fill(_room: Buffer, _count: Integer): Boolean {
+    crash build._secure_random_is_built_for_linux
+    return false
+}
+
+func _generate_random(_algorithm: Long, _room: Buffer, _count: Integer, _flags: Integer): Integer {
+    crash build._secure_random_is_built_for_linux
+    return 0
+}

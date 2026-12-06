@@ -1,0 +1,79 @@
+# https://github.com/Spite-Language/spite_documentation/blob/master/compiler.md#linux-builds
+var build = Build()
+
+func _start_sockets() {
+    crash build._sockets_are_built_for_linux
+}
+
+func _open_handle(_family: Integer, _as_ipv6: Boolean): Long {
+    crash build._sockets_are_built_for_linux
+    return 0
+}
+
+func _bind(_address: Buffer, _length: Integer): Boolean {
+    crash build._sockets_are_built_for_linux
+    return false
+}
+
+func _send(_address: Buffer, _length: Integer, _room: Buffer, _count: Integer): Integer {
+    crash build._sockets_are_built_for_linux
+    return 0
+}
+
+func _receive_from(_room: Buffer, _count: Integer, _sender: Buffer): Integer {
+    crash build._sockets_are_built_for_linux
+    return 0
+}
+
+func _close_handle() {
+    crash build._sockets_are_built_for_linux
+}
+
+func _local_port(): Integer? {
+    crash build._sockets_are_built_for_linux
+    return null
+}
+
+func _socket_startup(_version: Integer, _information: Buffer) {
+    crash build._sockets_are_built_for_linux
+}
+
+func _socket(_family: Integer, _kind: Integer, _protocol: Integer): Long {
+    crash build._sockets_are_built_for_linux
+    return 0
+}
+
+func _set_socket_option(_socket_given: Long, _level: Integer, _option: Integer, _value: Buffer, _length: Integer) {
+    crash build._sockets_are_built_for_linux
+}
+
+func _bind_socket(_socket_given: Long, _address: Buffer, _length: Integer): Integer {
+    crash build._sockets_are_built_for_linux
+    return 0
+}
+
+func _send_to(_socket_given: Long, _room: Buffer, _count: Integer, _flags: Integer, _address: Buffer, _length: Integer): Integer {
+    crash build._sockets_are_built_for_linux
+    return 0
+}
+
+func _receive_from_socket(
+    _socket_given: Long,
+    _room: Buffer,
+    _count: Integer,
+    _flags: Integer,
+    _sender: Buffer,
+    _length: Buffer,
+): Integer {
+    crash build._sockets_are_built_for_linux
+    return 0
+}
+
+func _close_socket(_socket_given: Long) {
+    crash build._sockets_are_built_for_linux
+}
+
+func _socket_name(_socket_given: Long, _address: Buffer, _length: Buffer): Integer {
+    crash build._sockets_are_built_for_linux
+    return 0
+}

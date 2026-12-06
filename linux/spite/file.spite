@@ -1,0 +1,110 @@
+# https://github.com/Spite-Language/spite_documentation/blob/master/compiler.md#linux-builds
+var build = Build()
+
+func exists(): Boolean {
+    crash build._files_are_built_for_linux
+    return false
+}
+
+func remove(): Boolean {
+    crash build._files_are_built_for_linux
+    return false
+}
+
+func _rename_to(_new_path: String): Boolean {
+    crash build._files_are_built_for_linux
+    return false
+}
+
+func lock(): LockedFile? {
+    crash build._files_are_built_for_linux
+    return null
+}
+
+func _open_handle(_mode: String): Long {
+    crash build._files_are_built_for_linux
+    return 0
+}
+
+func _close_handle(_handle: Long): Integer {
+    crash build._files_are_built_for_linux
+    return 0
+}
+
+func _seek(_handle: Long, _offset: Long, _origin: Integer): Integer {
+    crash build._files_are_built_for_linux
+    return 0
+}
+
+func _tell(_handle: Long): Long {
+    crash build._files_are_built_for_linux
+    return 0
+}
+
+func _read_bytes(_count: Long, _handle: Long): Buffer? {
+    crash build._files_are_built_for_linux
+    return null
+}
+
+func _write_from(_room: Buffer, _bytes: Long, _handle: Long): Long {
+    crash build._files_are_built_for_linux
+    return 0
+}
+
+func _write_text(_text: String, _handle: Long): Long {
+    crash build._files_are_built_for_linux
+    return 0
+}
+
+func _modified_nanoseconds_since_1970(): Long? {
+    crash build._files_are_built_for_linux
+    return null
+}
+
+func _file_attributes(_path: Buffer): Integer {
+    crash build._files_are_built_for_linux
+    return 0
+}
+
+func _remove_file(_path: Buffer): Integer {
+    crash build._files_are_built_for_linux
+    return 0
+}
+
+func _move_file(_path: Buffer, _new_path: Buffer, _flags: Integer): Integer {
+    crash build._files_are_built_for_linux
+    return 0
+}
+
+func _create_file(
+    _path: Buffer,
+    _access: Integer,
+    _sharing: Integer,
+    _security: Long,
+    _disposition: Integer,
+    _flags: Integer,
+    _template: Long,
+): Long {
+    crash build._files_are_built_for_linux
+    return 0
+}
+
+func _open_file(_path: Buffer, _mode: Buffer): Long {
+    crash build._files_are_built_for_linux
+    return 0
+}
+
+func _write_items(_room: Buffer, _size: Long, _count: Long, _handle: Long): Long {
+    crash build._files_are_built_for_linux
+    return 0
+}
+
+func _write_text_items(_text: String, _size: Long, _count: Long, _handle: Long): Long {
+    crash build._files_are_built_for_linux
+    return 0
+}
+
+func _file_attributes_of(_path: Buffer, _level: Integer, _data: Buffer): Integer {
+    crash build._files_are_built_for_linux
+    return 0
+}

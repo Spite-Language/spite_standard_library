@@ -1,0 +1,126 @@
+# https://github.com/Spite-Language/spite_documentation/blob/master/compiler.md#linux-builds
+var build = Build()
+
+func _watch_folder(_path: Path): Boolean {
+    crash build._files_are_built_for_linux
+    return false
+}
+
+func _watch_file(_file_path: Path): Boolean {
+    crash build._files_are_built_for_linux
+    return false
+}
+
+func _zeroed(_size: Integer): Buffer {
+    crash build._files_are_built_for_linux
+    return Buffer()
+}
+
+func _open_watch(_folder: String, _root: String, _file_name: String): Boolean {
+    crash build._files_are_built_for_linux
+    return false
+}
+
+func _request(_watching: Integer): Boolean {
+    crash build._files_are_built_for_linux
+    return false
+}
+
+func _collect() {
+    crash build._files_are_built_for_linux
+}
+
+func _collect_from(_watching: Integer, _transferred: Buffer) {
+    crash build._files_are_built_for_linux
+}
+
+func _read_notices(_watching: Integer, _length: Integer) {
+    crash build._files_are_built_for_linux
+}
+
+func _note_notice(_watching: Integer, _name: String, _action: Integer) {
+    crash build._files_are_built_for_linux
+}
+
+func _wait_for_event(_waiting_at_most: Duration?) {
+    crash build._files_are_built_for_linux
+}
+
+func _close_watch(_watching: Integer) {
+    crash build._files_are_built_for_linux
+}
+
+func drop() {
+    crash build._files_are_built_for_linux
+}
+
+func _create_file(
+    _path: Buffer,
+    _access: Integer,
+    _sharing: Integer,
+    _security: Long,
+    _disposition: Integer,
+    _flags: Integer,
+    _template: Long,
+): Long {
+    crash build._files_are_built_for_linux
+    return 0
+}
+
+func _create_event(_security: Long, _manual_reset: Integer, _initial_state: Integer, _name: Long): Long {
+    crash build._files_are_built_for_linux
+    return 0
+}
+
+func _reset_event(_event: Long) {
+    crash build._files_are_built_for_linux
+}
+
+func _read_directory_changes(
+    _handle: Long,
+    _buffer: Buffer,
+    _length: Integer,
+    _subtree: Integer,
+    _filter: Integer,
+    _returned: Long,
+    _overlapped: Buffer,
+    _completion: Long,
+): Integer {
+    crash build._files_are_built_for_linux
+    return 0
+}
+
+func _overlapped_result(_handle: Long, _overlapped: Buffer, _transferred: Buffer, _wait: Integer): Integer {
+    crash build._files_are_built_for_linux
+    return 0
+}
+
+func _last_error(): Integer {
+    crash build._files_are_built_for_linux
+    return 0
+}
+
+func _file_attributes(_path: Buffer): Integer {
+    crash build._files_are_built_for_linux
+    return 0
+}
+
+func _wait_for_multiple_objects(_count: Integer, _handles: Buffer, _wait_all: Integer, _milliseconds: Long) {
+    crash build._files_are_built_for_linux
+}
+
+func _sleep(_milliseconds: Long) {
+    crash build._files_are_built_for_linux
+}
+
+func _cancel_input_output(_handle: Long, _overlapped: Buffer) {
+    crash build._files_are_built_for_linux
+}
+
+func _close_handle(_handle: Long) {
+    crash build._files_are_built_for_linux
+}
+
+func _finish_overlapped(_handle: Long, _overlapped: Buffer, _transferred: Buffer, _wait: Integer) {
+    crash build._files_are_built_for_linux
+}

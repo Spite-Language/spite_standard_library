@@ -1,0 +1,66 @@
+# https://github.com/Spite-Language/spite_documentation/blob/master/compiler.md#linux-builds
+var build = Build()
+
+func exists(): Boolean {
+    crash build._files_are_built_for_linux
+    return false
+}
+
+func create(): Boolean {
+    crash build._files_are_built_for_linux
+    return false
+}
+
+func remove(): Boolean {
+    crash build._files_are_built_for_linux
+    return false
+}
+
+func _is_a_link(): Boolean {
+    crash build._files_are_built_for_linux
+    return false
+}
+
+func _rename_to(_new_path: String): Boolean {
+    crash build._files_are_built_for_linux
+    return false
+}
+
+func _entry_names(_want_folders: Boolean): List<String>? {
+    crash build._files_are_built_for_linux
+    return null
+}
+
+func _file_attributes(_path: Buffer): Integer {
+    crash build._files_are_built_for_linux
+    return 0
+}
+
+func _create_directory(_path: Buffer, _security: Long): Integer {
+    crash build._files_are_built_for_linux
+    return 0
+}
+
+func _remove_directory(_path: Buffer): Integer {
+    crash build._files_are_built_for_linux
+    return 0
+}
+
+func _move_file(_path: Buffer, _new_path: Buffer, _flags: Integer): Integer {
+    crash build._files_are_built_for_linux
+    return 0
+}
+
+func _find_first_file(_pattern: Buffer, _found: Buffer): Long {
+    crash build._files_are_built_for_linux
+    return 0
+}
+
+func _find_next_file(_search: Long, _found: Buffer): Integer {
+    crash build._files_are_built_for_linux
+    return 0
+}
+
+func _find_close(_search: Long) {
+    crash build._files_are_built_for_linux
+}

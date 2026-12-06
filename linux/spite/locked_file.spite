@@ -1,0 +1,45 @@
+# https://github.com/Spite-Language/spite_documentation/blob/master/compiler.md#linux-builds
+var build = Build()
+
+func LockedFile(_handle: Long) {
+    crash build._files_are_built_for_linux
+}
+
+func _is_held(): Boolean {
+    crash build._files_are_built_for_linux
+    return false
+}
+
+func unlock() {
+    crash build._files_are_built_for_linux
+}
+
+func drop() {
+    crash build._files_are_built_for_linux
+}
+
+func _lock_file(
+    _handle: Long,
+    _flags: Integer,
+    _reserved: Integer,
+    _low_count: Integer,
+    _high_count: Integer,
+    _overlapped: Buffer,
+): Integer {
+    crash build._files_are_built_for_linux
+    return 0
+}
+
+func _unlock_file(
+    _handle: Long,
+    _reserved: Integer,
+    _low_count: Integer,
+    _high_count: Integer,
+    _overlapped: Buffer,
+) {
+    crash build._files_are_built_for_linux
+}
+
+func _close_handle(_handle: Long) {
+    crash build._files_are_built_for_linux
+}

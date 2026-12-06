@@ -1,0 +1,7 @@
+# https://github.com/Spite-Language/spite_documentation/blob/master/compiler.md#linux-builds
+var build = Build()
+
+func _decimal_of(_text: String, _end: Long): Float {
+    crash build._reading_decimals_is_built_for_linux
+    return 0.0
+}
