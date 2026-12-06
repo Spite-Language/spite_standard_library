@@ -18,6 +18,7 @@ var _has_no_stand_in: Boolean
 var _source_files: List<File>
 var _source_directories: List<Directory>
 var _nested_classes: List<Spite.Class>
+var _call_declarations: List<Spite.CallDeclaration>
 
 func Class(
     starting_name: String,
@@ -40,6 +41,7 @@ func Class(
     starting_source_files: List<File>,
     starting_source_directories: List<Directory>,
     starting_nested_classes: List<Spite.Class>,
+    starting_call_declarations: List<Spite.CallDeclaration>,
 ) {
     _name = starting_name
     _name_with_outer_classes = starting_name_with_outer_classes
@@ -61,6 +63,7 @@ func Class(
     _source_files = starting_source_files
     _source_directories = starting_source_directories
     _nested_classes = starting_nested_classes
+    _call_declarations = starting_call_declarations
 }
 
 func get_name(): String {
@@ -77,6 +80,11 @@ func get_outer_class(): Spite.Class? {
 
 func get_nested_classes(): List<Spite.Class> {
     return _nested_classes
+}
+
+# https://github.com/Spite-Language/spite_documentation/blob/master/reflection.md#the-calls-written-in-the-source
+func get_call_declarations(): List<Spite.CallDeclaration> {
+    return _call_declarations
 }
 
 func get_attributes(): Dictionary<String, Spite.AttributeDeclaration> {

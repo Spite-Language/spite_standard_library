@@ -123,29 +123,58 @@ func _arguments(): List<String> {
     var piece = String()
     var quoted = false
     var started = false
+    var backslashes = 0
     var index = 0
     while index < line.length() {
         var code = line.byte_at(index)
-        if code == 34 {
-            quoted = not quoted
+        if code == 92 {
+            backslashes = backslashes + 1
             started = true
-        } else if code == 32 and not quoted {
+        } else if code == 34 {
+            quoted = _quote_read(piece, backslashes, quoted)
+            backslashes = 0
+            started = true
+        } else if (code == 32 or code == 9) and not quoted {
+            _append_backslashes(piece, backslashes)
+            backslashes = 0
             if started {
                 pieces.append(piece)
             }
             piece = String()
             started = false
         } else {
+            _append_backslashes(piece, backslashes)
+            backslashes = 0
             piece.append_code(code)
             started = true
         }
         index = index + 1
     }
+    _append_backslashes(piece, backslashes)
     if started {
         pieces.append(piece)
     }
     fallback pieces.remove_first()
     return pieces
+}
+
+# https://github.com/Spite-Language/spite_documentation/blob/master/programs.md#run-time-settings-environment
+func _quote_read(piece: String, backslashes: Integer, quoted: Boolean): Boolean {
+    var kept = backslashes / 2
+    _append_backslashes(piece, kept)
+    if backslashes % 2 == 1 {
+        piece.append_code(34)
+        return quoted
+    }
+    return not quoted
+}
+
+func _append_backslashes(piece: String, count: Integer) {
+    var left = count
+    while left > 0 {
+        piece.append_code(92)
+        left = left - 1
+    }
 }
 
 func _loads_the_common_library() {

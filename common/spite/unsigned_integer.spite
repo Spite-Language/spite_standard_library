@@ -226,6 +226,11 @@ func to_debug(): String {
     return to_string()
 }
 
+# https://github.com/Spite-Language/spite_documentation/blob/master/json.md#every-type-answers-to_json
+func to_json(): String {
+    return to_string()
+}
+
 func set_bit_count(): Integer {
     var count = 0
     var index = 0

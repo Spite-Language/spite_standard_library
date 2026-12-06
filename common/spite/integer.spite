@@ -225,6 +225,11 @@ func to_debug(): String {
     return to_string()
 }
 
+# https://github.com/Spite-Language/spite_documentation/blob/master/json.md#every-type-answers-to_json
+func to_json(): String {
+    return to_string()
+}
+
 func _written_with_digits(width: Integer): String {
     var value: Long = get_this()
     var sign = ""

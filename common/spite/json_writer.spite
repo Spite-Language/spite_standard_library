@@ -1,6 +1,5 @@
 generic $value_type
 
-var path = ""
 var keys = Dictionary<Spite.AttributeDeclaration, String>()
 var _members: List<String>? = null
 
@@ -26,64 +25,15 @@ func written_boolean(value: $value_type?): String {
     return "null"
 }
 
+# https://github.com/Spite-Language/spite_documentation/blob/master/json.md#every-type-answers-to_json
 func _written(shown: $value_type): String {
-    if $value_type == String {
-        return quoted(shown)
-    } else if $value_type == Float or $value_type == Double {
-        return written_decimal(shown)
-    } else if $value_type.satisfies_type(Number) {
-        return shown.to_string()
-    } else if $value_type == Enum {
-        var name = shown.to_string()
-        return quoted(name)
-    } else if $value_type == List {
-        return written_list(shown)
-    } else if $value_type == Dictionary {
-        return written_dictionary(shown)
-    } else {
-        return written_object(shown)
+    if $value_type == Enum or keys.is_empty() {
+        return shown.to_json()
     }
+    return written_object(shown)
 }
 
-func written_list(shown: $value_type): String {
-    var element_json = JsonWriter<$value_type.element_type>()
-    var elements = List<String>()
-    var count = shown.count()
-    var index = 0
-    while index < count {
-        element_json.path = "{path}[{index}]"
-        var element = shown[index]
-        var element_text = element_json.write(element)
-        elements.append(element_text)
-        index = index + 1
-    }
-    var joined_elements = elements.join(",")
-    return "[{joined_elements}]"
-}
-
-func written_dictionary(shown: $value_type): String {
-    var entry_json = JsonWriter<$value_type.value_type>()
-    var key_json = JsonWriter<$value_type.key_type>()
-    var keys = shown.keys()
-    var values = shown.values()
-    var entries = List<String>()
-    var count = keys.count()
-    var index = 0
-    while index < count {
-        var key = keys[index]
-        crash key
-        var quoted_key = key_json.key_text(key)
-        entry_json.path = "{path}[{quoted_key}]"
-        var entry = values[index]
-        crash entry
-        var entry_text = entry_json.write(entry)
-        entries.append("{quoted_key}:{entry_text}")
-        index = index + 1
-    }
-    var joined_entries = entries.join(",")
-    return "\{{joined_entries}}"
-}
-
+# https://github.com/Spite-Language/spite_documentation/blob/master/json.md#every-type-answers-to_json
 func written_object(shown: $value_type): String {
     var members = List<String>()
     _members = members
@@ -98,76 +48,18 @@ func write_attribute(attribute: Spite.AttributeDeclaration, shown: $value_type) 
     fallback not name.starts_with("_")
     fallback not attribute.class.is_singleton
     var attribute_json = JsonWriter<attribute.class>()
-    var class_name = $value_type.name
-    attribute_json.path = "{class_name}.{name}"
     var attribute_text = attribute_json.write(shown.attributes[attribute].value)
     var given = keys[attribute]
     var key = "\"{name}\""
     if given and not keys.is_empty() {
-        key = quoted(given)
+        key = given.to_json()
     }
     var member = "{key}:{attribute_text}"
     crash _members
     _members.append(member)
 }
 
-func written_decimal(shown: $value_type): String {
-    crash shown - shown == 0
-    return shown.to_string()
-}
-
 func written_present(value: $value_type?): String {
     var inner = JsonWriter<$value_type.value_type>()
-    inner.path = path
     return inner.write(value)
-}
-
-func quoted(text: String): String {
-    var made = String()
-    var length = text.length()
-    var index = 0
-    while index < length {
-        var code = text.byte_at(index)
-        var escape = escape_of(code)
-        if escape.is_empty() {
-            made.append_code(code)
-        } else {
-            made = made + escape
-        }
-        index = index + 1
-    }
-    return "\"{made}\""
-}
-
-func escape_of(code: Integer): String {
-    if code == 34 {
-        return "\\\""
-    } else if code == 92 {
-        return "\\\\"
-    } else if code == 10 {
-        return "\\n"
-    } else if code == 13 {
-        return "\\r"
-    } else if code == 9 {
-        return "\\t"
-    } else {
-        return control_escape_of(code)
-    }
-}
-
-func control_escape_of(code: Integer): String {
-    fallback code < 32
-    var digits = "0123456789abcdef"
-    var high = digits[code / 16]
-    var low = digits[code % 16]
-    crash high and low
-    return "\\u00{high}{low}"
-}
-
-func key_text(key: $value_type?): String {
-    crash key
-    if $value_type == String {
-        return quoted(key)
-    }
-    return "\"{key}\""
 }

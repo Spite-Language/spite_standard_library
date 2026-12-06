@@ -221,6 +221,13 @@ func to_debug(): String {
     return to_string()
 }
 
+# https://github.com/Spite-Language/spite_documentation/blob/master/json.md#every-type-answers-to_json
+func to_json(): String {
+    var written = this
+    crash written - written == 0
+    return written.to_string()
+}
+
 func _shortest_text(value: Double, significand_limit: Long, lowest_exponent: Long, most_digits: Long): String {
     if value != value {
         return "nan"
