@@ -24,6 +24,9 @@ var swapped_now = false
 var waits_for_the_server = false
 var said_it_waits = false
 var compiler_status = 0
+var a_save_waits = false
+var deferred_checks = 0
+var _most_deferred_checks = 20
 var _server_pause_milliseconds = 100
 var _most_server_pauses = 6000
 
@@ -53,15 +56,30 @@ func check_point() {
     }
     tell_what_the_server_said()
     var changed = watcher.settled_changes()
-    var saved = holds_saved_code(changed)
-    if saved or waits_for_the_server and server_listens() {
-        var told = reload_now()
-        crash told == last_answer
-        if swapped_now {
-            _rescue_the_swap()
-        }
+    if holds_saved_code(changed) {
+        a_save_waits = true
+    }
+    var due = a_save_waits or waits_for_the_server and server_listens()
+    fallback due
+    if not _rescues_a_swap_here() and deferred_checks < _most_deferred_checks {
+        deferred_checks = deferred_checks + 1
+        _raise_the_check_point()
+        return
+    }
+    deferred_checks = 0
+    a_save_waits = false
+    var told = reload_now()
+    crash told == last_answer
+    if swapped_now {
+        _rescue_the_swap()
     }
 }
+
+# https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#a-crash-in-a-line-or-a-swap-leaves-the-program-running
+func _rescues_a_swap_here(): Boolean
+
+# https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#a-crash-in-a-line-or-a-swap-leaves-the-program-running
+func _raise_the_check_point()
 
 # https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#a-crash-in-a-line-or-a-swap-leaves-the-program-running
 func _crashed_after_the_swap(): Boolean
