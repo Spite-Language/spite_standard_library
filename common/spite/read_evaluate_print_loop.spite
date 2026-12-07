@@ -19,6 +19,11 @@ var answer = ""
 var answered_class = ""
 var answered_well = true
 var last_line = ""
+var line_reads = List<String>()
+var held_name = ""
+var held_line = ""
+var held_remotely = false
+var serving = false
 var _opening_brace = 123
 var _closing_brace = 125
 var _quote = 34
@@ -61,6 +66,10 @@ func shown_value(value: Console.Debuggable): String {
 
 func check_point() {
     fallback not is_running_a_line
+    if not held_line.is_empty() {
+        run_the_held_line()
+        return
+    }
     if reads_the_console {
         var line = _ready_line()
         if line {
@@ -71,6 +80,7 @@ func check_point() {
 }
 
 func serve() {
+    serving = true
     if not server {
         serve_the_console()
         return
@@ -86,6 +96,9 @@ func serve() {
 
 func serve_the_console() {
     while not ended {
+        if not held_line.is_empty() {
+            run_the_held_line()
+        }
         var line = _next_line()
         if line {
             hear_at_the_console(line)
@@ -116,6 +129,14 @@ func serve_the_port_now() {
     }
     typed_remotely = List<String>()
     hear(whole)
+    if not held_line.is_empty() {
+        held_remotely = true
+        return
+    }
+    answer_remotely()
+}
+
+func answer_remotely() {
     var escaped = json_escaped(answer)
     if answered_well {
         var class_escaped = json_escaped(answered_class)
@@ -141,10 +162,48 @@ func hear_at_the_console(line: String) {
     }
     typed_at_the_console = List<String>()
     hear(whole)
+    if not held_line.is_empty() {
+        held_remotely = false
+        return
+    }
+    answer_at_the_console()
+}
+
+func answer_at_the_console() {
     if not answer.is_empty() {
         console.print(answer)
     }
     console.write('output', "", "spite> ")
+}
+
+# https://github.com/Spite-Language/spite_documentation/blob/master/repl.md#a-line-waits-for-what-it-reads
+func hold(name: String) {
+    held_name = name
+}
+
+# https://github.com/Spite-Language/spite_documentation/blob/master/repl.md#a-line-waits-for-what-it-reads
+func run_the_held_line() {
+    is_running_a_line = true
+    answer = ""
+    answered_well = true
+    held_name = ""
+    crash line_runner
+    var shown = line_runner()
+    is_running_a_line = false
+    if not held_name.is_empty() {
+        fallback serving
+        answer = "'{held_name}' is not set yet at this point"
+        answered_well = false
+    } else if shown {
+        answer = shown
+    }
+    held_line = ""
+    held_name = ""
+    if held_remotely {
+        answer_remotely()
+    } else {
+        answer_at_the_console()
+    }
 }
 
 func whole_line_of(typed: List<String>, line: String): String? {
@@ -194,11 +253,17 @@ func run(line: String) {
     var compiled = compiled_with(function_entries, "", line)
     fallback compiled
     last_line = line
+    line_reads = List<String>()
     var facts = reloader.session_facts
     var index = 0
     while index < facts.count() {
         var fact = facts[index]
-        if fact.starts_with("var\t") {
+        if fact.starts_with("reads\t") {
+            var read_parts = fact.split("\t")
+            var read = read_parts[1]
+            crash read
+            line_reads = read.split(",")
+        } else if fact.starts_with("var\t") {
             take_a_variable(fact)
         } else if fact.starts_with("value\t") {
             var parts = fact.split("\t")
@@ -209,7 +274,12 @@ func run(line: String) {
         index = index + 1
     }
     crash line_runner
+    held_name = ""
     var shown = line_runner()
+    if not held_name.is_empty() {
+        held_line = line
+        return
+    }
     fallback shown
     answer = shown
 }
