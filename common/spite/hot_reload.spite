@@ -25,6 +25,8 @@ var waits_for_the_server = false
 var said_it_waits = false
 var compiler_status = 0
 var a_save_waits = false
+var started_a_server = false
+var servers_started = 0
 var deferred_checks = 0
 var _most_deferred_checks = 20
 var _server_pause_milliseconds = 100
@@ -188,6 +190,9 @@ func reload_now(): String {
         return refused("the program's own path could not be read (GetModuleFileNameA)")
     }
     var answered = asked_the_server(executable, address)
+    if not answered {
+        start_a_server_when_alone(executable)
+    }
     if not answered and quiet {
         answered = waited_for_the_server(executable, address)
     }
@@ -260,11 +265,39 @@ func reload_now(): String {
     return last_answer
 }
 
+# https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#a-program-started-alone-starts-its-compile-server
+func start_a_server_when_alone(executable: String) {
+    var started_by_a_run = program.environment("SPITE_COMPILE_SERVER")
+    fallback not started_by_a_run
+    fallback not started_a_server
+    started_a_server = true
+    servers_started = servers_started + 1
+    var id = "{next_address}{servers_started}"
+    var stem = executable_stem()
+    var lines = List<String>()
+    lines.append("@echo off")
+    lines.append("cd /d \"{working_folder}\"")
+    lines.append("\"{compiler}\" {arguments} --executable-path=\"{executable}\" --compile-server={id} >nul 2>&1")
+    lines.append("")
+    var batch = "{stem}.compile_server_alone.cmd"
+    var batch_path: Path? = batch
+    crash batch_path
+    var batch_file = File(batch_path)
+    var text = lines.join("\r\n")
+    crash batch_file.write_string(text)
+    var windows_batch = batch.replace("/", "\\")
+    var passed = ["/c", "start", "", "/b", "cmd.exe", "/c", windows_batch]
+    var starting = Process("cmd.exe", passed)
+    var started = starting.run_attached()
+    crash started
+}
+
 # https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#the-program-asks-the-compile-server-itself
 func waits_for_the_server_now(): String {
     waits_for_the_server = true
     last_answer = "the compile server is not listening yet, so the save reloads once it listens"
-    if not said_it_waits and not quiet {
+    var started_by_a_run = program.environment("SPITE_COMPILE_SERVER")
+    if not said_it_waits and not quiet and started_by_a_run {
         console.error("spite: {last_answer}")
     }
     said_it_waits = true
@@ -273,7 +306,6 @@ func waits_for_the_server_now(): String {
 
 # https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#the-program-asks-the-compile-server-itself
 func waited_for_the_server(executable: String, address: Long): Boolean {
-    console.error("spite: the line waits for the compile server, which is not listening yet")
     var pauses = 0
     while pauses < _most_server_pauses {
         _pause(_server_pause_milliseconds)
@@ -321,6 +353,7 @@ func asked_the_server(executable: String, address: Long): Boolean {
         socket.close()
         return false
     }
+    started_a_server = false
     var lines = List<String>()
     var told: String? = line
     if line.starts_with("stopped ") {
