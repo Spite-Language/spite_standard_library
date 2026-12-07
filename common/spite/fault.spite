@@ -200,20 +200,20 @@ func text_between(text: String, start: Integer, end: Integer): String {
 
 func crashed(head: String, shown: String) {
     _crash_gate()
-    var line = crash_line(head, shown)
+    var line = _crash_line(head, shown)
     written_to_the_errors(line)
 }
 
 # https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#a-crash-in-a-line-or-a-swap-leaves-the-program-running
-func crashed_for_a_rescue(head: String, shown: String) {
+func _crashed_for_a_rescue(head: String, shown: String) {
     _crash_gate()
-    var line = crash_line(head, shown)
+    var line = _crash_line(head, shown)
     written_to_the_errors(line)
     var reloader = Spite.HotReload()
-    reloader.crash_report = line
+    reloader._crash_report = line
 }
 
-func crash_line(head: String, shown: String): String {
+func _crash_line(head: String, shown: String): String {
     var line = head
     if not shown.is_empty() {
         var length = shown.length()
@@ -251,20 +251,20 @@ func is_a_continuation(text: String, at: Integer): Boolean {
 
 func frames() {
     var at = _callers()
-    var lines = frames_from(at)
+    var lines = _frames_from(at)
     written_to_the_errors(lines)
 }
 
 # https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#a-crash-in-a-line-or-a-swap-leaves-the-program-running
-func frames_for_a_rescue() {
+func _frames_for_a_rescue() {
     var at = _callers()
-    var lines = frames_from(at)
+    var lines = _frames_from(at)
     written_to_the_errors(lines)
     var reloader = Spite.HotReload()
-    reloader.crash_report = "{reloader.crash_report}{lines}"
+    reloader._crash_report = "{reloader._crash_report}{lines}"
 }
 
-func frames_from(start: Long): String {
+func _frames_from(start: Long): String {
     var own = _module_handle(0)
     var code_start = own + 4096
     var table = _call_table()

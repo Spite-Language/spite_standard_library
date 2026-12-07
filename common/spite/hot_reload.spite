@@ -17,17 +17,17 @@ var lost_the_manifest = ""
 var succeeded = true
 var quiet = false
 var session_facts = List<String>()
-var crash_report = ""
-var put_back_slots = List<Long>()
-var put_back_values = List<Long>()
-var swapped_now = false
-var waits_for_the_server = false
-var said_it_waits = false
-var compiler_status = 0
-var a_save_waits = false
-var started_a_server = false
-var servers_started = 0
-var deferred_checks = 0
+var _crash_report = ""
+var _put_back_slots = List<Long>()
+var _put_back_values = List<Long>()
+var _swapped_now = false
+var _waits_for_the_server = false
+var _said_it_waits = false
+var _compiler_status = 0
+var _a_save_waits = false
+var _started_a_server = false
+var _servers_started = 0
+var _deferred_checks = 0
 var _most_deferred_checks = 20
 var _server_pause_milliseconds = 100
 var _most_server_pauses = 6000
@@ -54,25 +54,25 @@ func watch(path: String) {
 
 func check_point() {
     if _crashed_after_the_swap() {
-        put_back_the_swap()
+        _put_back_the_swap()
     }
-    tell_what_the_server_said()
+    _tell_what_the_server_said()
     var changed = watcher.settled_changes()
     if holds_saved_code(changed) {
-        a_save_waits = true
+        _a_save_waits = true
     }
-    var due = a_save_waits or waits_for_the_server and server_listens()
+    var due = _a_save_waits or _waits_for_the_server and _server_listens()
     fallback due
-    if not _rescues_a_swap_here() and deferred_checks < _most_deferred_checks {
-        deferred_checks = deferred_checks + 1
+    if not _rescues_a_swap_here() and _deferred_checks < _most_deferred_checks {
+        _deferred_checks = _deferred_checks + 1
         _raise_the_check_point()
         return
     }
-    deferred_checks = 0
-    a_save_waits = false
+    _deferred_checks = 0
+    _a_save_waits = false
     var told = reload_now()
     crash told == last_answer
-    if swapped_now {
+    if _swapped_now {
         _rescue_the_swap()
     }
 }
@@ -92,25 +92,25 @@ func _rescue_the_swap()
 func _read_long(at: Long): Long
 
 # https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#a-crash-in-a-line-or-a-swap-leaves-the-program-running
-func put_back_the_swap() {
+func _put_back_the_swap() {
     var index = 0
-    while index < put_back_slots.count() {
-        var slot = put_back_slots[index]
-        var value = put_back_values[index]
+    while index < _put_back_slots.count() {
+        var slot = _put_back_slots[index]
+        var value = _put_back_values[index]
         crash slot
         crash value
         _write_a_slot(slot, value)
         index = index + 1
     }
-    put_back_slots = List<Long>()
-    put_back_values = List<Long>()
-    put_back_the_manifest()
+    _put_back_slots = List<Long>()
+    _put_back_values = List<Long>()
+    _put_back_the_manifest()
     last_answer = "the new code crashed right after the reload, so the program goes on with the code it ran before: save again to reload"
     console.error("spite: {last_answer}")
 }
 
-func put_back_the_manifest() {
-    var stem = executable_stem()
+func _put_back_the_manifest() {
+    var stem = _executable_stem()
     var host_path: Path? = "{stem}.reload_host"
     var before_path: Path? = "{stem}.reload_before"
     crash host_path
@@ -126,7 +126,7 @@ func put_back_the_manifest() {
     }
 }
 
-func executable_stem(): String {
+func _executable_stem(): String {
     var executable = program.executable_path()
     crash executable
     if executable.ends_with(".exe") {
@@ -139,8 +139,8 @@ func executable_stem(): String {
 }
 
 # https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#the-checks-run-after-the-swap
-func tell_what_the_server_said() {
-    var stem = executable_stem()
+func _tell_what_the_server_said() {
+    var stem = _executable_stem()
     var said_path: Path? = "{stem}.compile_server_says"
     crash said_path
     var said = File(said_path)
@@ -154,8 +154,8 @@ func tell_what_the_server_said() {
 }
 
 # https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#the-program-asks-the-compile-server-itself
-func server_listens(): Boolean {
-    var stem = executable_stem()
+func _server_listens(): Boolean {
+    var stem = _executable_stem()
     var port_path: Path? = "{stem}.compile_server"
     crash port_path
     var port_file = File(port_path)
@@ -177,7 +177,7 @@ func holds_saved_code(paths: List<String>): Boolean {
 
 func reload_now(): String {
     succeeded = true
-    swapped_now = false
+    _swapped_now = false
     if not lost_the_manifest.is_empty() {
         return refused(lost_the_manifest)
     }
@@ -191,18 +191,18 @@ func reload_now(): String {
     }
     var answered = asked_the_server(executable, address)
     if not answered {
-        start_a_server_when_alone(executable)
+        _start_a_server_when_alone(executable)
     }
     if not answered and quiet {
-        answered = waited_for_the_server(executable, address)
+        answered = _waited_for_the_server(executable, address)
     }
     if not answered {
-        return waits_for_the_server_now()
+        return _waits_for_the_server_now()
     }
-    waits_for_the_server = false
-    said_it_waits = false
+    _waits_for_the_server = false
+    _said_it_waits = false
     var told = compiler_output.trim()
-    var status = compiler_status
+    var status = _compiler_status
     if status != 0 {
         if told.is_empty() {
             told = "the compiler stopped with {status} and said nothing"
@@ -252,7 +252,7 @@ func reload_now(): String {
         return refused(swapped)
     }
     keep_the_manifest(manifest_path)
-    swapped_now = true
+    _swapped_now = true
     _settle_the_reload()
     reload.rebuilt.append(rebuilt)
     if rebuilt.contains("Environment") {
@@ -266,14 +266,14 @@ func reload_now(): String {
 }
 
 # https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#a-program-started-alone-starts-its-compile-server
-func start_a_server_when_alone(executable: String) {
+func _start_a_server_when_alone(executable: String) {
     var started_by_a_run = program.environment("SPITE_COMPILE_SERVER")
     fallback not started_by_a_run
-    fallback not started_a_server
-    started_a_server = true
-    servers_started = servers_started + 1
-    var id = "{next_address}{servers_started}"
-    var stem = executable_stem()
+    fallback not _started_a_server
+    _started_a_server = true
+    _servers_started = _servers_started + 1
+    var id = "{next_address}{_servers_started}"
+    var stem = _executable_stem()
     var lines = List<String>()
     lines.append("@echo off")
     lines.append("cd /d \"{working_folder}\"")
@@ -293,23 +293,23 @@ func start_a_server_when_alone(executable: String) {
 }
 
 # https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#the-program-asks-the-compile-server-itself
-func waits_for_the_server_now(): String {
-    waits_for_the_server = true
+func _waits_for_the_server_now(): String {
+    _waits_for_the_server = true
     last_answer = "the compile server is not listening yet, so the save reloads once it listens"
     var started_by_a_run = program.environment("SPITE_COMPILE_SERVER")
-    if not said_it_waits and not quiet and started_by_a_run {
+    if not _said_it_waits and not quiet and started_by_a_run {
         console.error("spite: {last_answer}")
     }
-    said_it_waits = true
+    _said_it_waits = true
     return last_answer
 }
 
 # https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#the-program-asks-the-compile-server-itself
-func waited_for_the_server(executable: String, address: Long): Boolean {
+func _waited_for_the_server(executable: String, address: Long): Boolean {
     var pauses = 0
     while pauses < _most_server_pauses {
         _pause(_server_pause_milliseconds)
-        if server_listens() and asked_the_server(executable, address) {
+        if _server_listens() and asked_the_server(executable, address) {
             return true
         }
         pauses = pauses + 1
@@ -320,7 +320,7 @@ func waited_for_the_server(executable: String, address: Long): Boolean {
 # https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#the-program-asks-the-compile-server-itself
 func asked_the_server(executable: String, address: Long): Boolean {
     compiler_output = ""
-    compiler_status = 0
+    _compiler_status = 0
     var stem = executable
     if executable.ends_with(".exe") {
         var length = executable.length()
@@ -345,7 +345,7 @@ func asked_the_server(executable: String, address: Long): Boolean {
     var line = socket.read_line()
     if not sent or not line {
         socket.close()
-        compiler_status = -1
+        _compiler_status = -1
         compiler_output = "the compile server ended without answering, and starts again: save again, or type the line again"
         return true
     }
@@ -353,7 +353,7 @@ func asked_the_server(executable: String, address: Long): Boolean {
         socket.close()
         return false
     }
-    started_a_server = false
+    _started_a_server = false
     var lines = List<String>()
     var told: String? = line
     if line.starts_with("stopped ") {
@@ -362,7 +362,7 @@ func asked_the_server(executable: String, address: Long): Boolean {
         crash status_text
         var status: Integer? = status_text
         crash status
-        compiler_status = status
+        _compiler_status = status
         told = socket.read_line()
     }
     while told and told != "end" {

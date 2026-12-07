@@ -58,8 +58,8 @@ func swap_in(path: String, address: Long): String {
     }
     var process = _current_process()
     _flush_instruction_cache(process, address, size)
-    put_back_slots = List<Long>()
-    put_back_values = List<Long>()
+    _put_back_slots = List<Long>()
+    _put_back_values = List<Long>()
     var pair = 0
     while pair < slot_count {
         var at = 16 + size + 16 * pair
@@ -68,8 +68,8 @@ func swap_in(path: String, address: Long): String {
         crash slot
         crash value
         var running = _read_long(slot)
-        put_back_slots.append(slot)
-        put_back_values.append(running)
+        _put_back_slots.append(slot)
+        _put_back_values.append(running)
         _write_a_slot(slot, value)
         pair = pair + 1
     }

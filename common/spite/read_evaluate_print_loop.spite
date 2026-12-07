@@ -24,8 +24,8 @@ var held_name = ""
 var held_line = ""
 var held_remotely = false
 var serving = false
-var shown_now: String? = null
-var line_crashed = false
+var _shown_now: String? = null
+var _line_crashed = false
 var _opening_brace = 123
 var _closing_brace = 125
 var _quote = 34
@@ -172,7 +172,7 @@ func hear_at_the_console(line: String) {
 }
 
 func answer_at_the_console() {
-    if line_crashed {
+    if _line_crashed {
         console.print("the line crashed, and the program goes on")
     } else if not answer.is_empty() {
         console.print(answer)
@@ -191,7 +191,7 @@ func run_the_held_line() {
     answer = ""
     answered_well = true
     held_name = ""
-    var finished = ran_rescued()
+    var finished = _ran_rescued()
     is_running_a_line = false
     if not finished {
         held_name = ""
@@ -199,8 +199,8 @@ func run_the_held_line() {
         fallback serving
         answer = "'{held_name}' is not set yet at this point"
         answered_well = false
-    } else if shown_now {
-        answer = shown_now
+    } else if _shown_now {
+        answer = _shown_now
     }
     held_line = ""
     held_name = ""
@@ -220,7 +220,7 @@ func whole_line_of(typed: List<String>, line: String): String? {
 
 func hear(whole: String) {
     is_running_a_line = true
-    line_crashed = false
+    _line_crashed = false
     answer = ""
     answered_class = ""
     answered_well = true
@@ -280,35 +280,35 @@ func run(line: String) {
         index = index + 1
     }
     held_name = ""
-    fallback ran_rescued()
+    fallback _ran_rescued()
     if not held_name.is_empty() {
         held_line = line
         return
     }
-    fallback shown_now
-    answer = shown_now
+    fallback _shown_now
+    answer = _shown_now
 }
 
 # https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#a-crash-in-a-line-or-a-swap-leaves-the-program-running
-func ran_rescued(): Boolean {
-    reloader.crash_report = ""
-    shown_now = null
-    line_crashed = false
-    var crashed = _crashed_calling(run_the_line_now)
+func _ran_rescued(): Boolean {
+    reloader._crash_report = ""
+    _shown_now = null
+    _line_crashed = false
+    var crashed = _crashed_calling(_run_the_line_now)
     if not crashed {
         return true
     }
-    var report = reloader.crash_report.trim()
+    var report = reloader._crash_report.trim()
     answer = "the line crashed, and the program goes on:\n{report}"
     answered_well = false
-    line_crashed = true
+    _line_crashed = true
     return false
 }
 
-func run_the_line_now() {
+func _run_the_line_now() {
     var runner = line_runner
     crash runner
-    shown_now = runner()
+    _shown_now = runner()
 }
 
 # https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#a-crash-in-a-line-or-a-swap-leaves-the-program-running
