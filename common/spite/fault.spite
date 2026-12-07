@@ -9,6 +9,7 @@ var _illegal_instruction: Long = 3221225501
 var _heap_corruption: Long = 3221226356
 var _integer_division_by_zero: Long = 3221225620
 var _first_leading_byte = 192
+var _low_half: Long = 4294967295
 
 func report(code: Long, address: Long, detail: Long, accessed: Long, frame: Long) {
     var site = _foreign_site()
@@ -82,21 +83,23 @@ func program_place(address: Long): String {
 }
 
 func place_in(count: Long, entries: Long, code_offset: Long): String {
-    var at = entries
-    var found = "-\t-\t-"
+    var found: Long = -1
     var index: Long = 0
-    while index < count {
-        var start = _read_long(at)
-        var length = _read_long(at + 8)
-        if start > code_offset {
-            return found
+    var searching = true
+    while searching and index < count {
+        var entry = _read_long(entries + index * 8)
+        var start = entry.bits_and(_low_half)
+        searching = start <= code_offset
+        if searching {
+            found = entry.shifted_right(32)
+            index = index + 1
         }
-        found = text_at(at + 16, length)
-        var padded = (length + 7) / 8 * 8
-        at = at + 16 + padded
-        index = index + 1
     }
-    return found
+    if found < 0 {
+        return "-\t-\t-"
+    }
+    var length = _read_long(entries + found)
+    return text_at(entries + found + 8, length)
 }
 
 func text_at(at: Long, length: Long): String {
@@ -299,8 +302,8 @@ func call_text_index(table: Long, offset: Long): Long {
     var high = count
     while low < high {
         var middle = (low + high) / 2
-        var entry = table + 8 + middle * 16
-        var start = _read_long(entry)
+        var entry = _read_long(table + 8 + middle * 8)
+        var start = entry.bits_and(_low_half)
         if start < offset {
             low = middle + 1
         } else {
@@ -310,21 +313,30 @@ func call_text_index(table: Long, offset: Long): Long {
     if low >= count {
         return -2
     }
-    var found = table + 8 + low * 16
-    var start = _read_long(found)
+    var found = _read_long(table + 8 + low * 8)
+    var start = found.bits_and(_low_half)
     if start != offset {
         return -2
     }
-    return _read_long(found + 8)
+    return found.shifted_right(32)
 }
 
 func call_text(table: Long, index: Long): String {
     var count = _read_long(table)
-    var texts = table + 8 + count * 16
+    var texts = table + 8 + count * 8
     var placed = _read_long(texts + 8 + index * 8)
     var at = texts + placed
-    var length = _read_long(at)
-    return text_at(at + 8, length)
+    var line_count = _read_long(at)
+    var lines = List<String>()
+    var line_index: Long = 0
+    while line_index < line_count {
+        var line_placed = _read_long(at + 8 + line_index * 8)
+        var length = _read_long(texts + line_placed)
+        var line = text_at(texts + line_placed + 8, length)
+        lines.append(line)
+        line_index = line_index + 1
+    }
+    return lines.join("\n")
 }
 
 func _module_handle(name: Long): Long {
