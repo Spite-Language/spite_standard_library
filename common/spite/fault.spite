@@ -201,13 +201,27 @@ func text_between(text: String, start: Integer, end: Integer): String {
 
 func crashed(head: String, shown: String) {
     _crash_gate()
+    var line = _crash_line(head, shown)
+    written_to_the_errors(line)
+}
+
+# https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#a-crash-in-a-line-or-a-swap-leaves-the-program-running
+func _crashed_for_a_rescue(head: String, shown: String) {
+    _crash_gate()
+    var line = _crash_line(head, shown)
+    written_to_the_errors(line)
+    var reloader = Spite.HotReload()
+    reloader._crash_report = line
+}
+
+func _crash_line(head: String, shown: String): String {
     var line = head
     if not shown.is_empty() {
         var length = shown.length()
         var values = text_between(shown, 2, length)
         line = "{head} ({values})"
     }
-    written_to_the_errors("{line}\n")
+    return "{line}\n"
 }
 
 func written_to_the_errors(text: String) {
@@ -237,10 +251,26 @@ func is_a_continuation(text: String, at: Integer): Boolean {
 }
 
 func frames() {
+    var at = _callers()
+    var lines = _frames_from(at)
+    written_to_the_errors(lines)
+}
+
+# https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#a-crash-in-a-line-or-a-swap-leaves-the-program-running
+func _frames_for_a_rescue() {
+    var at = _callers()
+    var lines = _frames_from(at)
+    written_to_the_errors(lines)
+    var reloader = Spite.HotReload()
+    reloader._crash_report = "{reloader._crash_report}{lines}"
+}
+
+func _frames_from(start: Long): String {
     var own = _module_handle(0)
     var code_start = own + 4096
     var table = _call_table()
-    var at = _callers()
+    var at = start
+    var written = List<String>()
     var walking = true
     var steps = 0
     var lines = 0
@@ -260,7 +290,7 @@ func frames() {
                 if frame_line == previous {
                     repeated = repeated + 1
                 } else {
-                    lines = written_frame(previous, repeated, lines)
+                    lines = written_frame(written, previous, repeated, lines)
                     previous = frame_line
                     repeated = 1
                 }
@@ -273,13 +303,14 @@ func frames() {
         at = next
         steps = steps + 1
     }
-    lines = written_frame(previous, repeated, lines)
+    lines = written_frame(written, previous, repeated, lines)
     if walking or lines > 16 {
-        written_to_the_errors("spite.frame\tmore\n")
+        written.append("spite.frame\tmore\n")
     }
+    return written.join("")
 }
 
-func written_frame(frame_line: String, repeated: Integer, lines: Integer): Integer {
+func written_frame(written: List<String>, frame_line: String, repeated: Integer, lines: Integer): Integer {
     if frame_line.is_empty() {
         return lines
     }
@@ -287,9 +318,9 @@ func written_frame(frame_line: String, repeated: Integer, lines: Integer): Integ
         return lines + 1
     }
     if repeated > 1 {
-        written_to_the_errors("spite.frame\t{frame_line}\trepeated={repeated}\n")
+        written.append("spite.frame\t{frame_line}\trepeated={repeated}\n")
     } else {
-        written_to_the_errors("spite.frame\t{frame_line}\n")
+        written.append("spite.frame\t{frame_line}\n")
     }
     return lines + 1
 }
