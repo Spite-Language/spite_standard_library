@@ -72,8 +72,11 @@ func reload_now(): String {
     if not executable {
         return refused("the program's own path could not be read (GetModuleFileNameA)")
     }
-    var line = compiler_line(executable, address)
-    var status = run_the_compiler(line)
+    var status = 0
+    if not asked_the_server(executable, address) {
+        var line = compiler_line(executable, address)
+        status = run_the_compiler(line)
+    }
     var told = compiler_output.trim()
     if status != 0 {
         if told.is_empty() {
@@ -134,6 +137,57 @@ func reload_now(): String {
         console.error("spite: {answer}")
     }
     return last_answer
+}
+
+# https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#the-program-asks-the-compile-server-itself
+func asked_the_server(executable: String, address: Long): Boolean {
+    compiler_output = ""
+    fallback arguments.contains("--hot-reload")
+    var stem = executable
+    if executable.ends_with(".exe") {
+        var length = executable.length()
+        var sliced = executable.slice(0, length - 4)
+        crash sliced
+        stem = sliced
+    }
+    var port_text = text_of("{stem}.compile_server")
+    var parts = port_text.split(" ")
+    fallback parts.count() == 2
+    var port_part = parts[0]
+    var port: Integer? = port_part
+    fallback port
+    var asked_path: Path? = "{stem}.compile_server_asks"
+    crash asked_path
+    var asked = File(asked_path)
+    var address_text: String = address
+    crash asked.write_string(address_text)
+    var socket = Tcp.Client()
+    fallback socket.connect_locally(port)
+    var sent = socket.write_line("program {address}")
+    var line = socket.read_line()
+    if not sent or not line or line == "full" {
+        socket.close()
+        return false
+    }
+    var lines = List<String>()
+    var told: String? = line
+    while told and told != "end" {
+        lines.append(told)
+        told = socket.read_line()
+    }
+    socket.close()
+    compiler_output = lines.join("\n")
+    return true
+}
+
+func text_of(path: String): String {
+    var file_path: Path? = path
+    crash file_path
+    var file = File(file_path)
+    fallback file.exists()
+    var text = file.read_as_string()
+    fallback text
+    return text.trim()
 }
 
 # https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#a-changed-default-reaches-the-objects-already-made
