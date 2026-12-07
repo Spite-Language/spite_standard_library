@@ -191,10 +191,11 @@ func reload_now(): String {
         return refused("the program's own path could not be read (GetModuleFileNameA)")
     }
     var answered = asked_the_server(executable, address)
+    var alone = false
     if not answered {
-        _start_a_server_when_alone(executable)
+        alone = _started_a_server_when_alone(executable)
     }
-    if not answered and quiet {
+    if not answered and (quiet or alone) {
         answered = _waited_for_the_server(executable, address)
     }
     if not answered {
@@ -267,10 +268,12 @@ func reload_now(): String {
 }
 
 # https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#a-program-started-alone-starts-its-compile-server
-func _start_a_server_when_alone(executable: String) {
+func _started_a_server_when_alone(executable: String): Boolean {
     var started_by_a_run = program.environment("SPITE_COMPILE_SERVER")
     fallback not started_by_a_run
-    fallback not _started_a_server
+    if _started_a_server {
+        return true
+    }
     _started_a_server = true
     _servers_started = _servers_started + 1
     var now = _clock.now()
@@ -293,6 +296,7 @@ func _start_a_server_when_alone(executable: String) {
     var starting = Process("cmd.exe", passed)
     var started = starting.run_attached()
     crash started
+    return true
 }
 
 # https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#the-program-asks-the-compile-server-itself
@@ -337,6 +341,7 @@ func asked_the_server(executable: String, address: Long): Boolean {
     var port_part = parts[0]
     var port: Integer? = port_part
     fallback port
+    var id = parts[1]
     var asked_path: Path? = "{stem}.compile_server_asks"
     crash asked_path
     var asked = File(asked_path)
@@ -344,7 +349,7 @@ func asked_the_server(executable: String, address: Long): Boolean {
     crash asked.write_string(address_text)
     var socket = Tcp.Client()
     fallback socket.connect_locally(port)
-    var sent = socket.write_line("program {address}")
+    var sent = socket.write_line("program {address} id={id}")
     var line = socket.read_line()
     if not sent or not line {
         socket.close()
@@ -352,7 +357,7 @@ func asked_the_server(executable: String, address: Long): Boolean {
         compiler_output = "the compile server ended without answering, and starts again: save again, or type the line again"
         return true
     }
-    if line == "full" {
+    if line == "full" or line == "elsewhere" {
         socket.close()
         return false
     }
