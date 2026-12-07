@@ -384,39 +384,39 @@ func compiled_with(function_lines: List<String>, loaded: String, line: String): 
 }
 
 func json_escaped(text: String): String {
-    var written = String()
+    var written = ""
     var digits = "0123456789abcdef"
+    var copied_from = 0
     var index = 0
     while index < text.length() {
         var code = text.byte_at(index)
+        var escape = ""
         if code == _quote {
-            append_each(written, "\\\"")
+            escape = "\\\""
         } else if code == _backslash {
-            append_each(written, "\\\\")
+            escape = "\\\\"
         } else if code == _newline {
-            append_each(written, "\\n")
+            escape = "\\n"
         } else if code == _carriage_return {
-            append_each(written, "\\r")
+            escape = "\\r"
         } else if code == _tab {
-            append_each(written, "\\t")
+            escape = "\\t"
         } else if code < _space {
             var high = digits.slice(code / 16, code / 16 + 1)
             var low = digits.slice(code % 16, code % 16 + 1)
             crash high and low
-            append_each(written, "\\u00{high}{low}")
-        } else {
-            written.append_code(code)
+            escape = "\\u00{high}{low}"
+        }
+        if not escape.is_empty() {
+            var kept = text.slice(copied_from, index)
+            crash kept
+            written = "{written}{kept}{escape}"
+            copied_from = index + 1
         }
         index = index + 1
     }
-    return written
-}
-
-func append_each(written: String, piece: String) {
-    var index = 0
-    while index < piece.length() {
-        var code = piece.byte_at(index)
-        written.append_code(code)
-        index = index + 1
-    }
+    var length = text.length()
+    var rest = text.slice(copied_from, length)
+    crash rest
+    return "{written}{rest}"
 }
