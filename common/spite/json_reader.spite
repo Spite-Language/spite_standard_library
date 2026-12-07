@@ -15,9 +15,8 @@ var _lowercase_u_code = 117
 var _opening_brace_code = 123
 var _first_high_surrogate = 55296
 var _first_low_surrogate = 56320
-var _two_byte_lead_marker = 192
-var _three_byte_lead_marker = 224
-var _four_byte_lead_marker = 240
+var _largest_unicode = 1114111
+var _highest_surrogate = 57343
 
 func read(text: String): $value_type? {
     var parsed = _continue(text, 0, "")
@@ -434,6 +433,11 @@ func _unicode_escape_of(code: Integer): String {
         var low = _read_hexadecimal()
         code_point = 65536 + (code_point - _first_high_surrogate) * 1024 + low - _first_low_surrogate
     }
+    var is_a_surrogate = code_point >= _first_high_surrogate and code_point <= _highest_surrogate
+    if code_point < 0 or code_point > _largest_unicode or is_a_surrogate {
+        _fail("a \\u escape naming a Unicode character, or a high surrogate's escape followed by a low one's")
+        return ""
+    }
     return _text_of(code_point)
 }
 
@@ -471,30 +475,8 @@ func _hexadecimal_digit(at: Integer): Integer {
 }
 
 func _text_of(code_point: Integer): String {
-    var result = String()
-    var shift = 0
-    var lead_marker = 0
-    if code_point >= 65536 {
-        shift = 18
-        lead_marker = _four_byte_lead_marker
-    } else if code_point >= 2048 {
-        shift = 12
-        lead_marker = _three_byte_lead_marker
-    } else if code_point >= 128 {
-        shift = 6
-        lead_marker = _two_byte_lead_marker
-    }
-    var moved = code_point.shifted_right(shift)
-    var lead = moved.bits_or(lead_marker)
-    result.append_code(lead)
-    while shift > 0 {
-        shift = shift - 6
-        var part = code_point.shifted_right(shift)
-        var low_bits = part.bits_and(63)
-        var continuation = low_bits.bits_or(128)
-        result.append_code(continuation)
-    }
-    return result
+    var character = Rune(code_point)
+    return character.to_string()
 }
 
 func _skip_if(code: Integer) {

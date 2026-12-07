@@ -212,14 +212,7 @@ func _take_line(newline: Integer): String {
 
 func _text_of(room: Buffer, count: Integer): String {
     var text = String()
-    var index = 0
-    while index < count {
-        var read = room[index]
-        crash read
-        var code: Integer = read
-        text.append_code(code)
-        index = index + 1
-    }
+    text._append_bytes(room, 0, count)
     return text
 }
 
