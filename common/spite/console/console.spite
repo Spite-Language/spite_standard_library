@@ -214,9 +214,8 @@ func _byte_of(channel: Float): Integer {
 }
 
 func _code(parameters: String): String {
-    var text = String()
-    text.append_code(_escape)
-    return "{text}[{parameters}m"
+    var escape = Rune(_escape)
+    return "{escape}[{parameters}m"
 }
 
 func _write_to(text: String, stream: Integer) {

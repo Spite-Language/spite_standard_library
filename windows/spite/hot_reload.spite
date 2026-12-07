@@ -69,13 +69,8 @@ func run_the_compiler(line: String): Integer {
     var output_text = String()
     var chunk = _read_chunk(handle)
     while chunk {
-        var byte_index = 0
-        while byte_index < chunk.count() {
-            var held = chunk[byte_index]
-            crash held
-            output_text.append_code(held)
-            byte_index = byte_index + 1
-        }
+        var count = chunk.count()
+        output_text._append_bytes(chunk, 0, count)
         chunk = _read_chunk(handle)
     }
     compiler_output = output_text

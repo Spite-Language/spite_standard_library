@@ -344,7 +344,7 @@ func _exact_digits(multiplier: Long, exponent: Long): String {
         _multiply_limbs(limbs, power_of_five)
         fives = fives - step
     }
-    var digits = String()
+    var digits = ""
     var limb_index = limbs.count() - 1
     while limb_index >= 0 {
         var limb = limbs[limb_index]
@@ -354,8 +354,7 @@ func _exact_digits(multiplier: Long, exponent: Long): String {
             var digit = limb / divisor % 10
             var started = not digits.is_empty() or digit != 0
             if started {
-                var code: Integer = digit + 48
-                digits.append_code(code)
+                digits = "{digits}{digit}"
             }
             divisor = divisor / 10
         }
@@ -425,7 +424,7 @@ func _rounded_digits(digits: String, count: Long): String {
         var raised = _code_in(codes, position)
         codes[position] = raised + 1
     }
-    var rounded = String()
+    var rounded = ""
     var start = 1
     var first = codes[0]
     crash first
@@ -435,7 +434,8 @@ func _rounded_digits(digits: String, count: Long): String {
     index = start
     while index < codes.count() {
         var kept = codes[index]
-        rounded.append_code(kept)
+        var digit = kept - 48
+        rounded = "{rounded}{digit}"
         index = index + 1
     }
     return rounded
@@ -509,10 +509,10 @@ func _digit_code(digits: String, index: Integer): Integer {
 }
 
 func _zeros(count: Long): String {
-    var text = String()
+    var text = ""
     var index: Long = 0
     while index < count {
-        text.append_code(48)
+        text = "{text}0"
         index = index + 1
     }
     return text

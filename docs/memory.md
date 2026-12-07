@@ -126,8 +126,9 @@ A string reaches its room only through a few private functions of its own: `_byt
 `_unsigned_long_at` read, `_set_byte_at` writes, `_room_for` grows the room, and `_append_byte`,
 `_append_text`, `_append_part`, `_append_bytes` and `_appended_to` copy bytes in and out. Every other
 function of the string, and the dictionary's hashing and comparing of texts, goes through them, so how a
-text is held changes only there (spite_compiler#394). The characters are added with `append_code`, and the text of another
-string is added with `sum`, which is the way two strings are put together.
+text is held changes only there (spite_compiler#394). The bytes of a character are added with the private `_append_code`, which only `Rune.to_string()` and the
+compiler's own code call, and the text of another string is added with `sum`, which is the way two strings are put
+together: no public function writes into a text, each answers a new one (spite_compiler#757).
 
 A string compares itself with another through the characters, one at a time, and answers `equals`,
 `less_than` and `greater_than`. It splits itself with `split`, which answers the pieces between the

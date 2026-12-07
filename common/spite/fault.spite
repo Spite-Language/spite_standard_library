@@ -100,15 +100,18 @@ func place_in(count: Long, entries: Long, code_offset: Long): String {
 }
 
 func text_at(at: Long, length: Long): String {
-    var written = ""
+    var bytes = Buffer()
     var index: Long = 0
     while index < length {
         var code = _read_byte(at + index)
-        var character: Integer? = code
-        crash character
-        written.append_code(character)
+        var byte: Byte? = code
+        crash byte
+        bytes.append(byte)
         index = index + 1
     }
+    var count = bytes.count()
+    var written = String()
+    written._append_bytes(bytes, 0, count)
     return written
 }
 
@@ -188,13 +191,8 @@ func hexadecimal(value: Long): String {
 }
 
 func text_between(text: String, start: Integer, end: Integer): String {
-    var made = String()
-    var index = start
-    while index < end {
-        var code = text.byte_at(index)
-        made.append_code(code)
-        index = index + 1
-    }
+    var made = text.slice(start, end)
+    crash made
     return made
 }
 
