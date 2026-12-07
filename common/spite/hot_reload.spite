@@ -311,7 +311,13 @@ func asked_the_server(executable: String, address: Long): Boolean {
     fallback socket.connect_locally(port)
     var sent = socket.write_line("program {address}")
     var line = socket.read_line()
-    if not sent or not line or line == "full" {
+    if not sent or not line {
+        socket.close()
+        compiler_status = -1
+        compiler_output = "the compile server ended without answering, and starts again: save again, or type the line again"
+        return true
+    }
+    if line == "full" {
         socket.close()
         return false
     }
