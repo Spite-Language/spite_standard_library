@@ -27,6 +27,7 @@ var _compiler_status = 0
 var _a_save_waits = false
 var _started_a_server = false
 var _servers_started = 0
+var _clock = Clock()
 var _deferred_checks = 0
 var _most_deferred_checks = 20
 var _server_pause_milliseconds = 100
@@ -272,7 +273,9 @@ func _start_a_server_when_alone(executable: String) {
     fallback not _started_a_server
     _started_a_server = true
     _servers_started = _servers_started + 1
-    var id = "{next_address}{_servers_started}"
+    var now = _clock.now()
+    var since_1970 = now.since_1970.total('milliseconds')
+    var id = "{since_1970}{_servers_started}"
     var stem = _executable_stem()
     var lines = List<String>()
     lines.append("@echo off")
