@@ -13,51 +13,6 @@ type Debuggable {
     to_debug: Spite.Function<String>
 }
 
-var library = DynamicLibrary(
-    "ucrtbase.dll",
-    {
-        "write": DynamicLibrary.FunctionDeclaration(
-            "_write",
-            [
-                DynamicLibrary.Argument("stream", Integer),
-                DynamicLibrary.Argument("text", String),
-                DynamicLibrary.Argument("length", Integer),
-            ],
-            Nothing,
-        ),
-        "open_stream": DynamicLibrary.FunctionDeclaration(
-            "_fdopen",
-            [
-                DynamicLibrary.Argument("file", Integer),
-                DynamicLibrary.Argument("mode", String),
-            ],
-            Long,
-        ),
-        "read_text_line": DynamicLibrary.FunctionDeclaration(
-            "fgets",
-            [
-                DynamicLibrary.Argument("room", Buffer),
-                DynamicLibrary.Argument("size", Integer),
-                DynamicLibrary.Argument("stream", Long),
-            ],
-            Long,
-        ),
-        "text_length": DynamicLibrary.FunctionDeclaration(
-            "strlen",
-            [
-                DynamicLibrary.Argument("text", Buffer),
-            ],
-            Integer,
-        ),
-        "is_a_terminal": DynamicLibrary.FunctionDeclaration(
-            "_isatty",
-            [
-                DynamicLibrary.Argument("file", Integer),
-            ],
-            Integer,
-        ),
-    },
-)
 var _escape = 27
 var _output_file = 1
 var _error_file = 2
@@ -89,15 +44,6 @@ func debug(...values: List<Debuggable>) {
         index = index + 1
     }
     _write_to("{line}\n", 1)
-}
-
-# https://github.com/Spite-Language/spite_documentation/blob/master/standard_library.md#how-text-looks
-func is_a_terminal(stream: Stream): Boolean {
-    var file = _file_of(stream)
-    var call = DynamicLibrary.Call(library.functions["is_a_terminal"])
-    call.arguments["file"] = file
-    var answered: Integer = call.call()
-    return answered != 0
 }
 
 func _write_values(stream: Stream, end: String, values: List<Printable>) {
@@ -222,12 +168,4 @@ func _code(parameters: String): String {
 func _write_to(text: String, stream: Integer) {
     var length = text.length()
     _write(stream, text, length)
-}
-
-func _write(stream: Integer, text: String, length: Integer) {
-    var call = DynamicLibrary.Call(library.functions["write"])
-    call.arguments["stream"] = stream
-    call.arguments["text"] = text
-    call.arguments["length"] = length
-    call.call()
 }

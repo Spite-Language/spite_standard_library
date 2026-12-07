@@ -1,0 +1,12 @@
+# https://github.com/Spite-Language/spite_documentation/blob/master/compiler.md#linux-builds
+var build = Build()
+
+func find(_identifier: String): TimeZone? {
+    crash build._time_zones_are_built_for_linux
+    return null
+}
+
+func system(): TimeZone? {
+    crash build._time_zones_are_built_for_linux
+    return null
+}

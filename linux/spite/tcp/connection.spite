@@ -1,0 +1,98 @@
+# https://github.com/Spite-Language/spite_documentation/blob/master/compiler.md#linux-builds
+var build = Build()
+
+func _start_sockets() {
+    crash build._sockets_are_built_for_linux
+}
+
+func _open_handle(_family: Integer, _as_ipv6: Boolean): Long {
+    crash build._sockets_are_built_for_linux
+    return 0
+}
+
+func _connect_address(_address: Buffer, _length: Integer): Boolean {
+    crash build._sockets_are_built_for_linux
+    return false
+}
+
+func _receive_into(_room: Buffer, _bytes: Integer): Integer {
+    crash build._sockets_are_built_for_linux
+    return 0
+}
+
+func _send_string(_text: String): Integer {
+    crash build._sockets_are_built_for_linux
+    return 0
+}
+
+func _send_from(_room: Buffer, _bytes: Integer): Integer {
+    crash build._sockets_are_built_for_linux
+    return 0
+}
+
+func _use_blocking_calls() {
+    crash build._sockets_are_built_for_linux
+}
+
+func _use_nonblocking_calls() {
+    crash build._sockets_are_built_for_linux
+}
+
+func _switch_blocking(_enabled: Boolean) {
+    crash build._sockets_are_built_for_linux
+}
+
+func _receive_now(_room: Buffer, _bytes: Integer): Integer {
+    crash build._sockets_are_built_for_linux
+    return 0
+}
+
+func _close_handle() {
+    crash build._sockets_are_built_for_linux
+}
+
+func _socket_startup(_version: Integer, _information: Buffer) {
+    crash build._sockets_are_built_for_linux
+}
+
+func _socket(_family: Integer, _kind: Integer, _protocol: Integer): Long {
+    crash build._sockets_are_built_for_linux
+    return 0
+}
+
+func _set_socket_option(_socket_given: Long, _level: Integer, _option: Integer, _value: Buffer, _length: Integer) {
+    crash build._sockets_are_built_for_linux
+}
+
+func _connect(_socket_given: Long, _address: Buffer, _length: Integer): Integer {
+    crash build._sockets_are_built_for_linux
+    return 0
+}
+
+func _receive(_socket_given: Long, _room: Buffer, _length: Integer, _flags: Integer): Integer {
+    crash build._sockets_are_built_for_linux
+    return 0
+}
+
+func _send_text(_socket_given: Long, _text: String, _length: Integer, _flags: Integer): Integer {
+    crash build._sockets_are_built_for_linux
+    return 0
+}
+
+func _send(_socket_given: Long, _room: Buffer, _length: Integer, _flags: Integer): Integer {
+    crash build._sockets_are_built_for_linux
+    return 0
+}
+
+func _control_socket(_socket_given: Long, _command: Integer, _argument: Buffer) {
+    crash build._sockets_are_built_for_linux
+}
+
+func _socket_last_error(): Integer {
+    crash build._sockets_are_built_for_linux
+    return 0
+}
+
+func _close_socket(_socket_given: Long) {
+    crash build._sockets_are_built_for_linux
+}

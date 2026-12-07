@@ -1,0 +1,224 @@
+# https://github.com/Spite-Language/spite_documentation/blob/master/compiler.md#linux-builds
+var build = Build()
+
+func run_attached(): Integer? {
+    crash build._processes_are_built_for_linux
+    return null
+}
+
+func _system_error(): Integer {
+    crash build._processes_are_built_for_linux
+    return 0
+}
+
+func _run_child(_line: String): Integer? {
+    crash build._processes_are_built_for_linux
+    return null
+}
+
+func _read_until_finished(_child: Long, _job: Long, _output_reading: Long, _errors_reading: Long): Integer? {
+    crash build._processes_are_built_for_linux
+    return null
+}
+
+func _keep_what_was_read(_output_bytes: Buffer, _errors_bytes: Buffer, _errors_reading: Long) {
+    crash build._processes_are_built_for_linux
+}
+
+func _is_past_the_limit(_started: Long): Boolean {
+    crash build._processes_are_built_for_linux
+    return false
+}
+
+func _read_what_waits(_handle: Long, _into: Buffer): Integer {
+    crash build._processes_are_built_for_linux
+    return 0
+}
+
+func _job_for(_child: Long, _first_thread: Long): Long {
+    crash build._processes_are_built_for_linux
+    return 0
+}
+
+func _pipe_ends(): Buffer? {
+    crash build._processes_are_built_for_linux
+    return null
+}
+
+func _first_handle(_room: Buffer): Long {
+    crash build._processes_are_built_for_linux
+    return 0
+}
+
+func _second_handle(_room: Buffer): Long {
+    crash build._processes_are_built_for_linux
+    return 0
+}
+
+func _inherited_standard_handle(_which: Integer): Long {
+    crash build._processes_are_built_for_linux
+    return 0
+}
+
+func _close_if_open(_handle: Long) {
+    crash build._processes_are_built_for_linux
+}
+
+func _zeroed(_size: Integer): Buffer {
+    crash build._processes_are_built_for_linux
+    return Buffer()
+}
+
+func _shell_line(_line: String): String {
+    crash build._processes_are_built_for_linux
+    return ""
+}
+
+func _change_directory(_folder: String): String {
+    crash build._processes_are_built_for_linux
+    return ""
+}
+
+func _set_variable(_name: String, _value: String): String {
+    crash build._processes_are_built_for_linux
+    return ""
+}
+
+func _quoted_argument(_argument: String): String {
+    crash build._processes_are_built_for_linux
+    return ""
+}
+
+func _needs_quotes(_text: String): Boolean {
+    crash build._processes_are_built_for_linux
+    return false
+}
+
+func _quoted_text(_text: String): String {
+    crash build._processes_are_built_for_linux
+    return ""
+}
+
+func _escaped_backslashes(_count: Integer, _before_quote: Boolean): String {
+    crash build._processes_are_built_for_linux
+    return ""
+}
+
+func _set_error_number(_value: Integer) {
+    crash build._processes_are_built_for_linux
+}
+
+func _system(_command: Buffer): Integer {
+    crash build._processes_are_built_for_linux
+    return 0
+}
+
+func _error_number_into(_room: Buffer) {
+    crash build._processes_are_built_for_linux
+}
+
+func _close_handle(_handle: Long) {
+    crash build._processes_are_built_for_linux
+}
+
+func _create_process(
+    _application: Long,
+    _command_line: Buffer,
+    _process_security: Long,
+    _thread_security: Long,
+    _inherits_handles: Integer,
+    _flags: Integer,
+    _environment: Long,
+    _directory: Long,
+    _startup: Buffer,
+    _information: Buffer,
+): Integer {
+    crash build._processes_are_built_for_linux
+    return 0
+}
+
+func _terminate_process(_process: Long, _exit_code: Integer) {
+    crash build._processes_are_built_for_linux
+}
+
+func _wait_for_single_object(_handle: Long, _milliseconds: Integer): Integer {
+    crash build._processes_are_built_for_linux
+    return 0
+}
+
+func _tick_count(): Long {
+    crash build._processes_are_built_for_linux
+    return 0
+}
+
+func _terminate_job_object(_job: Long, _exit_code: Integer) {
+    crash build._processes_are_built_for_linux
+}
+
+func _sleep(_milliseconds: Integer) {
+    crash build._processes_are_built_for_linux
+}
+
+func _exit_code_of_process(_process: Long, _exit_code: Buffer): Integer {
+    crash build._processes_are_built_for_linux
+    return 0
+}
+
+func _peek_named_pipe(_pipe: Long, _buffer: Long, _size: Integer, _read: Long, _available: Buffer, _left: Long): Integer {
+    crash build._processes_are_built_for_linux
+    return 0
+}
+
+func _read_file(_handle: Long, _room: Buffer, _size: Integer, _read: Buffer, _overlapped: Long): Integer {
+    crash build._processes_are_built_for_linux
+    return 0
+}
+
+func _resume_thread(_thread: Long) {
+    crash build._processes_are_built_for_linux
+}
+
+func _create_job_object(_security: Long, _name: Long): Long {
+    crash build._processes_are_built_for_linux
+    return 0
+}
+
+func _set_information_job_object(_job: Long, _kind: Integer, _information: Buffer, _size: Integer) {
+    crash build._processes_are_built_for_linux
+}
+
+func _assign_process_to_job_object(_job: Long, _process: Long): Integer {
+    crash build._processes_are_built_for_linux
+    return 0
+}
+
+func _create_pipe(_reading: Buffer, _writing: Buffer, _security: Buffer, _size: Integer): Integer {
+    crash build._processes_are_built_for_linux
+    return 0
+}
+
+func _set_handle_information(_handle: Long, _mask: Integer, _flags: Integer) {
+    crash build._processes_are_built_for_linux
+}
+
+func _standard_handle(_kind: Integer): Long {
+    crash build._processes_are_built_for_linux
+    return 0
+}
+
+func _duplicate_handle(
+    _source_process: Long,
+    _source: Long,
+    _target_process: Long,
+    _target: Buffer,
+    _access: Integer,
+    _inherits: Integer,
+    _options: Integer,
+): Integer {
+    crash build._processes_are_built_for_linux
+    return 0
+}
+
+func _wait_for_object(_handle: Long, _milliseconds: Integer) {
+    crash build._processes_are_built_for_linux
+}

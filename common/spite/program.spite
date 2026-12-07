@@ -1,18 +1,5 @@
 singleton
 
-var _library = DynamicLibrary(
-    "ucrtbase.dll",
-    {
-        "exit": DynamicLibrary.FunctionDeclaration("exit", [DynamicLibrary.Argument("code", Integer)], Nothing),
-    },
-)
-
-func exit(code: Integer) {
-    var call = DynamicLibrary.Call(_library.functions["exit"])
-    call.arguments["code"] = code
-    call.call()
-}
-
 func live_allocations(): Long {
     return _live_allocations()
 }

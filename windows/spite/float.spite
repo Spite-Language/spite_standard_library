@@ -1,0 +1,19 @@
+func _decimal_of(text: String, end: Long): Float {
+    var library = DynamicLibrary(
+        "ucrtbase.dll",
+        {
+            "decimal_of": DynamicLibrary.FunctionDeclaration(
+                "strtof",
+                [
+                    DynamicLibrary.Argument("text", String),
+                    DynamicLibrary.Argument("end", Long),
+                ],
+                Float,
+            ),
+        },
+    )
+    var call = DynamicLibrary.Call(library.functions["decimal_of"])
+    call.arguments["text"] = text
+    call.arguments["end"] = end
+    return call.call()
+}

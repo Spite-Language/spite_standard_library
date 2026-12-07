@@ -1,0 +1,20 @@
+# https://github.com/Spite-Language/spite_documentation/blob/master/compiler.md#linux-builds
+func _decimal_of(text: String, end: Long): Double {
+    var library = DynamicLibrary(
+        "libc.so.6",
+        {
+            "decimal_of": DynamicLibrary.FunctionDeclaration(
+                "strtod",
+                [
+                    DynamicLibrary.Argument("text", String),
+                    DynamicLibrary.Argument("end", Long),
+                ],
+                Double,
+            ),
+        },
+    )
+    var call = DynamicLibrary.Call(library.functions["decimal_of"])
+    call.arguments["text"] = text
+    call.arguments["end"] = end
+    return call.call()
+}

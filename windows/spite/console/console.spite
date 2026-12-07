@@ -4,6 +4,51 @@ type Kernel32 {
     set_console_mode: Function<Long, Integer, Integer>
 }
 
+var library = DynamicLibrary(
+    "ucrtbase.dll",
+    {
+        "write": DynamicLibrary.FunctionDeclaration(
+            "_write",
+            [
+                DynamicLibrary.Argument("stream", Integer),
+                DynamicLibrary.Argument("text", String),
+                DynamicLibrary.Argument("length", Integer),
+            ],
+            Nothing,
+        ),
+        "open_stream": DynamicLibrary.FunctionDeclaration(
+            "_fdopen",
+            [
+                DynamicLibrary.Argument("file", Integer),
+                DynamicLibrary.Argument("mode", String),
+            ],
+            Long,
+        ),
+        "read_text_line": DynamicLibrary.FunctionDeclaration(
+            "fgets",
+            [
+                DynamicLibrary.Argument("room", Buffer),
+                DynamicLibrary.Argument("size", Integer),
+                DynamicLibrary.Argument("stream", Long),
+            ],
+            Long,
+        ),
+        "text_length": DynamicLibrary.FunctionDeclaration(
+            "strlen",
+            [
+                DynamicLibrary.Argument("text", Buffer),
+            ],
+            Integer,
+        ),
+        "is_a_terminal": DynamicLibrary.FunctionDeclaration(
+            "_isatty",
+            [
+                DynamicLibrary.Argument("file", Integer),
+            ],
+            Integer,
+        ),
+    },
+)
 var kernel = DynamicLibrary<Kernel32>("kernel32.dll")
 var input: Long = 0
 var _output_codes = 0
@@ -123,4 +168,21 @@ func _console_mode(handle: Long, mode: Buffer): Integer {
 
 func _set_console_mode(handle: Long, mode: Integer): Integer {
     return kernel.set_console_mode(handle, mode)
+}
+
+# https://github.com/Spite-Language/spite_documentation/blob/master/standard_library.md#how-text-looks
+func is_a_terminal(stream: Stream): Boolean {
+    var file = _file_of(stream)
+    var call = DynamicLibrary.Call(library.functions["is_a_terminal"])
+    call.arguments["file"] = file
+    var answered: Integer = call.call()
+    return answered != 0
+}
+
+func _write(stream: Integer, text: String, length: Integer) {
+    var call = DynamicLibrary.Call(library.functions["write"])
+    call.arguments["stream"] = stream
+    call.arguments["text"] = text
+    call.arguments["length"] = length
+    call.call()
 }

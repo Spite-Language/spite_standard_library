@@ -1,0 +1,93 @@
+# https://github.com/Spite-Language/spite_documentation/blob/master/compiler.md#linux-builds
+var build = Build()
+
+func _start_sockets() {
+    crash build._sockets_are_built_for_linux
+}
+
+func _open_handle(_family: Integer, _as_ipv6: Boolean): Long {
+    crash build._sockets_are_built_for_linux
+    return 0
+}
+
+func _bind_address(_address: Buffer, _length: Integer): Boolean {
+    crash build._sockets_are_built_for_linux
+    return false
+}
+
+func _listen_for_clients(): Boolean {
+    crash build._sockets_are_built_for_linux
+    return false
+}
+
+func _accept_handle(): Long {
+    crash build._sockets_are_built_for_linux
+    return 0
+}
+
+func _use_blocking_calls() {
+    crash build._sockets_are_built_for_linux
+}
+
+func _use_nonblocking_calls() {
+    crash build._sockets_are_built_for_linux
+}
+
+func _switch_blocking(_socket_given: Long, _enabled: Boolean) {
+    crash build._sockets_are_built_for_linux
+}
+
+func _accept_handle_now(): Long {
+    crash build._sockets_are_built_for_linux
+    return 0
+}
+
+func _close_handle() {
+    crash build._sockets_are_built_for_linux
+}
+
+func _first_readable(_handles: List<Long>, _patience: Duration): Integer {
+    crash build._sockets_are_built_for_linux
+    return 0
+}
+
+func _socket_startup(_version: Integer, _information: Buffer) {
+    crash build._sockets_are_built_for_linux
+}
+
+func _socket(_family: Integer, _kind: Integer, _protocol: Integer): Long {
+    crash build._sockets_are_built_for_linux
+    return 0
+}
+
+func _set_socket_option(_socket_given: Long, _level: Integer, _option: Integer, _value: Buffer, _length: Integer) {
+    crash build._sockets_are_built_for_linux
+}
+
+func _bind_socket(_socket_given: Long, _address: Buffer, _length: Integer): Integer {
+    crash build._sockets_are_built_for_linux
+    return 0
+}
+
+func _listen(_socket_given: Long, _backlog: Integer): Integer {
+    crash build._sockets_are_built_for_linux
+    return 0
+}
+
+func _accept(_socket_given: Long, _address: Long, _length: Long): Long {
+    crash build._sockets_are_built_for_linux
+    return 0
+}
+
+func _control_socket(_socket_given: Long, _command: Integer, _argument: Buffer) {
+    crash build._sockets_are_built_for_linux
+}
+
+func _close_socket(_socket_given: Long) {
+    crash build._sockets_are_built_for_linux
+}
+
+func _poll(_watched: Buffer, _count: Integer, _milliseconds: Long): Integer {
+    crash build._sockets_are_built_for_linux
+    return 0
+}

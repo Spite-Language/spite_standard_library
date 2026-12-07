@@ -1,0 +1,53 @@
+# https://github.com/Spite-Language/spite_documentation/blob/master/compiler.md#linux-builds
+var build = Build()
+
+func resolve_ip_addresses(): List<IpAddress> {
+    crash build._sockets_are_built_for_linux
+    return List<IpAddress>()
+}
+
+func _to_wide(): Buffer {
+    crash build._sockets_are_built_for_linux
+    return Buffer()
+}
+
+func _start_sockets(_version: Integer, _information: Buffer) {
+    crash build._sockets_are_built_for_linux
+}
+
+func _address_information(_node: String, _service: Long, _hints: Buffer, _found: Buffer): Integer {
+    crash build._sockets_are_built_for_linux
+    return 0
+}
+
+func _copy_memory(_destination: Buffer, _source: Long, _size: Long) {
+    crash build._sockets_are_built_for_linux
+}
+
+func _free_address_information(_first: Long) {
+    crash build._sockets_are_built_for_linux
+}
+
+func _measured_multi_byte_to_wide_character(
+    _code_page: Integer,
+    _flags: Integer,
+    _text: String,
+    _byte_count: Integer,
+    _no_room: Long,
+    _size: Integer,
+): Integer {
+    crash build._sockets_are_built_for_linux
+    return 0
+}
+
+func _multi_byte_to_wide_character(
+    _code_page: Integer,
+    _flags: Integer,
+    _text: String,
+    _byte_count: Integer,
+    _room: Buffer,
+    _size: Integer,
+): Integer {
+    crash build._sockets_are_built_for_linux
+    return 0
+}
