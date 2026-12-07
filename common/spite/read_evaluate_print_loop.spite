@@ -350,12 +350,3 @@ func json_escaped(text: String): String {
     crash rest
     return "{written}{rest}"
 }
-
-func append_each(written: String, piece: String) {
-    var index = 0
-    while index < piece.length() {
-        var code = piece.byte_at(index)
-        written._append_code(code)
-        index = index + 1
-    }
-}
