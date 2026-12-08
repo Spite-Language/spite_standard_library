@@ -89,42 +89,6 @@ func get_this(): Double {
     return _buffer._read_double_at(0)
 }
 
-func _bits(): Long
-
-func _square_root(): Double
-
-func _sine(): Double
-
-func _cosine(): Double
-
-func _tangent(): Double
-
-func _arc_sine(): Double
-
-func _arc_cosine(): Double
-
-func _arc_tangent(): Double
-
-func _arc_tangent_over(run: Double): Double
-
-func _raised_to(exponent: Double): Double
-
-func _exponential(): Double
-
-func _logarithm(): Double
-
-func _logarithm_base_2(): Double
-
-func _logarithm_base_10(): Double
-
-func _floor(): Double
-
-func _ceiling(): Double
-
-func _truncate(): Double
-
-func _round(): Double
-
 func bits(): Long {
     return _bits()
 }
@@ -227,6 +191,152 @@ func to_json(): String {
     crash written - written == 0
     return written.to_string()
 }
+
+func sine(): Double {
+    return _sine()
+}
+
+func cosine(): Double {
+    return _cosine()
+}
+
+func tangent(): Double {
+    return _tangent()
+}
+
+func arc_sine(): Double {
+    return _arc_sine()
+}
+
+func arc_cosine(): Double {
+    return _arc_cosine()
+}
+
+func arc_tangent(): Double {
+    return _arc_tangent()
+}
+
+func arc_tangent_over(run: Double): Double {
+    return _arc_tangent_over(run)
+}
+
+func power(exponent: Double): Double {
+    return _raised_to(exponent)
+}
+
+func exponential(): Double {
+    return _exponential()
+}
+
+func logarithm(): Double {
+    return _logarithm()
+}
+
+func logarithm_base_2(): Double {
+    return _logarithm_base_2()
+}
+
+func logarithm_base_10(): Double {
+    return _logarithm_base_10()
+}
+
+func floor(): Double {
+    return _floor()
+}
+
+func ceiling(): Double {
+    return _ceiling()
+}
+
+func truncate(): Double {
+    return _truncate()
+}
+
+func round(): Double {
+    return _round()
+}
+
+func clamp(low: Double, high: Double): Double {
+    var value = get_this()
+    var lowest = low.get_this()
+    var highest = high.get_this()
+    if value != value {
+        return value
+    }
+    if lowest != lowest {
+        return lowest
+    }
+    if highest != highest {
+        return highest
+    }
+    var held = value
+    if held < lowest {
+        held = lowest
+    }
+    if held > highest {
+        held = highest
+    }
+    return held
+}
+
+func is_not_a_number(): Boolean {
+    var value = get_this()
+    return value != value
+}
+
+func is_finite(): Boolean {
+    var value = get_this()
+    var difference = value - value
+    return difference == 0.0
+}
+
+func is_infinite(): Boolean {
+    var value = get_this()
+    var difference = value - value
+    return difference != 0.0 and value == value
+}
+
+func negate(): Double {
+    var value = get_this()
+    var minus_one: Double = -1.0
+    return value * minus_one
+}
+
+func _bits(): Long
+
+func _square_root(): Double
+
+func _sine(): Double
+
+func _cosine(): Double
+
+func _tangent(): Double
+
+func _arc_sine(): Double
+
+func _arc_cosine(): Double
+
+func _arc_tangent(): Double
+
+func _arc_tangent_over(run: Double): Double
+
+func _raised_to(exponent: Double): Double
+
+func _exponential(): Double
+
+func _logarithm(): Double
+
+func _logarithm_base_2(): Double
+
+func _logarithm_base_10(): Double
+
+func _floor(): Double
+
+func _ceiling(): Double
+
+func _truncate(): Double
+
+func _round(): Double
 
 func _shortest_text(value: Double, significand_limit: Long, lowest_exponent: Long, most_digits: Long): String {
     if value != value {
@@ -558,116 +668,6 @@ func _scientific_text(digits: String, exponent: Long): String {
         padding = "0"
     }
     return "{mantissa}e{sign}{padding}{magnitude}"
-}
-
-func sine(): Double {
-    return _sine()
-}
-
-func cosine(): Double {
-    return _cosine()
-}
-
-func tangent(): Double {
-    return _tangent()
-}
-
-func arc_sine(): Double {
-    return _arc_sine()
-}
-
-func arc_cosine(): Double {
-    return _arc_cosine()
-}
-
-func arc_tangent(): Double {
-    return _arc_tangent()
-}
-
-func arc_tangent_over(run: Double): Double {
-    return _arc_tangent_over(run)
-}
-
-func power(exponent: Double): Double {
-    return _raised_to(exponent)
-}
-
-func exponential(): Double {
-    return _exponential()
-}
-
-func logarithm(): Double {
-    return _logarithm()
-}
-
-func logarithm_base_2(): Double {
-    return _logarithm_base_2()
-}
-
-func logarithm_base_10(): Double {
-    return _logarithm_base_10()
-}
-
-func floor(): Double {
-    return _floor()
-}
-
-func ceiling(): Double {
-    return _ceiling()
-}
-
-func truncate(): Double {
-    return _truncate()
-}
-
-func round(): Double {
-    return _round()
-}
-
-func clamp(low: Double, high: Double): Double {
-    var value = get_this()
-    var lowest = low.get_this()
-    var highest = high.get_this()
-    if value != value {
-        return value
-    }
-    if lowest != lowest {
-        return lowest
-    }
-    if highest != highest {
-        return highest
-    }
-    var held = value
-    if held < lowest {
-        held = lowest
-    }
-    if held > highest {
-        held = highest
-    }
-    return held
-}
-
-func is_not_a_number(): Boolean {
-    var value = get_this()
-    return value != value
-}
-
-func is_finite(): Boolean {
-    var value = get_this()
-    var difference = value - value
-    return difference == 0.0
-}
-
-func is_infinite(): Boolean {
-    var value = get_this()
-    var difference = value - value
-    return difference != 0.0 and value == value
-}
-
-func negate(): Double {
-    var value = get_this()
-    var minus_one: Double = -1.0
-    return value * minus_one
 }
 
 func _as_tiny(): Tiny {

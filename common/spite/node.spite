@@ -136,11 +136,6 @@ func find_key(key: String): $tree_type? {
     return null
 }
 
-func _key_of(owner: $tree_type): String? {
-    fallback owner.class.satisfies_type(Keyed)
-    return owner.key
-}
-
 func get_index(): Integer? {
     fallback _parent
     return _parent._place_of(this)
@@ -214,6 +209,11 @@ func remove() {
     _parent = null
     above._tell_up()
     _tell_down()
+}
+
+func _key_of(owner: $tree_type): String? {
+    fallback owner.class.satisfies_type(Keyed)
+    return owner.key
 }
 
 func _watch_changes(heard: Spite.Function<Node<$tree_type>, Nothing>) {

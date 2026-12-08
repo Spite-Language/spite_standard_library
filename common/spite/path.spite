@@ -49,13 +49,6 @@ func get_parent(): Path {
     return parent
 }
 
-func _climbed_once_more(): Path {
-    var climbed = Path()
-    climbed._text = "{_text}/.."
-    climbed._written = climbed._text
-    return climbed
-}
-
 func get_written(): String {
     return _written
 }
@@ -80,20 +73,36 @@ func joined(other: Path): Path {
     return made
 }
 
-func _opened(tidied: String): String {
-    var is_a_bare_drive = tidied.length() == 2 and tidied.byte_at(1) == 58
-    if is_a_bare_drive {
-        return "{tidied}/"
-    }
-    return tidied
-}
-
 func equals(other: Path): Boolean {
     return _text == other._text
 }
 
 func to_string(): String {
     return _text
+}
+
+# https://github.com/Spite-Language/spite_documentation/blob/master/programs.md#preloaded-files
+func get_is_on_a_volume(): Boolean {
+    var opening = _volume_opening(_text)
+    if opening {
+        return true
+    }
+    return false
+}
+
+func _climbed_once_more(): Path {
+    var climbed = Path()
+    climbed._text = "{_text}/.."
+    climbed._written = climbed._text
+    return climbed
+}
+
+func _opened(tidied: String): String {
+    var is_a_bare_drive = tidied.length() == 2 and tidied.byte_at(1) == 58
+    if is_a_bare_drive {
+        return "{tidied}/"
+    }
+    return tidied
 }
 
 func _is_a_path(text: String): Boolean {
@@ -145,15 +154,6 @@ func _keep(kept: List<String>, part: String, is_rooted: Boolean) {
     if not is_rooted {
         kept.append(part)
     }
-}
-
-# https://github.com/Spite-Language/spite_documentation/blob/master/programs.md#preloaded-files
-func get_is_on_a_volume(): Boolean {
-    var opening = _volume_opening(_text)
-    if opening {
-        return true
-    }
-    return false
 }
 
 # https://github.com/Spite-Language/spite_documentation/blob/master/programs.md#preloaded-files

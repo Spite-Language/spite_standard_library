@@ -1,6 +1,7 @@
-var _connection: WebSocket.Connection? = null
 var _random = SecureRandom()
 var _base64 = Base64()
+
+var _connection: WebSocket.Connection? = null
 
 func connect(address: IpAddress, port: Integer, request: Http.Request): Boolean {
     crash not _connection

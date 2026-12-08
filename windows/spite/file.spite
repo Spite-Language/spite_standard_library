@@ -78,6 +78,7 @@ var library = DynamicLibrary(
     },
 )
 var kernel = DynamicLibrary<Kernel32>("kernel32.dll")
+
 var _hundred_nanoseconds_from_1601_to_1970: Long = 116444736000000000
 
 func exists(): Boolean {
@@ -106,14 +107,6 @@ func remove(): Boolean {
     return removed == 0
 }
 
-func _rename_to(new_path: String): Boolean {
-    var copy_across_volumes = 2
-    var wide_path = path._to_wide()
-    var wide_new_path = new_path._to_wide()
-    var moved = _move_file(wide_path, wide_new_path, copy_across_volumes)
-    return moved != 0
-}
-
 func lock(): LockedFile? {
     if _has_volumes() {
         var place = _place_on_a_volume()
@@ -139,6 +132,14 @@ func lock(): LockedFile? {
     var held = locked._is_held()
     fallback held
     return locked
+}
+
+func _rename_to(new_path: String): Boolean {
+    var copy_across_volumes = 2
+    var wide_path = path._to_wide()
+    var wide_new_path = new_path._to_wide()
+    var moved = _move_file(wide_path, wide_new_path, copy_across_volumes)
+    return moved != 0
 }
 
 func _open_handle(mode: String): Long {

@@ -70,24 +70,6 @@ func absolute(): Tiny {
     return zero - value
 }
 
-func _bits_and(other: Tiny): Tiny
-
-func _bits_or(other: Tiny): Tiny
-
-func _bits_xor(other: Tiny): Tiny
-
-func _bits_not(): Tiny
-
-func _shifted_left(count: Integer): Tiny
-
-func _shifted_right(count: Integer): Tiny
-
-func _wrapping_sum(other: Tiny): Tiny
-
-func _wrapping_subtract(other: Tiny): Tiny
-
-func _wrapping_multiply(other: Tiny): Tiny
-
 func bits_and(other: Tiny): Tiny {
     return _bits_and(other)
 }
@@ -141,8 +123,6 @@ func clamp(lowest: Tiny, highest: Tiny): Tiny {
     }
     return value
 }
-
-func _bits_as_unsigned(): Byte
 
 func bits_as_unsigned(): Byte {
     return _bits_as_unsigned()
@@ -259,6 +239,26 @@ func trailing_zero_count(): Integer {
     }
     return count
 }
+
+func _bits_and(other: Tiny): Tiny
+
+func _bits_or(other: Tiny): Tiny
+
+func _bits_xor(other: Tiny): Tiny
+
+func _bits_not(): Tiny
+
+func _shifted_left(count: Integer): Tiny
+
+func _shifted_right(count: Integer): Tiny
+
+func _wrapping_sum(other: Tiny): Tiny
+
+func _wrapping_subtract(other: Tiny): Tiny
+
+func _wrapping_multiply(other: Tiny): Tiny
+
+func _bits_as_unsigned(): Byte
 
 func _bit_at(index: Integer): Boolean {
     var moved = _shifted_right(index)

@@ -78,91 +78,6 @@ func check_point() {
     }
 }
 
-# https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#a-crash-in-a-line-or-a-swap-leaves-the-program-running
-func _rescues_a_swap_here(): Boolean
-
-# https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#a-crash-in-a-line-or-a-swap-leaves-the-program-running
-func _raise_the_check_point()
-
-# https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#a-crash-in-a-line-or-a-swap-leaves-the-program-running
-func _crashed_after_the_swap(): Boolean
-
-# https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#a-crash-in-a-line-or-a-swap-leaves-the-program-running
-func _rescue_the_swap()
-
-func _read_long(at: Long): Long
-
-# https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#a-crash-in-a-line-or-a-swap-leaves-the-program-running
-func _put_back_the_swap() {
-    var index = 0
-    while index < _put_back_slots.count() {
-        var slot = _put_back_slots[index]
-        var value = _put_back_values[index]
-        crash slot
-        crash value
-        _write_a_slot(slot, value)
-        index = index + 1
-    }
-    _put_back_slots = List<Long>()
-    _put_back_values = List<Long>()
-    _put_back_the_manifest()
-    last_answer = "the new code crashed right after the reload, so the program goes on with the code it ran before: save again to reload"
-    console.error("spite: {last_answer}")
-}
-
-func _put_back_the_manifest() {
-    var stem = _executable_stem()
-    var host_path: Path? = "{stem}.reload_host"
-    var before_path: Path? = "{stem}.reload_before"
-    crash host_path
-    crash before_path
-    var host = File(host_path)
-    var before = File(before_path)
-    fallback before.exists()
-    var cleared = not host.exists() or host.remove()
-    var moved = cleared and before.move_to(host_path)
-    if not moved {
-        lost_the_manifest = "the code before the crashed reload runs again, but its manifest '{stem}.reload_before' could not take the place of the running program's, so a later reload would compile against code the program no longer runs: start the program again"
-        console.error("spite: {lost_the_manifest}")
-    }
-}
-
-func _executable_stem(): String {
-    var executable = program.executable_path()
-    crash executable
-    if executable.ends_with(".exe") {
-        var length = executable.length()
-        var stem = executable.slice(0, length - 4)
-        crash stem
-        return stem
-    }
-    return executable
-}
-
-# https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#the-checks-run-after-the-swap
-func _tell_what_the_server_said() {
-    var stem = _executable_stem()
-    var said_path: Path? = "{stem}.compile_server_says"
-    crash said_path
-    var said = File(said_path)
-    fallback said.exists()
-    var text = said.read_as_string()
-    fallback said.remove()
-    fallback text
-    var trimmed = text.trim()
-    fallback not trimmed.is_empty()
-    console.error(trimmed)
-}
-
-# https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#the-program-asks-the-compile-server-itself
-func _server_listens(): Boolean {
-    var stem = _executable_stem()
-    var port_path: Path? = "{stem}.compile_server"
-    crash port_path
-    var port_file = File(port_path)
-    return port_file.exists()
-}
-
 func holds_saved_code(paths: List<String>): Boolean {
     var index = 0
     while index < paths.count() {
@@ -266,67 +181,6 @@ func reload_now(): String {
     return last_answer
 }
 
-# https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#a-program-started-alone-starts-its-compile-server
-func _runs_alone(): Boolean {
-    var started_by_a_run = program.environment("SPITE_COMPILE_SERVER")
-    fallback not started_by_a_run
-    return true
-}
-
-# https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#a-program-started-alone-starts-its-compile-server
-func _start_a_server_when_alone(executable: String) {
-    fallback _runs_alone()
-    fallback not _started_a_server
-    _started_a_server = true
-    _servers_started = _servers_started + 1
-    var now = _clock.now()
-    var since_1970 = now.since_1970.total('milliseconds')
-    var id = "{since_1970}{_servers_started}"
-    var stem = _executable_stem()
-    var lines = List<String>()
-    lines.append("@echo off")
-    lines.append("cd /d \"{working_folder}\"")
-    lines.append("\"{compiler}\" {arguments} --executable-path=\"{executable}\" --compile-server={id} >nul 2>&1")
-    lines.append("")
-    var batch = "{stem}.compile_server_alone.cmd"
-    var batch_path: Path? = batch
-    crash batch_path
-    var batch_file = File(batch_path)
-    var text = lines.join("\r\n")
-    crash batch_file.write_string(text)
-    var windows_batch = batch.replace("/", "\\")
-    var passed = ["/c", "start", "", "/b", "cmd.exe", "/c", windows_batch]
-    var starting = Process("cmd.exe", passed)
-    var started = starting.run_attached()
-    crash started
-}
-
-# https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#the-program-asks-the-compile-server-itself
-func _waits_for_the_server_now(): String {
-    _waits_for_the_server = true
-    last_answer = "the compile server is not listening yet, so the save reloads once it listens"
-    var started_by_a_run = program.environment("SPITE_COMPILE_SERVER")
-    if not _said_it_waits and not quiet and started_by_a_run {
-        console.error("spite: {last_answer}")
-    }
-    _said_it_waits = true
-    return last_answer
-}
-
-# https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#the-program-asks-the-compile-server-itself
-func _waited_for_the_server(executable: String, address: Long): Boolean {
-    var pauses = 0
-    while pauses < _most_server_pauses {
-        _pause(_server_pause_milliseconds)
-        if _server_listens() and asked_the_server(executable, address) {
-            return true
-        }
-        _start_a_server_when_alone(executable)
-        pauses = pauses + 1
-    }
-    return false
-}
-
 # https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#the-program-asks-the-compile-server-itself
 func asked_the_server(executable: String, address: Long): Boolean {
     compiler_output = ""
@@ -393,9 +247,6 @@ func text_of(path: String): String {
     fallback text
     return text.trim()
 }
-
-# https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#a-changed-default-reaches-the-objects-already-made
-func _settle_the_reload()
 
 func keep_the_manifest(pending: String) {
     var pending_length = pending.length()
@@ -477,3 +328,152 @@ func reload_the_session(text: String): String {
     quiet = false
     return told
 }
+
+# https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#a-crash-in-a-line-or-a-swap-leaves-the-program-running
+func _rescues_a_swap_here(): Boolean
+
+# https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#a-crash-in-a-line-or-a-swap-leaves-the-program-running
+func _raise_the_check_point()
+
+# https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#a-crash-in-a-line-or-a-swap-leaves-the-program-running
+func _crashed_after_the_swap(): Boolean
+
+# https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#a-crash-in-a-line-or-a-swap-leaves-the-program-running
+func _rescue_the_swap()
+
+func _read_long(at: Long): Long
+
+# https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#a-crash-in-a-line-or-a-swap-leaves-the-program-running
+func _put_back_the_swap() {
+    var index = 0
+    while index < _put_back_slots.count() {
+        var slot = _put_back_slots[index]
+        var value = _put_back_values[index]
+        crash slot
+        crash value
+        _write_a_slot(slot, value)
+        index = index + 1
+    }
+    _put_back_slots = List<Long>()
+    _put_back_values = List<Long>()
+    _put_back_the_manifest()
+    last_answer = "the new code crashed right after the reload, so the program goes on with the code it ran before: save again to reload"
+    console.error("spite: {last_answer}")
+}
+
+func _put_back_the_manifest() {
+    var stem = _executable_stem()
+    var host_path: Path? = "{stem}.reload_host"
+    var before_path: Path? = "{stem}.reload_before"
+    crash host_path
+    crash before_path
+    var host = File(host_path)
+    var before = File(before_path)
+    fallback before.exists()
+    var cleared = not host.exists() or host.remove()
+    var moved = cleared and before.move_to(host_path)
+    if not moved {
+        lost_the_manifest = "the code before the crashed reload runs again, but its manifest '{stem}.reload_before' could not take the place of the running program's, so a later reload would compile against code the program no longer runs: start the program again"
+        console.error("spite: {lost_the_manifest}")
+    }
+}
+
+func _executable_stem(): String {
+    var executable = program.executable_path()
+    crash executable
+    if executable.ends_with(".exe") {
+        var length = executable.length()
+        var stem = executable.slice(0, length - 4)
+        crash stem
+        return stem
+    }
+    return executable
+}
+
+# https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#the-checks-run-after-the-swap
+func _tell_what_the_server_said() {
+    var stem = _executable_stem()
+    var said_path: Path? = "{stem}.compile_server_says"
+    crash said_path
+    var said = File(said_path)
+    fallback said.exists()
+    var text = said.read_as_string()
+    fallback said.remove()
+    fallback text
+    var trimmed = text.trim()
+    fallback not trimmed.is_empty()
+    console.error(trimmed)
+}
+
+# https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#the-program-asks-the-compile-server-itself
+func _server_listens(): Boolean {
+    var stem = _executable_stem()
+    var port_path: Path? = "{stem}.compile_server"
+    crash port_path
+    var port_file = File(port_path)
+    return port_file.exists()
+}
+
+# https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#a-program-started-alone-starts-its-compile-server
+func _runs_alone(): Boolean {
+    var started_by_a_run = program.environment("SPITE_COMPILE_SERVER")
+    fallback not started_by_a_run
+    return true
+}
+
+# https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#a-program-started-alone-starts-its-compile-server
+func _start_a_server_when_alone(executable: String) {
+    fallback _runs_alone()
+    fallback not _started_a_server
+    _started_a_server = true
+    _servers_started = _servers_started + 1
+    var now = _clock.now()
+    var since_1970 = now.since_1970.total('milliseconds')
+    var id = "{since_1970}{_servers_started}"
+    var stem = _executable_stem()
+    var lines = List<String>()
+    lines.append("@echo off")
+    lines.append("cd /d \"{working_folder}\"")
+    lines.append("\"{compiler}\" {arguments} --executable-path=\"{executable}\" --compile-server={id} >nul 2>&1")
+    lines.append("")
+    var batch = "{stem}.compile_server_alone.cmd"
+    var batch_path: Path? = batch
+    crash batch_path
+    var batch_file = File(batch_path)
+    var text = lines.join("\r\n")
+    crash batch_file.write_string(text)
+    var windows_batch = batch.replace("/", "\\")
+    var passed = ["/c", "start", "", "/b", "cmd.exe", "/c", windows_batch]
+    var starting = Process("cmd.exe", passed)
+    var started = starting.run_attached()
+    crash started
+}
+
+# https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#the-program-asks-the-compile-server-itself
+func _waits_for_the_server_now(): String {
+    _waits_for_the_server = true
+    last_answer = "the compile server is not listening yet, so the save reloads once it listens"
+    var started_by_a_run = program.environment("SPITE_COMPILE_SERVER")
+    if not _said_it_waits and not quiet and started_by_a_run {
+        console.error("spite: {last_answer}")
+    }
+    _said_it_waits = true
+    return last_answer
+}
+
+# https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#the-program-asks-the-compile-server-itself
+func _waited_for_the_server(executable: String, address: Long): Boolean {
+    var pauses = 0
+    while pauses < _most_server_pauses {
+        _pause(_server_pause_milliseconds)
+        if _server_listens() and asked_the_server(executable, address) {
+            return true
+        }
+        _start_a_server_when_alone(executable)
+        pauses = pauses + 1
+    }
+    return false
+}
+
+# https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#a-changed-default-reaches-the-objects-already-made
+func _settle_the_reload()

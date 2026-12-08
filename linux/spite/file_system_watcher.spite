@@ -1,6 +1,10 @@
 # https://github.com/Spite-Language/spite_documentation/blob/master/compiler.md#linux-builds
 var build = Build()
 
+func drop() {
+    crash build._files_are_built_for_linux
+}
+
 func _watch_folder(_path: Path): Boolean {
     crash build._files_are_built_for_linux
     return false
@@ -47,10 +51,6 @@ func _wait_for_event(_waiting_at_most: Duration?) {
 }
 
 func _close_watch(_watching: Integer) {
-    crash build._files_are_built_for_linux
-}
-
-func drop() {
     crash build._files_are_built_for_linux
 }
 

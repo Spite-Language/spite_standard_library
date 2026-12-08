@@ -5,6 +5,7 @@ type Kernel32 {
 }
 
 var kernel = DynamicLibrary<Kernel32>("kernel32.dll")
+
 var _ticks_per_second: Long = 1
 var _reading = Buffer(8)
 var _seconds_from_1601_to_1970: Long = 11644473600
