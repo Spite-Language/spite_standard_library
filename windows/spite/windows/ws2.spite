@@ -11,7 +11,7 @@ func Ws2() {
         [
             DynamicLibrary.Argument("socket", DynamicLibrary.CPointer),
             DynamicLibrary.Argument("address", DynamicLibrary.CPointer),
-            DynamicLibrary.Argument("length", DynamicLibrary.CPointer),
+            DynamicLibrary.Argument("length", DynamicLibrary.CSize),
         ],
         DynamicLibrary.CPointer,
     )
@@ -79,7 +79,7 @@ func Ws2() {
         [
             DynamicLibrary.Argument("watched", Buffer),
             DynamicLibrary.Argument("count", DynamicLibrary.CInt),
-            DynamicLibrary.Argument("milliseconds", DynamicLibrary.CPointer),
+            DynamicLibrary.Argument("milliseconds", Long),
         ],
         DynamicLibrary.CInt,
     )

@@ -25,7 +25,7 @@ func Ucrt() {
         [
             DynamicLibrary.Argument("destination", Buffer),
             DynamicLibrary.Argument("source", DynamicLibrary.CPointer),
-            DynamicLibrary.Argument("size", DynamicLibrary.CPointer),
+            DynamicLibrary.Argument("size", DynamicLibrary.CSize),
         ],
         Nothing,
     )
@@ -128,7 +128,7 @@ func Ucrt() {
         "_fseeki64",
         [
             DynamicLibrary.Argument("handle", DynamicLibrary.CPointer),
-            DynamicLibrary.Argument("offset", DynamicLibrary.CPointer),
+            DynamicLibrary.Argument("offset", Long),
             DynamicLibrary.Argument("origin", DynamicLibrary.CInt),
         ],
         DynamicLibrary.CInt,
@@ -174,8 +174,8 @@ func Ucrt() {
         "fwrite",
         [
             DynamicLibrary.Argument("room", Buffer),
-            DynamicLibrary.Argument("size", DynamicLibrary.CPointer),
-            DynamicLibrary.Argument("count", DynamicLibrary.CPointer),
+            DynamicLibrary.Argument("size", DynamicLibrary.CSize),
+            DynamicLibrary.Argument("count", DynamicLibrary.CSize),
             DynamicLibrary.Argument("handle", DynamicLibrary.CPointer),
         ],
         Long,
@@ -184,8 +184,8 @@ func Ucrt() {
         "fwrite",
         [
             DynamicLibrary.Argument("text", DynamicLibrary.CString),
-            DynamicLibrary.Argument("size", DynamicLibrary.CPointer),
-            DynamicLibrary.Argument("count", DynamicLibrary.CPointer),
+            DynamicLibrary.Argument("size", DynamicLibrary.CSize),
+            DynamicLibrary.Argument("count", DynamicLibrary.CSize),
             DynamicLibrary.Argument("handle", DynamicLibrary.CPointer),
         ],
         Long,

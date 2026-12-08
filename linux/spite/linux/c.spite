@@ -65,7 +65,7 @@ func C() {
         [
             DynamicLibrary.Argument("file", DynamicLibrary.CPointer),
             DynamicLibrary.Argument("room", Buffer),
-            DynamicLibrary.Argument("size", DynamicLibrary.CPointer),
+            DynamicLibrary.Argument("size", DynamicLibrary.CSize),
         ],
         DynamicLibrary.CPointer,
     )
@@ -74,7 +74,7 @@ func C() {
         [
             DynamicLibrary.Argument("path", DynamicLibrary.CString),
             DynamicLibrary.Argument("room", Buffer),
-            DynamicLibrary.Argument("size", DynamicLibrary.CPointer),
+            DynamicLibrary.Argument("size", DynamicLibrary.CSize),
         ],
         DynamicLibrary.CPointer,
     )
@@ -91,7 +91,7 @@ func C() {
         "lseek",
         [
             DynamicLibrary.Argument("file", DynamicLibrary.CPointer),
-            DynamicLibrary.Argument("offset", DynamicLibrary.CPointer),
+            DynamicLibrary.Argument("offset", Long),
             DynamicLibrary.Argument("origin", DynamicLibrary.CInt),
         ],
         DynamicLibrary.CPointer,
@@ -115,7 +115,7 @@ func C() {
         "getcwd",
         [
             DynamicLibrary.Argument("room", Buffer),
-            DynamicLibrary.Argument("size", DynamicLibrary.CPointer),
+            DynamicLibrary.Argument("size", DynamicLibrary.CSize),
         ],
         DynamicLibrary.CPointer,
     )
