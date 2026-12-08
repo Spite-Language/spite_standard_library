@@ -63,7 +63,7 @@ func in_out_sine(amount: Float): Float {
 
 func in_exponential(amount: Float): Float {
     fallback amount > 0.0
-    var two: Float = 2.0
+    var two = 2.0
     var exponent = 10.0 * amount - 10.0
     return two.power(exponent)
 }
@@ -72,7 +72,7 @@ func out_exponential(amount: Float): Float {
     if amount >= 1.0 {
         return 1.0
     }
-    var two: Float = 2.0
+    var two = 2.0
     var exponent = -10.0 * amount
     var decay = two.power(exponent)
     return 1.0 - decay
@@ -94,7 +94,7 @@ func out_elastic(amount: Float): Float {
     if amount >= 1.0 {
         return 1.0
     }
-    var two: Float = 2.0
+    var two = 2.0
     var exponent = -10.0 * amount
     var decay = two.power(exponent)
     var float_pi = Float.Pi()

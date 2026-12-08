@@ -62,8 +62,8 @@ func EulerNumber(): Float {
 }
 
 func Infinity(): Float {
-    var one: Float = 1.0
-    var zero: Float = 0.0
+    var one = 1.0
+    var zero = 0.0
     return one / zero
 }
 
@@ -79,7 +79,7 @@ func Largest(): Float {
 
 func Smallest(): Float {
     var largest = Float.Largest()
-    var zero: Float = 0.0
+    var zero = 0.0
     return zero - largest
 }
 
@@ -108,7 +108,7 @@ func to_buffer(): Buffer {
 func absolute(): Float {
     var value = get_this()
     if value <= 0.0 {
-        var zero: Float = 0.0
+        var zero = 0.0
         return zero - value
     }
     return value
@@ -302,7 +302,7 @@ func is_infinite(): Boolean {
 
 func negate(): Float {
     var value = get_this()
-    var minus_one: Float = -1.0
+    var minus_one = -1.0
     return value * minus_one
 }
 
