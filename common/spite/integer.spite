@@ -5,7 +5,7 @@ var _smallest_value: Long = -2147483648
 var _largest_value: Long = 2147483647
 
 # https://github.com/Spite-Language/spite_documentation/blob/master/foreign_libraries.md#c-classes
-func Integer(from: DynamicLibrary.CInt): Integer {
+func Integer(from: DynamicLibrary.CInt): Integer? {
     return from._value
 }
 

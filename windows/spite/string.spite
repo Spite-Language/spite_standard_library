@@ -1,6 +1,16 @@
 var _winsock_version_2_2 = 514
 var _utf8_code_page = 65001
 
+# https://github.com/Spite-Language/spite_documentation/blob/master/foreign_libraries.md#c-classes
+func String(from: DynamicLibrary.CWideString): String? {
+    return from._text()
+}
+
+# https://github.com/Spite-Language/spite_documentation/blob/master/foreign_libraries.md#rooms
+func String(from: DynamicLibrary.CWideBuffer): String? {
+    return from._text()
+}
+
 func resolve_ip_addresses(): List<IpAddress> {
     var addresses = List<IpAddress>()
     var information = Buffer(512)

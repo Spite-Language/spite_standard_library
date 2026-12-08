@@ -21,7 +21,7 @@ func Buffer(size: Integer) {
 }
 
 # https://github.com/Spite-Language/spite_documentation/blob/master/foreign_libraries.md#rooms
-func Buffer(from: DynamicLibrary.CBuffer): Buffer {
+func Buffer(from: DynamicLibrary.CBuffer): Buffer? {
     return from._written()
 }
 

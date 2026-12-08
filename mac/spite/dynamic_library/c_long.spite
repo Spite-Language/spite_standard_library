@@ -1,7 +1,7 @@
 # https://github.com/Spite-Language/spite_documentation/blob/master/foreign_libraries.md#c-classes
 var _value: Long = 0
 
-func CLong(from: Long): DynamicLibrary.CLong {
+func CLong(from: Long): DynamicLibrary.CLong? {
     var made = DynamicLibrary.CLong()
     made._value = from
     return made

@@ -9,7 +9,7 @@ func CMemory(starting_size: Integer) {
     _slot.append_long_little_endian(0)
 }
 
-func CMemory(from: DynamicLibrary.CPointer): DynamicLibrary.CMemory {
+func CMemory(from: DynamicLibrary.CPointer): DynamicLibrary.CMemory? {
     var made = DynamicLibrary.CMemory(0)
     made._slot.write_long_little_endian_at(0, from._address)
     return made

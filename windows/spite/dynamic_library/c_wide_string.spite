@@ -1,7 +1,7 @@
 # https://github.com/Spite-Language/spite_documentation/blob/master/foreign_libraries.md#c-classes
 var _units = Buffer()
 
-func CWideString(from: String): DynamicLibrary.CWideString {
+func CWideString(from: String): DynamicLibrary.CWideString? {
     var made = DynamicLibrary.CWideString()
     made._units = from._to_wide()
     return made

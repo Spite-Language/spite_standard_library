@@ -1,7 +1,7 @@
 # https://github.com/Spite-Language/spite_documentation/blob/master/foreign_libraries.md#c-classes
 var _text = ""
 
-func CString(from: String): DynamicLibrary.CString {
+func CString(from: String): DynamicLibrary.CString? {
     var made = DynamicLibrary.CString()
     made._text = from
     return made

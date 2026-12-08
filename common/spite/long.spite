@@ -5,17 +5,17 @@ var _smallest_value_but_one: Long = -9223372036854775807
 var _largest_value: Long = 9223372036854775807
 
 # https://github.com/Spite-Language/spite_documentation/blob/master/foreign_libraries.md#c-classes
-func Long(from: DynamicLibrary.CSize): Long {
+func Long(from: DynamicLibrary.CSize): Long? {
     return from._value
 }
 
 # https://github.com/Spite-Language/spite_documentation/blob/master/foreign_libraries.md#c-classes
-func Long(from: DynamicLibrary.CPointer): Long {
+func Long(from: DynamicLibrary.CPointer): Long? {
     return from._address
 }
 
 # https://github.com/Spite-Language/spite_documentation/blob/master/foreign_libraries.md#c-classes
-func Long(from: DynamicLibrary.CLong): Long {
+func Long(from: DynamicLibrary.CLong): Long? {
     return from._value
 }
 
