@@ -1,0 +1,12 @@
+# https://github.com/Spite-Language/spite_documentation/blob/master/foreign_libraries.md#a-struct-by-value-or-by-address
+generic $struct
+
+var _value: $struct
+
+func CValue(from: $struct) {
+    _value = from
+}
+
+func to_debug(): String {
+    return "DynamicLibrary.CValue"
+}
