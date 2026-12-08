@@ -38,17 +38,20 @@ func _encoded(bytes: Buffer, alphabet: String, padded: Boolean): String {
             var third = _byte_at(bytes, index + 2)
             group = group.bits_or(third)
         }
-        _append_digit(text, alphabet, group, 18)
-        _append_digit(text, alphabet, group, 12)
+        var first_digit = _digit(alphabet, group, 18)
+        var second_digit = _digit(alphabet, group, 12)
+        text = "{text}{first_digit}{second_digit}"
         if present > 1 {
-            _append_digit(text, alphabet, group, 6)
+            var third_digit = _digit(alphabet, group, 6)
+            text = "{text}{third_digit}"
         } else if padded {
-            text.append_code(61)
+            text = "{text}="
         }
         if present > 2 {
-            _append_digit(text, alphabet, group, 0)
+            var fourth_digit = _digit(alphabet, group, 0)
+            text = "{text}{fourth_digit}"
         } else if padded {
-            text.append_code(61)
+            text = "{text}="
         }
         index = index + 3
     }
@@ -61,11 +64,12 @@ func _byte_at(bytes: Buffer, index: Integer): Integer {
     return held
 }
 
-func _append_digit(text: String, alphabet: String, group: Integer, shift: Integer) {
+func _digit(alphabet: String, group: Integer, shift: Integer): String {
     var moved = group.shifted_right(shift)
     var value = moved.bits_and(63)
-    var digit = alphabet.byte_at(value)
-    text.append_code(digit)
+    var digit = alphabet.slice(value, value + 1)
+    crash digit
+    return digit
 }
 
 func _decoded(text: String, url: Boolean): Buffer? {

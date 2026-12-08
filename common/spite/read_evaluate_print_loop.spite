@@ -24,6 +24,8 @@ var held_name = ""
 var held_line = ""
 var held_remotely = false
 var serving = false
+var _shown_now: String? = null
+var _line_crashed = false
 var _opening_brace = 123
 var _closing_brace = 125
 var _quote = 34
@@ -170,7 +172,9 @@ func hear_at_the_console(line: String) {
 }
 
 func answer_at_the_console() {
-    if not answer.is_empty() {
+    if _line_crashed {
+        console.print("the line crashed, and the program goes on")
+    } else if not answer.is_empty() {
         console.print(answer)
     }
     console.write('output', "", "spite> ")
@@ -187,15 +191,16 @@ func run_the_held_line() {
     answer = ""
     answered_well = true
     held_name = ""
-    crash line_runner
-    var shown = line_runner()
+    var finished = _ran_rescued()
     is_running_a_line = false
-    if not held_name.is_empty() {
+    if not finished {
+        held_name = ""
+    } else if not held_name.is_empty() {
         fallback serving
         answer = "'{held_name}' is not set yet at this point"
         answered_well = false
-    } else if shown {
-        answer = shown
+    } else if _shown_now {
+        answer = _shown_now
     }
     held_line = ""
     held_name = ""
@@ -215,6 +220,7 @@ func whole_line_of(typed: List<String>, line: String): String? {
 
 func hear(whole: String) {
     is_running_a_line = true
+    _line_crashed = false
     answer = ""
     answered_class = ""
     answered_well = true
@@ -273,16 +279,40 @@ func run(line: String) {
         }
         index = index + 1
     }
-    crash line_runner
     held_name = ""
-    var shown = line_runner()
+    fallback _ran_rescued()
     if not held_name.is_empty() {
         held_line = line
         return
     }
-    fallback shown
-    answer = shown
+    fallback _shown_now
+    answer = _shown_now
 }
+
+# https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#a-crash-in-a-line-or-a-swap-leaves-the-program-running
+func _ran_rescued(): Boolean {
+    reloader._crash_report = ""
+    _shown_now = null
+    _line_crashed = false
+    var crashed = _crashed_calling(_run_the_line_now)
+    if not crashed {
+        return true
+    }
+    var report = reloader._crash_report.trim()
+    answer = "the line crashed, and the program goes on:\n{report}"
+    answered_well = false
+    _line_crashed = true
+    return false
+}
+
+func _run_the_line_now() {
+    var runner = line_runner
+    crash runner
+    _shown_now = runner()
+}
+
+# https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#a-crash-in-a-line-or-a-swap-leaves-the-program-running
+func _crashed_calling(called: Spite.Function<Nothing>): Boolean
 
 func take_a_variable(fact: String) {
     var parts = fact.split("\t")
@@ -384,39 +414,39 @@ func compiled_with(function_lines: List<String>, loaded: String, line: String): 
 }
 
 func json_escaped(text: String): String {
-    var written = String()
+    var written = ""
     var digits = "0123456789abcdef"
+    var copied_from = 0
     var index = 0
     while index < text.length() {
         var code = text.byte_at(index)
+        var escape = ""
         if code == _quote {
-            append_each(written, "\\\"")
+            escape = "\\\""
         } else if code == _backslash {
-            append_each(written, "\\\\")
+            escape = "\\\\"
         } else if code == _newline {
-            append_each(written, "\\n")
+            escape = "\\n"
         } else if code == _carriage_return {
-            append_each(written, "\\r")
+            escape = "\\r"
         } else if code == _tab {
-            append_each(written, "\\t")
+            escape = "\\t"
         } else if code < _space {
             var high = digits.slice(code / 16, code / 16 + 1)
             var low = digits.slice(code % 16, code % 16 + 1)
             crash high and low
-            append_each(written, "\\u00{high}{low}")
-        } else {
-            written.append_code(code)
+            escape = "\\u00{high}{low}"
+        }
+        if not escape.is_empty() {
+            var kept = text.slice(copied_from, index)
+            crash kept
+            written = "{written}{kept}{escape}"
+            copied_from = index + 1
         }
         index = index + 1
     }
-    return written
-}
-
-func append_each(written: String, piece: String) {
-    var index = 0
-    while index < piece.length() {
-        var code = piece.byte_at(index)
-        written.append_code(code)
-        index = index + 1
-    }
+    var length = text.length()
+    var rest = text.slice(copied_from, length)
+    crash rest
+    return "{written}{rest}"
 }

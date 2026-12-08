@@ -69,7 +69,6 @@ var _largest_integer = 2147483647
 var _lowercase_e_code = 101
 var _lowercase_f_code = 102
 var _lowercase_i_code = 105
-var _lowercase_n_code = 110
 var _lowercase_o_code = 111
 var _lowercase_t_code = 116
 var _lowercase_u_code = 117
@@ -95,7 +94,7 @@ func byte_at(index: Integer): Integer {
     return _byte_at(index)
 }
 
-func append_code(code: Integer) {
+func _append_code(code: Integer) {
     var written: Byte? = code
     crash written
     _append_byte(written)
@@ -382,9 +381,8 @@ func _characters(): List<String> {
     var characters = List<String>()
     var index = 0
     while index < _length {
-        var code = byte_at(index)
-        var character = String()
-        character.append_code(code)
+        var character = slice(index, index + 1)
+        crash character
         characters.append(character)
         index = index + 1
     }
@@ -769,41 +767,56 @@ func to_string(): String {
 }
 
 func to_debug(): String {
-    var quoted = String()
-    quoted.append_code(34)
+    var quoted = ""
+    var start = 0
     var index = 0
     while index < _length {
         var code = byte_at(index)
-        if code == 34 or code == 92 {
-            quoted.append_code(92)
-            quoted.append_code(code)
-        } else if code == 10 {
-            quoted.append_code(92)
-            quoted.append_code(_lowercase_n_code)
-        } else {
-            quoted.append_code(code)
+        var escape = _debug_escape_of(code)
+        if not escape.is_empty() {
+            var kept = slice(start, index)
+            crash kept
+            quoted = "{quoted}{kept}{escape}"
+            start = index + 1
         }
         index = index + 1
     }
-    quoted.append_code(34)
-    return quoted
+    var rest = slice(start, _length)
+    crash rest
+    return "\"{quoted}{rest}\""
+}
+
+func _debug_escape_of(code: Integer): String {
+    if code == 34 {
+        return "\\\""
+    } else if code == 92 {
+        return "\\\\"
+    } else if code == 10 {
+        return "\\n"
+    } else {
+        return ""
+    }
 }
 
 # https://github.com/Spite-Language/spite_documentation/blob/master/json.md#every-type-answers-to_json
 func to_json(): String {
-    var made = String()
+    var made = ""
+    var start = 0
     var index = 0
     while index < _length {
         var code = byte_at(index)
         var escape = _json_escape_of(code)
-        if escape.is_empty() {
-            made.append_code(code)
-        } else {
-            made = made + escape
+        if not escape.is_empty() {
+            var kept = slice(start, index)
+            crash kept
+            made = "{made}{kept}{escape}"
+            start = index + 1
         }
         index = index + 1
     }
-    return "\"{made}\""
+    var rest = slice(start, _length)
+    crash rest
+    return "\"{made}{rest}\""
 }
 
 func _json_escape_of(code: Integer): String {
@@ -968,22 +981,28 @@ func _capitalized(): String {
 
 func _words(): List<String> {
     var words = List<String>()
-    var word = String()
+    var start = 0
     var index = 0
     while index < _length {
         var code = byte_at(index)
-        var cuts = _separates_words(code) or _starts_a_word_at(index)
-        if cuts and not word.is_empty() {
-            words.append(word)
-            word = String()
+        var separates = _separates_words(code)
+        if separates or _starts_a_word_at(index) {
+            if start < index {
+                var word = slice(start, index)
+                crash word
+                words.append(word)
+            }
+            start = index
         }
-        if not _separates_words(code) {
-            word.append_code(code)
+        if separates {
+            start = index + 1
         }
         index = index + 1
     }
-    if not word.is_empty() {
-        words.append(word)
+    if start < _length {
+        var last = slice(start, _length)
+        crash last
+        words.append(last)
     }
     return words
 }
