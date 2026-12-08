@@ -37,7 +37,7 @@ func equals(other: Rune): Boolean {
 func to_string(): String {
     var text = String()
     if _unicode <= _largest_one_byte {
-        text.append_code(_unicode)
+        text._append_code(_unicode)
         return text
     }
     if _unicode <= _largest_two_bytes {
@@ -60,12 +60,12 @@ func _append_lead(text: String, lead_start: Integer, continuations: Integer) {
         counted = counted + 1
     }
     var lead = lead_start + _unicode / room
-    text.append_code(lead)
+    text._append_code(lead)
     var left = _unicode % room
     while room > 1 {
         room = room / _continuation_room
         var continuation = _continuation_start + left / room
-        text.append_code(continuation)
+        text._append_code(continuation)
         left = left % room
     }
 }
