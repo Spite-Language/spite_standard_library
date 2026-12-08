@@ -1,8 +1,3 @@
-# https://github.com/Spite-Language/spite_documentation/blob/master/foreign_libraries.md#rooms
-type NameRoom {
-    text: DynamicLibrary.Text
-}
-
 var _access_violation: Long = 3221225477
 var _stack_overflow: Long = 3221225725
 var _illegal_instruction: Long = 3221225501

@@ -1,83 +1,5 @@
-# https://github.com/Spite-Language/spite_documentation/blob/master/foreign_libraries.md#rooms
-type ReadRoom {
-    bytes: DynamicLibrary.Bytes
-}
-
-type Kernel32 {
-    file_attributes: Function<Buffer, Integer>
-    move_file_ex: Function<Buffer, Buffer, Integer, Integer>
-    create_file: Function<Buffer, Integer, Integer, Long, Integer, Integer, Long, Long>
-    file_attributes_ex: Function<Buffer, Integer, Buffer, Integer>
-}
-
-var library = DynamicLibrary(
-    "ucrtbase.dll",
-    {
-        "close_handle": DynamicLibrary.FunctionDeclaration(
-            "fclose",
-            [
-                DynamicLibrary.Argument("handle", Long),
-            ],
-            Integer,
-        ),
-        "seek": DynamicLibrary.FunctionDeclaration(
-            "_fseeki64",
-            [
-                DynamicLibrary.Argument("handle", Long),
-                DynamicLibrary.Argument("offset", Long),
-                DynamicLibrary.Argument("origin", Integer),
-            ],
-            Integer,
-        ),
-        "tell": DynamicLibrary.FunctionDeclaration("_ftelli64", [DynamicLibrary.Argument("handle", Long)], Long),
-        "remove_file": DynamicLibrary.FunctionDeclaration(
-            "_wremove",
-            [
-                DynamicLibrary.Argument("path", Buffer),
-            ],
-            Integer,
-        ),
-        "open_file": DynamicLibrary.FunctionDeclaration(
-            "_wfopen",
-            [
-                DynamicLibrary.Argument("path", Buffer),
-                DynamicLibrary.Argument("mode", Buffer),
-            ],
-            Long,
-        ),
-        "read_bytes": DynamicLibrary.FunctionDeclaration(
-            "fread",
-            [
-                DynamicLibrary.Room("room", ReadRoom, 'answer_is_what_arrived'),
-                DynamicLibrary.Argument("size", Long),
-                DynamicLibrary.RoomSize("count", Integer),
-                DynamicLibrary.Argument("handle", Long),
-            ],
-            Integer,
-        ),
-        "write_items": DynamicLibrary.FunctionDeclaration(
-            "fwrite",
-            [
-                DynamicLibrary.Argument("room", Buffer),
-                DynamicLibrary.Argument("size", Long),
-                DynamicLibrary.Argument("count", Long),
-                DynamicLibrary.Argument("handle", Long),
-            ],
-            Long,
-        ),
-        "write_text_items": DynamicLibrary.FunctionDeclaration(
-            "fwrite",
-            [
-                DynamicLibrary.Argument("text", String),
-                DynamicLibrary.Argument("size", Long),
-                DynamicLibrary.Argument("count", Long),
-                DynamicLibrary.Argument("handle", Long),
-            ],
-            Long,
-        ),
-    },
-)
-var kernel = DynamicLibrary<Kernel32>("kernel32.dll")
+var library = Windows.Ucrt()
+var kernel = Windows.Kernel32()
 var _hundred_nanoseconds_from_1601_to_1970: Long = 116444736000000000
 
 func exists(): Boolean {
@@ -108,10 +30,7 @@ func remove(): Boolean {
 
 func _rename_to(new_path: String): Boolean {
     var copy_across_volumes = 2
-    var wide_path = path._to_wide()
-    var wide_new_path = new_path._to_wide()
-    var moved = _move_file(wide_path, wide_new_path, copy_across_volumes)
-    return moved != 0
+    return kernel.move_file(path, new_path, copy_across_volumes)
 }
 
 func lock(): LockedFile? {
@@ -148,35 +67,27 @@ func _open_handle(mode: String): Long {
 }
 
 func _close_handle(handle: Long): Integer {
-    var call = DynamicLibrary.Call(library.functions["close_handle"])
-    call.arguments["handle"] = handle
-    return call.call()
+    return library.close_handle(handle)
 }
 
 func _seek(handle: Long, offset: Long, origin: Integer): Integer {
-    var call = DynamicLibrary.Call(library.functions["seek"])
-    call.arguments["handle"] = handle
-    call.arguments["offset"] = offset
-    call.arguments["origin"] = origin
-    return call.call()
+    return library.seek(handle, offset, origin)
 }
 
 func _tell(handle: Long): Long {
-    var call = DynamicLibrary.Call(library.functions["tell"])
-    call.arguments["handle"] = handle
-    return call.call()
+    return library.tell(handle)
 }
 
+# https://github.com/Spite-Language/spite_documentation/blob/master/foreign_libraries.md#rooms
 func _read_bytes(count: Long, handle: Long): Buffer? {
-    var call = DynamicLibrary.Call(library.functions["read_bytes"])
-    call.arguments["size"] = 1
     var counted: Integer? = count
     fallback counted
-    call.arguments["count"] = counted
-    call.arguments["handle"] = handle
-    var read = call.call()
-    fallback read
-    return read.bytes.to_buffer()
+    var room = DynamicLibrary.CBuffer(counted)
+    var one: Long = 1
+    var arrived = library.read_bytes(room, one, count, handle)
+    var arrived_count: Integer? = arrived
+    fallback arrived_count
+    return room.to_buffer(arrived_count)
 }
 
 func _write_from(room: Buffer, bytes: Long, handle: Long): Long {
@@ -212,13 +123,7 @@ func _file_attributes(path: Buffer): Integer {
 }
 
 func _remove_file(path: Buffer): Integer {
-    var call = DynamicLibrary.Call(library.functions["remove_file"])
-    call.arguments["path"] = path
-    return call.call()
-}
-
-func _move_file(path: Buffer, new_path: Buffer, flags: Integer): Integer {
-    return kernel.move_file_ex(path, new_path, flags)
+    return library.remove_file(path)
 }
 
 func _create_file(
@@ -234,30 +139,17 @@ func _create_file(
 }
 
 func _open_file(path: Buffer, mode: Buffer): Long {
-    var call = DynamicLibrary.Call(library.functions["open_file"])
-    call.arguments["path"] = path
-    call.arguments["mode"] = mode
-    return call.call()
+    return library.open_file(path, mode)
 }
 
 func _write_items(room: Buffer, size: Long, count: Long, handle: Long): Long {
-    var call = DynamicLibrary.Call(library.functions["write_items"])
-    call.arguments["room"] = room
-    call.arguments["size"] = size
-    call.arguments["count"] = count
-    call.arguments["handle"] = handle
-    return call.call()
+    return library.write_items(room, size, count, handle)
 }
 
 func _write_text_items(text: String, size: Long, count: Long, handle: Long): Long {
-    var call = DynamicLibrary.Call(library.functions["write_text_items"])
-    call.arguments["text"] = text
-    call.arguments["size"] = size
-    call.arguments["count"] = count
-    call.arguments["handle"] = handle
-    return call.call()
+    return library.write_text_items(text, size, count, handle)
 }
 
 func _file_attributes_of(path: Buffer, level: Integer, data: Buffer): Integer {
-    return kernel.file_attributes_ex(path, level, data)
+    return kernel.file_attributes_extended(path, level, data)
 }

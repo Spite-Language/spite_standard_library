@@ -1,0 +1,34 @@
+# https://github.com/Spite-Language/spite_documentation/blob/master/foreign_libraries.md#rooms
+var _bytes: Buffer
+var _size: Integer
+
+func CBuffer(size: Integer) {
+    crash size >= 0
+    _size = size
+    _bytes = Buffer(size)
+}
+
+func get_size(): Integer {
+    return _size
+}
+
+func to_buffer(count: Integer): Buffer {
+    crash count >= 0 and count <= _size
+    _bytes._take_written(count)
+    return _bytes._copy_first_bytes(count)
+}
+
+func _text(): String {
+    _bytes._take_written(_size)
+    var length = 0
+    while length < _size and _bytes._read_byte_at(length) != 0 {
+        length = length + 1
+    }
+    var read = _bytes.read_string_at(0, length)
+    crash read
+    return read
+}
+
+func to_debug(): String {
+    return "DynamicLibrary.CBuffer({_size})"
+}

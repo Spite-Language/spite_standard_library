@@ -1,55 +1,5 @@
 # https://github.com/Spite-Language/spite_documentation/blob/master/compiler.md#linux-builds
-var _system = DynamicLibrary(
-    "libc.so.6",
-    {
-        "write": DynamicLibrary.FunctionDeclaration(
-            "write",
-            [
-                DynamicLibrary.Argument("file", Long),
-                DynamicLibrary.Argument("text", String),
-                DynamicLibrary.Argument("length", Integer),
-            ],
-            Nothing,
-        ),
-        "open": DynamicLibrary.FunctionDeclaration(
-            "open",
-            [
-                DynamicLibrary.Argument("path", String),
-                DynamicLibrary.Argument("flags", Integer),
-                DynamicLibrary.Argument("mode", Integer),
-            ],
-            Integer,
-        ),
-        "seek": DynamicLibrary.FunctionDeclaration(
-            "lseek",
-            [
-                DynamicLibrary.Argument("file", Long),
-                DynamicLibrary.Argument("offset", Long),
-                DynamicLibrary.Argument("origin", Integer),
-            ],
-            Long,
-        ),
-        "read": DynamicLibrary.FunctionDeclaration(
-            "read",
-            [
-                DynamicLibrary.Argument("file", Long),
-                DynamicLibrary.Argument("room", Buffer),
-                DynamicLibrary.Argument("size", Long),
-            ],
-            Nothing,
-        ),
-        "close": DynamicLibrary.FunctionDeclaration("close", [DynamicLibrary.Argument("file", Long)], Nothing),
-        "read_link": DynamicLibrary.FunctionDeclaration(
-            "readlink",
-            [
-                DynamicLibrary.Argument("path", String),
-                DynamicLibrary.Room("room", NameRoom, 'answer_is_what_arrived'),
-                DynamicLibrary.RoomSize("size", Integer),
-            ],
-            Integer,
-        ),
-    },
-)
+var _system = Linux.C()
 var _image_start: Long = 4194304
 var _image_reach: Long = 2147483648
 var _standard_input = -10
@@ -66,13 +16,20 @@ func _module_handle_ex(_flags: Integer, address: Long, room: Buffer): Integer {
     return 1
 }
 
+# https://github.com/Spite-Language/spite_documentation/blob/master/foreign_libraries.md#rooms
 func _module_file_name(_module: Long): String {
-    var call = DynamicLibrary.Call(_system.functions["read_link"])
-    call.arguments["path"] = "/proc/self/exe"
-    call.arguments["size"] = _longest_path
-    var room = call.call()
-    fallback room
-    return room.text.to_string()
+    var room = DynamicLibrary.CBuffer(_longest_path)
+    var size: Long = _longest_path
+    var arrived = _system.read_link_into("/proc/self/exe", room, size)
+    if arrived <= 0 {
+        return ""
+    }
+    var counted: Integer? = arrived
+    crash counted
+    var bytes = room.to_buffer(counted)
+    var text = bytes.read_string_at(0, counted)
+    crash text
+    return text
 }
 
 func _standard_handle(kind: Integer): Long {
@@ -84,11 +41,7 @@ func _standard_handle(kind: Integer): Long {
 }
 
 func _write_file(handle: Long, text: String, length: Integer, _written: Buffer, _overlapped: Long) {
-    var call = DynamicLibrary.Call(_system.functions["write"])
-    call.arguments["file"] = handle
-    call.arguments["text"] = text
-    call.arguments["length"] = length
-    call.call()
+    _system.write(handle, text, length)
 }
 
 func _create_file(
@@ -100,11 +53,7 @@ func _create_file(
     _flags: Integer,
     _template: Long,
 ): Long {
-    var call = DynamicLibrary.Call(_system.functions["open"])
-    call.arguments["path"] = path
-    call.arguments["flags"] = 0
-    call.arguments["mode"] = 0
-    var file: Integer = call.call()
+    var file: Integer = _system.open(path, 0, 0)
     if file < 0 {
         return -1
     }
@@ -112,16 +61,8 @@ func _create_file(
 }
 
 func _file_size(handle: Long, _high: Long): Integer {
-    var call = DynamicLibrary.Call(_system.functions["seek"])
-    call.arguments["file"] = handle
-    call.arguments["offset"] = 0
-    call.arguments["origin"] = 2
-    var size: Long = call.call()
-    var rewind = DynamicLibrary.Call(_system.functions["seek"])
-    rewind.arguments["file"] = handle
-    rewind.arguments["offset"] = 0
-    rewind.arguments["origin"] = 0
-    var rewound: Long = rewind.call()
+    var size: Long = _system.seek(handle, 0, 2)
+    var rewound: Long = _system.seek(handle, 0, 0)
     fallback rewound == 0
     var counted: Integer? = size
     fallback counted
@@ -129,15 +70,9 @@ func _file_size(handle: Long, _high: Long): Integer {
 }
 
 func _close_handle(handle: Long) {
-    var call = DynamicLibrary.Call(_system.functions["close"])
-    call.arguments["file"] = handle
-    call.call()
+    _system.close(handle)
 }
 
 func _read_file(handle: Long, room: Buffer, size: Integer, _read: Buffer, _overlapped: Long) {
-    var call = DynamicLibrary.Call(_system.functions["read"])
-    call.arguments["file"] = handle
-    call.arguments["room"] = room
-    call.arguments["size"] = size
-    call.call()
+    _system.read(handle, room, size)
 }

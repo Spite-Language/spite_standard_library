@@ -1,17 +1,5 @@
 # https://github.com/Spite-Language/spite_documentation/blob/master/compiler.md#linux-builds
-var _system = DynamicLibrary(
-    "libc.so.6",
-    {
-        "clock_time": DynamicLibrary.FunctionDeclaration(
-            "clock_gettime",
-            [
-                DynamicLibrary.Argument("clock", Integer),
-                DynamicLibrary.Argument("time", Buffer),
-            ],
-            Integer,
-        ),
-    },
-)
+var _system = Linux.C()
 var _reading = Buffer(16)
 var _real_time = 0
 var _monotonic_time = 1
@@ -44,8 +32,5 @@ func _read_clock(clock: Integer): Long {
 }
 
 func _clock_time(clock: Integer, time: Buffer): Integer {
-    var call = DynamicLibrary.Call(_system.functions["clock_time"])
-    call.arguments["clock"] = clock
-    call.arguments["time"] = time
-    return call.call()
+    return _system.clock_time(clock, time)
 }

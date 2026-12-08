@@ -1,10 +1,4 @@
-type Kernel32 {
-    query_performance_frequency: Function<Buffer, Nothing>
-    query_performance_counter: Function<Buffer, Nothing>
-    system_time_as_file_time: Function<Buffer, Nothing>
-}
-
-var kernel = DynamicLibrary<Kernel32>("kernel32.dll")
+var kernel = Windows.Kernel32()
 var _ticks_per_second: Long = 1
 var _reading = Buffer(8)
 var _seconds_from_1601_to_1970: Long = 11644473600
@@ -37,13 +31,13 @@ func now(): Instant {
 }
 
 func _query_performance_frequency(frequency: Buffer) {
-    kernel.query_performance_frequency(frequency)
+    kernel.performance_frequency(frequency)
 }
 
 func _query_performance_counter(counter: Buffer) {
-    kernel.query_performance_counter(counter)
+    kernel.performance_counter(counter)
 }
 
 func _system_time_as_file_time(time: Buffer) {
-    kernel.system_time_as_file_time(time)
+    kernel.system_time(time)
 }
