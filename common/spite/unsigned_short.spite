@@ -70,7 +70,7 @@ func half_precision_to_float(): Float {
     var sign: Long = bits / 32768
     var exponent: Long = bits / 1024 % 32
     var mantissa: Long = bits % 1024
-    var result: Float = 0.0
+    var result = 0.0
     if exponent == 31 {
         result = _half_special(mantissa)
     } else if exponent == 0 {
