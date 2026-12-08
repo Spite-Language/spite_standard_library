@@ -2,6 +2,7 @@
 
 var item_count = 0
 var _capacity = 0
+var _is_foreign = false
 var _highest_continuation_byte = 191
 var _lowest_two_byte_lead = 194
 var _highest_two_byte_lead = 223
@@ -29,10 +30,15 @@ func Buffer(from: DynamicLibrary.CBuffer): Buffer? {
 func Buffer(from: DynamicLibrary.CMemory): Buffer? {
     var address = from._address()
     fallback address != 0
-    return _over_foreign_memory(address, from.size)
+    crash from.size >= 0
+    var made = Buffer(0)
+    made._is_foreign = true
+    made._use_foreign_storage(address, from.size)
+    crash made._is_foreign
+    return made
 }
 
-func _over_foreign_memory(address: Long, size: Integer): Buffer
+func _use_foreign_storage(address: Long, size: Integer)
 
 func _read_byte_at(at: Integer): Byte
 
