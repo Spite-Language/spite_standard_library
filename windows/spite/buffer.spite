@@ -34,6 +34,7 @@ func _utf8_of_wide(code_page: Integer, flags: Integer, wide: Buffer, characters:
     var room = DynamicLibrary.CBuffer(needed)
     var written = kernel.utf8_of_wide(code_page, flags, wide, characters, room, needed)
     fallback written == needed
-    var bytes = room.to_buffer(written)
+    room.count = written
+    var bytes: Buffer = room
     return bytes.read_string_at(0, written)
 }

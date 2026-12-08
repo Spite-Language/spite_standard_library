@@ -26,7 +26,8 @@ func _module_file_name(_module: Long): String {
     }
     var counted: Integer? = arrived
     crash counted
-    var bytes = room.to_buffer(counted)
+    room.count = counted
+    var bytes: Buffer = room
     var text = bytes.read_string_at(0, counted)
     crash text
     return text

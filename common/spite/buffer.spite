@@ -20,6 +20,20 @@ func Buffer(size: Integer) {
     _capacity = size
 }
 
+# https://github.com/Spite-Language/spite_documentation/blob/master/foreign_libraries.md#rooms
+func Buffer(from: DynamicLibrary.CBuffer): Buffer {
+    return from._written()
+}
+
+# https://github.com/Spite-Language/spite_documentation/blob/master/foreign_libraries.md#memory-c-hands-out
+func Buffer(from: DynamicLibrary.CMemory): Buffer? {
+    var address = from._address()
+    fallback address != 0
+    return _over_foreign_memory(address, from.size)
+}
+
+func _over_foreign_memory(address: Long, size: Integer): Buffer
+
 func _read_byte_at(at: Integer): Byte
 
 func _write_byte_at(at: Integer, value: Byte)

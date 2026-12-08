@@ -87,7 +87,8 @@ func _read_bytes(count: Long, handle: Long): Buffer? {
     var arrived = library.read_bytes(room, one, count, handle)
     var arrived_count: Integer? = arrived
     fallback arrived_count
-    return room.to_buffer(arrived_count)
+    room.count = arrived_count
+    return room
 }
 
 func _write_from(room: Buffer, bytes: Long, handle: Long): Long {
