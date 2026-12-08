@@ -160,13 +160,13 @@ func _default_identifier(): String? {
     var length = _default_time_zone(characters, 256, _status)
     var status = _status_value()
     fallback status <= 0 and length >= 0 and length <= 256
-    var identifier = String()
+    var identifier = ""
     var index = 0
     while index < length {
         var held = characters.read_unsigned_short_little_endian_at(index * 2)
         crash held
         var code: Integer = held
-        identifier.append_code(code)
+        identifier = "{identifier}{Rune(code)}"
         index = index + 1
     }
     return identifier

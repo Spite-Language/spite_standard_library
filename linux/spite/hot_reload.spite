@@ -1,24 +1,18 @@
 # https://github.com/Spite-Language/spite_documentation/blob/master/compiler.md#linux-builds
 var build = Build()
 
-func compiler_line(_executable: String, _address: Long): String {
-    crash build._hot_reload_is_built_for_linux
-    return ""
-}
-
 func reserve_the_room(): Boolean {
     crash build._hot_reload_is_built_for_linux
     return false
 }
 
-func run_the_compiler(_line: String): Integer {
-    crash build._hot_reload_is_built_for_linux
-    return 0
-}
-
 func swap_in(_path: String, _address: Long): String {
     crash build._hot_reload_is_built_for_linux
     return ""
+}
+
+func _write_a_slot(_slot: Long, _value: Long) {
+    crash build._hot_reload_is_built_for_linux
 }
 
 func _resolve_the_imports(_bytes: Buffer, _start: Integer): String {
@@ -27,21 +21,6 @@ func _resolve_the_imports(_bytes: Buffer, _start: Integer): String {
 }
 
 func _virtual_allocate(_address: Long, _size: Long, _allocation: Integer, _protection: Integer): Long {
-    crash build._hot_reload_is_built_for_linux
-    return 0
-}
-
-func _open_pipe(_command: String, _mode: String): Long {
-    crash build._hot_reload_is_built_for_linux
-    return 0
-}
-
-func _read_chunk(_handle: Long): Buffer? {
-    crash build._hot_reload_is_built_for_linux
-    return null
-}
-
-func _close_pipe(_handle: Long): Integer {
     crash build._hot_reload_is_built_for_linux
     return 0
 }
@@ -56,6 +35,10 @@ func _current_process(): Long {
 }
 
 func _flush_instruction_cache(_process: Long, _address: Long, _size: Integer) {
+    crash build._hot_reload_is_built_for_linux
+}
+
+func _pause(_milliseconds: Integer) {
     crash build._hot_reload_is_built_for_linux
 }
 
