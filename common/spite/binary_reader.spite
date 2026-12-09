@@ -15,6 +15,19 @@ func read(bytes: Buffer): $value_type? {
     return read_value
 }
 
+func schema(): Long
+
+func read_attribute(attribute: Spite.AttributeDeclaration, created: $value_type) {
+    var name = attribute.name
+    fallback not name.starts_with("_")
+    fallback not attribute.class.is_singleton
+    var reader = BinaryReader<attribute.class>()
+    var held = _buffer()
+    created.attributes[attribute].value = reader._continue(held, _at, _failed)
+    _at = reader._at
+    _failed = reader._failed
+}
+
 func _read_from(bytes: Buffer, start: Integer): $value_type? {
     crash start >= 0
     crash start <= bytes.count()
@@ -23,8 +36,6 @@ func _read_from(bytes: Buffer, start: Integer): $value_type? {
     _position = _at
     return read_value
 }
-
-func schema(): Long
 
 func _continue(bytes: Buffer, start: Integer, failed: Boolean): $value_type {
     _source = bytes
@@ -155,17 +166,6 @@ func _read_dictionary(): $value_type {
         index = index + 1
     }
     return dictionary
-}
-
-func read_attribute(attribute: Spite.AttributeDeclaration, created: $value_type) {
-    var name = attribute.name
-    fallback not name.starts_with("_")
-    fallback not attribute.class.is_singleton
-    var reader = BinaryReader<attribute.class>()
-    var held = _buffer()
-    created.attributes[attribute].value = reader._continue(held, _at, _failed)
-    _at = reader._at
-    _failed = reader._failed
 }
 
 func _made(): $value_type {

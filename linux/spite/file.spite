@@ -11,14 +11,14 @@ func remove(): Boolean {
     return false
 }
 
-func _rename_to(_new_path: String): Boolean {
-    crash build._files_are_built_for_linux
-    return false
-}
-
 func lock(): LockedFile? {
     crash build._files_are_built_for_linux
     return null
+}
+
+func _rename_to(_new_path: String): Boolean {
+    crash build._files_are_built_for_linux
+    return false
 }
 
 func _open_handle(_mode: String): Long {

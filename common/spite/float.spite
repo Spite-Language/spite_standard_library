@@ -62,8 +62,8 @@ func EulerNumber(): Float {
 }
 
 func Infinity(): Float {
-    var one: Float = 1.0
-    var zero: Float = 0.0
+    var one = 1.0
+    var zero = 0.0
     return one / zero
 }
 
@@ -79,7 +79,7 @@ func Largest(): Float {
 
 func Smallest(): Float {
     var largest = Float.Largest()
-    var zero: Float = 0.0
+    var zero = 0.0
     return zero - largest
 }
 
@@ -92,42 +92,6 @@ func set_this(value: Double) {
 func get_this(): Float {
     return _buffer._read_float_at(0)
 }
-
-func _bits(): UnsignedInteger
-
-func _square_root(): Float
-
-func _sine(): Float
-
-func _cosine(): Float
-
-func _tangent(): Float
-
-func _arc_sine(): Float
-
-func _arc_cosine(): Float
-
-func _arc_tangent(): Float
-
-func _arc_tangent_over(run: Float): Float
-
-func _raised_to(exponent: Float): Float
-
-func _exponential(): Float
-
-func _logarithm(): Float
-
-func _logarithm_base_2(): Float
-
-func _logarithm_base_10(): Float
-
-func _floor(): Float
-
-func _ceiling(): Float
-
-func _truncate(): Float
-
-func _round(): Float
 
 func bits(): UnsignedInteger {
     return _bits()
@@ -144,7 +108,7 @@ func to_buffer(): Buffer {
 func absolute(): Float {
     var value = get_this()
     if value <= 0.0 {
-        var zero: Float = 0.0
+        var zero = 0.0
         return zero - value
     }
     return value
@@ -338,7 +302,7 @@ func is_infinite(): Boolean {
 
 func negate(): Float {
     var value = get_this()
-    var minus_one: Float = -1.0
+    var minus_one = -1.0
     return value * minus_one
 }
 
@@ -364,6 +328,42 @@ func to_half_precision(): UnsignedShort {
     crash half_bits
     return half_bits
 }
+
+func _bits(): UnsignedInteger
+
+func _square_root(): Float
+
+func _sine(): Float
+
+func _cosine(): Float
+
+func _tangent(): Float
+
+func _arc_sine(): Float
+
+func _arc_cosine(): Float
+
+func _arc_tangent(): Float
+
+func _arc_tangent_over(run: Float): Float
+
+func _raised_to(exponent: Float): Float
+
+func _exponential(): Float
+
+func _logarithm(): Float
+
+func _logarithm_base_2(): Float
+
+func _logarithm_base_10(): Float
+
+func _floor(): Float
+
+func _ceiling(): Float
+
+func _truncate(): Float
+
+func _round(): Float
 
 func _half_special(mantissa: Long): Long {
     if mantissa != 0 {

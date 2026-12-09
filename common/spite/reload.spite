@@ -1,6 +1,7 @@
 singleton
 
 var build = Build()
+
 var rebuilt = List<List<String>>()
 
 func generation(): Integer {

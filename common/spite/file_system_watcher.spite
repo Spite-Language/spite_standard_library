@@ -4,8 +4,10 @@ union Target {
 }
 
 var clock = Clock()
+
 var pending = List<String>()
 var last_change = Duration(0, 'nanoseconds')
+
 var _quiet_time = Duration(100, 'milliseconds')
 
 func watch_for_changes(target: Target): Boolean {

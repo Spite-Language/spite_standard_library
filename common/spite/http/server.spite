@@ -1,11 +1,13 @@
+var _clock = Clock()
+
 var largest_body = 1048576
 var idle_limit = Duration(5, 'seconds')
 var largest_waiting = 64
+
 var _listener = Tcp.Server()
 var _waiting = List<Tcp.Connection>()
 var _waiting_since = List<Duration>()
 var _longest_patience = Duration(1, 'seconds')
-var _clock = Clock()
 var _no_content_status = 204
 var _not_modified_status = 304
 var _bad_request_status = 400
@@ -30,14 +32,6 @@ func next_request(): Http.Request? {
         }
     }
     return request
-}
-
-func _let_go(client: Tcp.Connection) {
-    if client.closed {
-        client.close()
-    } else {
-        _refuse(client)
-    }
 }
 
 func respond(request: Http.Request, response: Http.Response): Boolean {
@@ -71,6 +65,14 @@ func close() {
 
 func drop() {
     close()
+}
+
+func _let_go(client: Tcp.Connection) {
+    if client.closed {
+        client.close()
+    } else {
+        _refuse(client)
+    }
 }
 
 func _keeps_alive(request: Http.Request): Boolean {

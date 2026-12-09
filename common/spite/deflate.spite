@@ -129,10 +129,8 @@ var _distance_extra: List<Integer> = [
     13
 ]
 var _code_length_order: List<Integer> = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15]
-
 var _bit_buffer: Long = 0
 var _bit_count = 0
-
 var _source = Buffer(0)
 var _source_length = 0
 var _head = Buffer(0)
@@ -153,7 +151,6 @@ var _run_count = 0
 var _symbols = List<Integer>()
 var _extras = List<Integer>()
 var _output = Buffer(0)
-
 var _input = Buffer(0)
 var _input_length = 0
 var _position = 0

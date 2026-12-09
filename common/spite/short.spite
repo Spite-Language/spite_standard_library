@@ -70,24 +70,6 @@ func absolute(): Short {
     return zero - value
 }
 
-func _bits_and(other: Short): Short
-
-func _bits_or(other: Short): Short
-
-func _bits_xor(other: Short): Short
-
-func _bits_not(): Short
-
-func _shifted_left(count: Integer): Short
-
-func _shifted_right(count: Integer): Short
-
-func _wrapping_sum(other: Short): Short
-
-func _wrapping_subtract(other: Short): Short
-
-func _wrapping_multiply(other: Short): Short
-
 func bits_and(other: Short): Short {
     return _bits_and(other)
 }
@@ -141,8 +123,6 @@ func clamp(lowest: Short, highest: Short): Short {
     }
     return value
 }
-
-func _bits_as_unsigned(): UnsignedShort
 
 func bits_as_unsigned(): UnsignedShort {
     return _bits_as_unsigned()
@@ -259,6 +239,26 @@ func trailing_zero_count(): Integer {
     }
     return count
 }
+
+func _bits_and(other: Short): Short
+
+func _bits_or(other: Short): Short
+
+func _bits_xor(other: Short): Short
+
+func _bits_not(): Short
+
+func _shifted_left(count: Integer): Short
+
+func _shifted_right(count: Integer): Short
+
+func _wrapping_sum(other: Short): Short
+
+func _wrapping_subtract(other: Short): Short
+
+func _wrapping_multiply(other: Short): Short
+
+func _bits_as_unsigned(): UnsignedShort
 
 func _bit_at(index: Integer): Boolean {
     var moved = _shifted_right(index)

@@ -29,6 +29,7 @@ var library = DynamicLibrary(
         ),
     },
 )
+
 var _input_file = 0
 var _newline = 10
 var _carriage_return = 13

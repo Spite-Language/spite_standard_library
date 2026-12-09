@@ -91,24 +91,6 @@ func absolute(): Long {
     return zero - value
 }
 
-func _bits_and(other: Long): Long
-
-func _bits_or(other: Long): Long
-
-func _bits_xor(other: Long): Long
-
-func _bits_not(): Long
-
-func _shifted_left(count: Integer): Long
-
-func _shifted_right(count: Integer): Long
-
-func _wrapping_sum(other: Long): Long
-
-func _wrapping_subtract(other: Long): Long
-
-func _wrapping_multiply(other: Long): Long
-
 func bits_and(other: Long): Long {
     return _bits_and(other)
 }
@@ -163,13 +145,9 @@ func clamp(lowest: Long, highest: Long): Long {
     return value
 }
 
-func _bits_as_unsigned(): UnsignedLong
-
 func bits_as_unsigned(): UnsignedLong {
     return _bits_as_unsigned()
 }
-
-func _bits_as_double(): Double
 
 func bits_as_double(): Double {
     return _bits_as_double()
@@ -286,6 +264,28 @@ func trailing_zero_count(): Integer {
     }
     return count
 }
+
+func _bits_and(other: Long): Long
+
+func _bits_or(other: Long): Long
+
+func _bits_xor(other: Long): Long
+
+func _bits_not(): Long
+
+func _shifted_left(count: Integer): Long
+
+func _shifted_right(count: Integer): Long
+
+func _wrapping_sum(other: Long): Long
+
+func _wrapping_subtract(other: Long): Long
+
+func _wrapping_multiply(other: Long): Long
+
+func _bits_as_unsigned(): UnsignedLong
+
+func _bits_as_double(): Double
 
 func _bit_at(index: Integer): Boolean {
     var moved = _shifted_right(index)
