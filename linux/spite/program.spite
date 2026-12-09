@@ -1,5 +1,5 @@
 # https://github.com/Spite-Language/spite_documentation/blob/master/compiler.md#linux-builds
-var _system = Linux.C()
+var _system = Linux.Kernel()
 var _longest_path = 4096
 var _chunk_size = 65536
 var _interrupted = -4
@@ -194,5 +194,10 @@ func _close(file: Integer) {
 }
 
 func _text_length(room: Buffer): Long {
-    return _system.text_length(room)
+    var length = 0
+    while length < _longest_path and room._read_byte_at(length) != 0 {
+        length = length + 1
+    }
+    var counted: Long = length
+    return counted
 }

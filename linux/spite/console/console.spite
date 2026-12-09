@@ -1,9 +1,10 @@
 # https://github.com/Spite-Language/spite_documentation/blob/master/compiler.md#linux-builds
-var library = Linux.C()
+var library = Linux.Kernel()
 var _input_file = 0
 var _newline = 10
 var _carriage_return = 13
 var _interrupted = -4
+var _terminal_settings: Long = 21505
 
 func read_line(): String? {
     var line = Buffer(0)
@@ -37,7 +38,9 @@ func read_line(): String? {
 # https://github.com/Spite-Language/spite_documentation/blob/master/standard_library.md#how-text-looks
 func is_a_terminal(stream: Stream): Boolean {
     var file = _file_of(stream)
-    return library.is_a_terminal(file)
+    var settings = Buffer(64)
+    var answered = library.control(file, _terminal_settings, settings)
+    return answered == 0
 }
 
 func _turn_on_escape_codes(_stream: Console.Stream): Boolean {

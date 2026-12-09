@@ -1,5 +1,6 @@
 # https://github.com/Spite-Language/spite_documentation/blob/master/compiler.md#linux-builds
-func _decimal_of(text: String, end: Long): Float {
-    var library = Linux.C()
-    return library.float_of_text(text, end)
+func _decimal_of(_text: String, _end: Long): Float {
+    var build = Build()
+    crash build._decimals_are_read_for_linux
+    return 0.0
 }

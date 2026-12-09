@@ -1,5 +1,5 @@
 # https://github.com/Spite-Language/spite_documentation/blob/master/compiler.md#linux-builds
-var _system = Linux.C()
+var _system = Linux.Kernel()
 var _reading = Buffer(16)
 var _real_time = 0
 var _monotonic_time = 1

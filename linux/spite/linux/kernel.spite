@@ -1,10 +1,11 @@
 singleton
 
 # https://github.com/Spite-Language/spite_documentation/blob/master/foreign_libraries.md#the-windows-and-linux-namespaces
+# The kernel's own interface as raw system calls: no file is opened, and each declaration names a system call.
 var _library = DynamicLibrary()
 
-func C() {
-    var opened = _library.load("libc.so.6")
+func Kernel() {
+    var opened = _library.load("kernel")
     crash opened
     _library.functions["clock_time"] = DynamicLibrary.FunctionDeclaration(
         "clock_gettime",
@@ -21,35 +22,21 @@ func C() {
         ],
         Nothing,
     )
-    _library.functions["double_of_text"] = DynamicLibrary.FunctionDeclaration(
-        "strtod",
+    _library.functions["control"] = DynamicLibrary.FunctionDeclaration(
+        "ioctl",
         [
-            DynamicLibrary.Argument("text", DynamicLibrary.CString),
-            DynamicLibrary.Argument("end", DynamicLibrary.CPointer),
+            DynamicLibrary.Argument("file", DynamicLibrary.CInt),
+            DynamicLibrary.Argument("request", DynamicLibrary.CLong),
+            DynamicLibrary.Argument("argument", Buffer),
         ],
-        Double,
+        DynamicLibrary.CInt,
     )
     _library.functions["exit"] = DynamicLibrary.FunctionDeclaration(
-        "exit",
+        "exit_group",
         [
             DynamicLibrary.Argument("code", DynamicLibrary.CInt),
         ],
         Nothing,
-    )
-    _library.functions["float_of_text"] = DynamicLibrary.FunctionDeclaration(
-        "strtof",
-        [
-            DynamicLibrary.Argument("text", DynamicLibrary.CString),
-            DynamicLibrary.Argument("end", DynamicLibrary.CPointer),
-        ],
-        Float,
-    )
-    _library.functions["is_a_terminal"] = DynamicLibrary.FunctionDeclaration(
-        "isatty",
-        [
-            DynamicLibrary.Argument("file", DynamicLibrary.CInt),
-        ],
-        DynamicLibrary.CBool,
     )
     _library.functions["open"] = DynamicLibrary.FunctionDeclaration(
         "open",
@@ -104,13 +91,6 @@ func C() {
         ],
         DynamicLibrary.CInt,
     )
-    _library.functions["text_length"] = DynamicLibrary.FunctionDeclaration(
-        "strlen",
-        [
-            DynamicLibrary.Argument("text", Buffer),
-        ],
-        DynamicLibrary.CPointer,
-    )
     _library.functions["working_directory"] = DynamicLibrary.FunctionDeclaration(
         "getcwd",
         [
@@ -143,10 +123,11 @@ func close(file: Long) {
     call.call()
 }
 
-func double_of_text(text: String, end: Long): Double {
-    var call = DynamicLibrary.Call(_library.functions["double_of_text"])
-    call.arguments["text"] = text
-    call.arguments["end"] = end
+func control(file: Integer, request: Long, argument: Buffer): Integer {
+    var call = DynamicLibrary.Call(_library.functions["control"])
+    call.arguments["file"] = file
+    call.arguments["request"] = request
+    call.arguments["argument"] = argument
     return call.call()
 }
 
@@ -154,19 +135,6 @@ func exit(code: Integer) {
     var call = DynamicLibrary.Call(_library.functions["exit"])
     call.arguments["code"] = code
     call.call()
-}
-
-func float_of_text(text: String, end: Long): Float {
-    var call = DynamicLibrary.Call(_library.functions["float_of_text"])
-    call.arguments["text"] = text
-    call.arguments["end"] = end
-    return call.call()
-}
-
-func is_a_terminal(file: Integer): Boolean {
-    var call = DynamicLibrary.Call(_library.functions["is_a_terminal"])
-    call.arguments["file"] = file
-    return call.call()
 }
 
 func open(path: String, flags: Integer, mode: Integer): Integer {
@@ -213,12 +181,6 @@ func sleep(wanted: Buffer, left: Buffer): Integer {
     var call = DynamicLibrary.Call(_library.functions["sleep"])
     call.arguments["wanted"] = wanted
     call.arguments["left"] = left
-    return call.call()
-}
-
-func text_length(text: Buffer): Long {
-    var call = DynamicLibrary.Call(_library.functions["text_length"])
-    call.arguments["text"] = text
     return call.call()
 }
 

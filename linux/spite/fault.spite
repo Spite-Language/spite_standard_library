@@ -1,5 +1,5 @@
 # https://github.com/Spite-Language/spite_documentation/blob/master/compiler.md#linux-builds
-var _system = Linux.C()
+var _system = Linux.Kernel()
 var _image_start: Long = 4194304
 var _image_reach: Long = 2147483648
 var _standard_input = -10
