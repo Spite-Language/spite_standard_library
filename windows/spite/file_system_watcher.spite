@@ -8,6 +8,18 @@ var file_names = List<String>()
 var _backup_semantics_and_overlapped_flags = 1107296256
 var _io_incomplete_error = 996
 
+func drop() {
+    var index = 0
+    while index < handles.count() {
+        var handle = handles[index]
+        crash handle
+        if handle != -1 {
+            _close_watch(index)
+        }
+        index = index + 1
+    }
+}
+
 func _watch_folder(path: Path): Boolean {
     var written = path.written
     return _open_watch(written, written, "")
@@ -231,18 +243,6 @@ func _close_watch(watching: Integer) {
     _close_handle(handle)
     _close_handle(event)
     handles[watching] = -1
-}
-
-func drop() {
-    var index = 0
-    while index < handles.count() {
-        var handle = handles[index]
-        crash handle
-        if handle != -1 {
-            _close_watch(index)
-        }
-        index = index + 1
-    }
 }
 
 func _create_file(

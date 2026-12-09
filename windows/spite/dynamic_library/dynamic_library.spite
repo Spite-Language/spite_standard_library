@@ -38,7 +38,6 @@ func _exports_in_the_image(): List<DynamicLibrary.Export> {
     var addresses = _bytes_at(handle + functions_at, function_count * 4)
     var names = _bytes_at(handle + names_at, name_count * 4)
     var ordinals = _bytes_at(handle + ordinals_at, name_count * 2)
-    var kernel = Windows.Kernel32()
     var index = 0
     while index < name_count {
         var name_place = names.read_integer_little_endian_at(index * 4)
@@ -50,7 +49,8 @@ func _exports_in_the_image(): List<DynamicLibrary.Export> {
         var address = handle + function_place
         var is_forwarded = function_place >= directory_at and function_place < directory_at + directory_size
         if is_forwarded {
-            address = kernel.procedure_address(handle, name)
+            var forwarding = _text_at(handle + function_place)
+            address = _forwarded_address(forwarding)
         }
         var export = DynamicLibrary.Export(name, address)
         found.append(export)
@@ -83,4 +83,21 @@ func _bytes_at(address: Long, size: Integer): Buffer {
     var bytes: Buffer? = memory
     crash bytes
     return bytes
+}
+
+# https://github.com/Spite-Language/spite_documentation/blob/master/foreign_libraries.md#what-a-library-exports
+func _forwarded_address(forwarding: String): Long {
+    var parts = forwarding.split(".")
+    var module = parts[0]
+    var wanted = parts[1]
+    crash module and wanted
+    fallback not wanted.starts_with("#")
+    var library = DynamicLibrary()
+    var opened = library.load_file("{module}.dll")
+    fallback opened
+    var found = library.exports.find_by_name(wanted)
+    if found {
+        return found.address
+    }
+    return 0
 }

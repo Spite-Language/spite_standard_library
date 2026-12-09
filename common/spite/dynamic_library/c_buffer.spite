@@ -1,7 +1,9 @@
+var count = 0
+
 # https://github.com/Spite-Language/spite_documentation/blob/master/foreign_libraries.md#rooms
 var _bytes: Buffer
+
 var _size: Integer
-var count = 0
 
 func CBuffer(size: Integer) {
     crash size >= 0
@@ -12,6 +14,10 @@ func CBuffer(size: Integer) {
 
 func get_size(): Integer {
     return _size
+}
+
+func to_debug(): String {
+    return "DynamicLibrary.CBuffer({_size})"
 }
 
 func _written(): Buffer {
@@ -30,8 +36,4 @@ func _text(): String {
     var read = _bytes.read_string_at(0, length)
     crash read
     return read
-}
-
-func to_debug(): String {
-    return "DynamicLibrary.CBuffer({_size})"
 }

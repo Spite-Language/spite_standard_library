@@ -21,10 +21,6 @@ func LockedFile(handle: Long) {
     }
 }
 
-func _is_held(): Boolean {
-    return _held
-}
-
 func unlock() {
     if _held {
         var reserved = 0
@@ -38,6 +34,10 @@ func unlock() {
 
 func drop() {
     unlock()
+}
+
+func _is_held(): Boolean {
+    return _held
 }
 
 func _lock_file(

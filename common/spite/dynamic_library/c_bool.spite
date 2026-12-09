@@ -1,7 +1,7 @@
 # https://github.com/Spite-Language/spite_documentation/blob/master/foreign_libraries.md#c-classes
 var _value = 0
 
-func CBool(from: Boolean): DynamicLibrary.CBool? {
+func CBool(from: Boolean): CBool? {
     var made = DynamicLibrary.CBool()
     if from {
         made._value = 1
