@@ -94,9 +94,16 @@ func _address_information(node: String, service: Long, hints: Buffer, found: Buf
     return sockets.address_information(node, service, hints, found)
 }
 
+# https://github.com/Spite-Language/spite_documentation/blob/master/foreign_libraries.md#memory-c-hands-out
 func _copy_memory(destination: Buffer, source: Long, size: Long) {
-    var memory_library = Windows.Ucrt()
-    memory_library.copy_memory(destination, source, size)
+    var counted: Integer? = size
+    crash counted
+    var pointer: DynamicLibrary.CPointer = source
+    var memory: DynamicLibrary.CMemory = pointer
+    memory.size = counted
+    var bytes: Buffer? = memory
+    crash bytes
+    destination.append_buffer(bytes, 0, counted)
 }
 
 func _free_address_information(first: Long) {

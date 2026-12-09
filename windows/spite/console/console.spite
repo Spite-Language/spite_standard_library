@@ -1,6 +1,7 @@
 var library = Windows.Ucrt()
 var kernel = Windows.Kernel32()
 var input: Long = 0
+var _line_room = 256
 var _output_codes = 0
 var _error_codes = 0
 var _codes_unknown = 0
@@ -18,8 +19,8 @@ func read_line(): String? {
     var read_anything = false
     var ended = false
     while not ended {
-        var room = Buffer(256)
-        var read = _read_text_line(room, 256, input)
+        var room = Buffer(_line_room)
+        var read = _read_text_line(room, _line_room, input)
         if read == 0 {
             ended = true
         } else {
@@ -60,7 +61,11 @@ func _read_text_line(room: Buffer, size: Integer, stream: Long): Long {
 }
 
 func _text_length(text: Buffer): Integer {
-    return library.text_length(text)
+    var length = 0
+    while length < _line_room and text._read_byte_at(length) != 0 {
+        length = length + 1
+    }
+    return length
 }
 
 # https://github.com/Spite-Language/spite_documentation/blob/master/standard_library.md#how-text-looks
