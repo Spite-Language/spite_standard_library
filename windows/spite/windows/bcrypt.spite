@@ -4,9 +4,9 @@ singleton
 var _library = DynamicLibrary()
 
 func Bcrypt() {
-    var opened = _library.load("bcrypt.dll")
+    var opened = _library.load_file("bcrypt.dll")
     crash opened
-    _library.functions["generate_random"] = DynamicLibrary.FunctionDeclaration(
+    _library.declarations["generate_random"] = DynamicLibrary.FunctionDeclaration(
         "BCryptGenRandom",
         [
             DynamicLibrary.Argument("algorithm", DynamicLibrary.CPointer),
@@ -19,7 +19,7 @@ func Bcrypt() {
 }
 
 func generate_random(algorithm: Long, room: Buffer, count: Integer, flags: Integer): Integer {
-    var call = DynamicLibrary.Call(_library.functions["generate_random"])
+    var call = DynamicLibrary.Call(_library.declarations["generate_random"])
     call.arguments["algorithm"] = algorithm
     call.arguments["room"] = room
     call.arguments["count"] = count

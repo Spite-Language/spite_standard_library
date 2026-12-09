@@ -5,6 +5,12 @@ var _earliest_icu_calendar_second: Long = -184303902528000
 var _latest_icu_calendar_second: Long = 183882168921600
 var _largest_ascii_code = 127
 
+func drop() {
+    if _calendar != 0 {
+        _close_calendar(_calendar)
+    }
+}
+
 func _offset_seconds_at_unix(unix_seconds: Long): Integer {
     if _calendar != 0 {
         return _calendar_offset_seconds_at(unix_seconds)
@@ -22,12 +28,6 @@ func _open_calendar(): Boolean {
     }
     _calendar = _opened_calendar()
     return _calendar != 0
-}
-
-func drop() {
-    if _calendar != 0 {
-        _close_calendar(_calendar)
-    }
 }
 
 func _calendar_offset_seconds_at(unix_seconds: Long): Integer {

@@ -7,6 +7,10 @@ func Export(starting_name: String, starting_address: Long) {
     address = starting_address
 }
 
+func Export(from: String): Export? {
+    return DynamicLibrary.Export(from, 0)
+}
+
 func to_debug(): String {
     return name
 }

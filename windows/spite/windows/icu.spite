@@ -4,9 +4,9 @@ singleton
 var _library = DynamicLibrary()
 
 func Icu() {
-    var opened = _library.load("icu.dll")
+    var opened = _library.load_file("icu.dll")
     crash opened
-    _library.functions["calendar_field"] = DynamicLibrary.FunctionDeclaration(
+    _library.declarations["calendar_field"] = DynamicLibrary.FunctionDeclaration(
         "ucal_get",
         [
             DynamicLibrary.Argument("calendar", DynamicLibrary.CPointer),
@@ -15,7 +15,7 @@ func Icu() {
         ],
         DynamicLibrary.CInt,
     )
-    _library.functions["calendar_of"] = DynamicLibrary.FunctionDeclaration(
+    _library.declarations["calendar_of"] = DynamicLibrary.FunctionDeclaration(
         "ucal_open",
         [
             DynamicLibrary.Argument("identifier", Buffer),
@@ -26,7 +26,7 @@ func Icu() {
         ],
         DynamicLibrary.CPointer,
     )
-    _library.functions["canonical_time_zone_identifier"] = DynamicLibrary.FunctionDeclaration(
+    _library.declarations["canonical_time_zone_identifier"] = DynamicLibrary.FunctionDeclaration(
         "ucal_getCanonicalTimeZoneID",
         [
             DynamicLibrary.Argument("identifier", Buffer),
@@ -38,14 +38,14 @@ func Icu() {
         ],
         Nothing,
     )
-    _library.functions["close_calendar"] = DynamicLibrary.FunctionDeclaration(
+    _library.declarations["close_calendar"] = DynamicLibrary.FunctionDeclaration(
         "ucal_close",
         [
             DynamicLibrary.Argument("calendar", DynamicLibrary.CPointer),
         ],
         Nothing,
     )
-    _library.functions["default_time_zone"] = DynamicLibrary.FunctionDeclaration(
+    _library.declarations["default_time_zone"] = DynamicLibrary.FunctionDeclaration(
         "ucal_getDefaultTimeZone",
         [
             DynamicLibrary.Argument("room", Buffer),
@@ -54,7 +54,7 @@ func Icu() {
         ],
         DynamicLibrary.CInt,
     )
-    _library.functions["set_milliseconds"] = DynamicLibrary.FunctionDeclaration(
+    _library.declarations["set_milliseconds"] = DynamicLibrary.FunctionDeclaration(
         "ucal_setMillis",
         [
             DynamicLibrary.Argument("calendar", DynamicLibrary.CPointer),
@@ -66,7 +66,7 @@ func Icu() {
 }
 
 func calendar_field(calendar: Long, field: Integer, status: Buffer): Integer {
-    var call = DynamicLibrary.Call(_library.functions["calendar_field"])
+    var call = DynamicLibrary.Call(_library.declarations["calendar_field"])
     call.arguments["calendar"] = calendar
     call.arguments["field"] = field
     call.arguments["status"] = status
@@ -74,7 +74,7 @@ func calendar_field(calendar: Long, field: Integer, status: Buffer): Integer {
 }
 
 func calendar_of(identifier: Buffer, length: Integer, locale: String, kind: Integer, status: Buffer): Long {
-    var call = DynamicLibrary.Call(_library.functions["calendar_of"])
+    var call = DynamicLibrary.Call(_library.declarations["calendar_of"])
     call.arguments["identifier"] = identifier
     call.arguments["length"] = length
     call.arguments["locale"] = locale
@@ -91,7 +91,7 @@ func canonical_time_zone_identifier(
     is_system: Buffer,
     status: Buffer,
 ) {
-    var call = DynamicLibrary.Call(_library.functions["canonical_time_zone_identifier"])
+    var call = DynamicLibrary.Call(_library.declarations["canonical_time_zone_identifier"])
     call.arguments["identifier"] = identifier
     call.arguments["length"] = length
     call.arguments["canonical"] = canonical
@@ -102,13 +102,13 @@ func canonical_time_zone_identifier(
 }
 
 func close_calendar(calendar: Long) {
-    var call = DynamicLibrary.Call(_library.functions["close_calendar"])
+    var call = DynamicLibrary.Call(_library.declarations["close_calendar"])
     call.arguments["calendar"] = calendar
     call.call()
 }
 
 func default_time_zone(room: Buffer, capacity: Integer, status: Buffer): Integer {
-    var call = DynamicLibrary.Call(_library.functions["default_time_zone"])
+    var call = DynamicLibrary.Call(_library.declarations["default_time_zone"])
     call.arguments["room"] = room
     call.arguments["capacity"] = capacity
     call.arguments["status"] = status
@@ -116,7 +116,7 @@ func default_time_zone(room: Buffer, capacity: Integer, status: Buffer): Integer
 }
 
 func set_milliseconds(calendar: Long, milliseconds: Double, status: Buffer) {
-    var call = DynamicLibrary.Call(_library.functions["set_milliseconds"])
+    var call = DynamicLibrary.Call(_library.declarations["set_milliseconds"])
     call.arguments["calendar"] = calendar
     call.arguments["milliseconds"] = milliseconds
     call.arguments["status"] = status

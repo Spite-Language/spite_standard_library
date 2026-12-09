@@ -25,21 +25,6 @@ func sleep(duration: Duration) {
     _close_handle(timer)
 }
 
-func _wait_on_the_timer(timer: Long, milliseconds: Long) {
-    var no_value: Long = 0
-    var due = Buffer(8)
-    due.append_long_little_endian(milliseconds * -10000)
-    var set = _set_waitable_timer(timer, due, 0, no_value, no_value, 0)
-    if set == 0 {
-        _sleep_for(milliseconds)
-        return
-    }
-    var waited = _wait_for_single_object(timer, -1)
-    if waited != 0 {
-        _sleep_for(milliseconds)
-    }
-}
-
 # https://github.com/Spite-Language/spite_documentation/blob/master/foreign_libraries.md#rooms
 func working_directory(): String? {
     var size = 260
@@ -89,6 +74,21 @@ func command_line(): String {
     var text = room._read_wide_string_at(0, length)
     crash text
     return text
+}
+
+func _wait_on_the_timer(timer: Long, milliseconds: Long) {
+    var no_value: Long = 0
+    var due = Buffer(8)
+    due.append_long_little_endian(milliseconds * -10000)
+    var set = _set_waitable_timer(timer, due, 0, no_value, no_value, 0)
+    if set == 0 {
+        _sleep_for(milliseconds)
+        return
+    }
+    var waited = _wait_for_single_object(timer, -1)
+    if waited != 0 {
+        _sleep_for(milliseconds)
+    }
 }
 
 func _arguments(): List<String> {

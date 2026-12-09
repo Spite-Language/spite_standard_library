@@ -4,9 +4,9 @@ singleton
 var _library = DynamicLibrary()
 
 func Ws2() {
-    var opened = _library.load("ws2_32.dll")
+    var opened = _library.load_file("ws2_32.dll")
     crash opened
-    _library.functions["accept"] = DynamicLibrary.FunctionDeclaration(
+    _library.declarations["accept"] = DynamicLibrary.FunctionDeclaration(
         "accept",
         [
             DynamicLibrary.Argument("socket", DynamicLibrary.CPointer),
@@ -15,7 +15,7 @@ func Ws2() {
         ],
         DynamicLibrary.CPointer,
     )
-    _library.functions["address_information"] = DynamicLibrary.FunctionDeclaration(
+    _library.declarations["address_information"] = DynamicLibrary.FunctionDeclaration(
         "getaddrinfo",
         [
             DynamicLibrary.Argument("node", DynamicLibrary.CString),
@@ -25,7 +25,7 @@ func Ws2() {
         ],
         DynamicLibrary.CInt,
     )
-    _library.functions["bind_socket"] = DynamicLibrary.FunctionDeclaration(
+    _library.declarations["bind_socket"] = DynamicLibrary.FunctionDeclaration(
         "bind",
         [
             DynamicLibrary.Argument("socket", DynamicLibrary.CPointer),
@@ -34,14 +34,14 @@ func Ws2() {
         ],
         DynamicLibrary.CInt,
     )
-    _library.functions["close_socket"] = DynamicLibrary.FunctionDeclaration(
+    _library.declarations["close_socket"] = DynamicLibrary.FunctionDeclaration(
         "closesocket",
         [
             DynamicLibrary.Argument("socket", DynamicLibrary.CPointer),
         ],
         Nothing,
     )
-    _library.functions["connect"] = DynamicLibrary.FunctionDeclaration(
+    _library.declarations["connect"] = DynamicLibrary.FunctionDeclaration(
         "connect",
         [
             DynamicLibrary.Argument("socket", DynamicLibrary.CPointer),
@@ -50,7 +50,7 @@ func Ws2() {
         ],
         DynamicLibrary.CInt,
     )
-    _library.functions["control_socket"] = DynamicLibrary.FunctionDeclaration(
+    _library.declarations["control_socket"] = DynamicLibrary.FunctionDeclaration(
         "ioctlsocket",
         [
             DynamicLibrary.Argument("socket", DynamicLibrary.CPointer),
@@ -59,14 +59,14 @@ func Ws2() {
         ],
         Nothing,
     )
-    _library.functions["free_address_information"] = DynamicLibrary.FunctionDeclaration(
+    _library.declarations["free_address_information"] = DynamicLibrary.FunctionDeclaration(
         "freeaddrinfo",
         [
             DynamicLibrary.Argument("first", DynamicLibrary.CPointer),
         ],
         Nothing,
     )
-    _library.functions["listen"] = DynamicLibrary.FunctionDeclaration(
+    _library.declarations["listen"] = DynamicLibrary.FunctionDeclaration(
         "listen",
         [
             DynamicLibrary.Argument("socket", DynamicLibrary.CPointer),
@@ -74,7 +74,7 @@ func Ws2() {
         ],
         DynamicLibrary.CInt,
     )
-    _library.functions["poll"] = DynamicLibrary.FunctionDeclaration(
+    _library.declarations["poll"] = DynamicLibrary.FunctionDeclaration(
         "WSAPoll",
         [
             DynamicLibrary.Argument("watched", Buffer),
@@ -83,7 +83,7 @@ func Ws2() {
         ],
         DynamicLibrary.CInt,
     )
-    _library.functions["receive"] = DynamicLibrary.FunctionDeclaration(
+    _library.declarations["receive"] = DynamicLibrary.FunctionDeclaration(
         "recv",
         [
             DynamicLibrary.Argument("socket", DynamicLibrary.CPointer),
@@ -93,7 +93,7 @@ func Ws2() {
         ],
         DynamicLibrary.CInt,
     )
-    _library.functions["receive_from_socket"] = DynamicLibrary.FunctionDeclaration(
+    _library.declarations["receive_from_socket"] = DynamicLibrary.FunctionDeclaration(
         "recvfrom",
         [
             DynamicLibrary.Argument("socket", DynamicLibrary.CPointer),
@@ -105,7 +105,7 @@ func Ws2() {
         ],
         DynamicLibrary.CInt,
     )
-    _library.functions["send"] = DynamicLibrary.FunctionDeclaration(
+    _library.declarations["send"] = DynamicLibrary.FunctionDeclaration(
         "send",
         [
             DynamicLibrary.Argument("socket", DynamicLibrary.CPointer),
@@ -115,7 +115,7 @@ func Ws2() {
         ],
         DynamicLibrary.CInt,
     )
-    _library.functions["send_text"] = DynamicLibrary.FunctionDeclaration(
+    _library.declarations["send_text"] = DynamicLibrary.FunctionDeclaration(
         "send",
         [
             DynamicLibrary.Argument("socket", DynamicLibrary.CPointer),
@@ -125,7 +125,7 @@ func Ws2() {
         ],
         DynamicLibrary.CInt,
     )
-    _library.functions["send_to"] = DynamicLibrary.FunctionDeclaration(
+    _library.declarations["send_to"] = DynamicLibrary.FunctionDeclaration(
         "sendto",
         [
             DynamicLibrary.Argument("socket", DynamicLibrary.CPointer),
@@ -137,7 +137,7 @@ func Ws2() {
         ],
         DynamicLibrary.CInt,
     )
-    _library.functions["set_socket_option"] = DynamicLibrary.FunctionDeclaration(
+    _library.declarations["set_socket_option"] = DynamicLibrary.FunctionDeclaration(
         "setsockopt",
         [
             DynamicLibrary.Argument("socket", DynamicLibrary.CPointer),
@@ -148,7 +148,7 @@ func Ws2() {
         ],
         Nothing,
     )
-    _library.functions["socket"] = DynamicLibrary.FunctionDeclaration(
+    _library.declarations["open_socket"] = DynamicLibrary.FunctionDeclaration(
         "socket",
         [
             DynamicLibrary.Argument("family", DynamicLibrary.CInt),
@@ -157,12 +157,12 @@ func Ws2() {
         ],
         DynamicLibrary.CPointer,
     )
-    _library.functions["socket_last_error"] = DynamicLibrary.FunctionDeclaration(
+    _library.declarations["socket_last_error"] = DynamicLibrary.FunctionDeclaration(
         "WSAGetLastError",
         [],
         DynamicLibrary.CInt,
     )
-    _library.functions["socket_name"] = DynamicLibrary.FunctionDeclaration(
+    _library.declarations["socket_name"] = DynamicLibrary.FunctionDeclaration(
         "getsockname",
         [
             DynamicLibrary.Argument("socket", DynamicLibrary.CPointer),
@@ -171,7 +171,7 @@ func Ws2() {
         ],
         DynamicLibrary.CInt,
     )
-    _library.functions["start_sockets"] = DynamicLibrary.FunctionDeclaration(
+    _library.declarations["start_sockets"] = DynamicLibrary.FunctionDeclaration(
         "WSAStartup",
         [
             DynamicLibrary.Argument("version", DynamicLibrary.CInt),
@@ -182,7 +182,7 @@ func Ws2() {
 }
 
 func accept(socket: Long, address: Long, length: Long): Long {
-    var call = DynamicLibrary.Call(_library.functions["accept"])
+    var call = DynamicLibrary.Call(_library.declarations["accept"])
     call.arguments["socket"] = socket
     call.arguments["address"] = address
     call.arguments["length"] = length
@@ -190,7 +190,7 @@ func accept(socket: Long, address: Long, length: Long): Long {
 }
 
 func address_information(node: String, service: Long, hints: Buffer, found: Buffer): Integer {
-    var call = DynamicLibrary.Call(_library.functions["address_information"])
+    var call = DynamicLibrary.Call(_library.declarations["address_information"])
     call.arguments["node"] = node
     call.arguments["service"] = service
     call.arguments["hints"] = hints
@@ -199,7 +199,7 @@ func address_information(node: String, service: Long, hints: Buffer, found: Buff
 }
 
 func bind_socket(socket: Long, address: Buffer, length: Integer): Integer {
-    var call = DynamicLibrary.Call(_library.functions["bind_socket"])
+    var call = DynamicLibrary.Call(_library.declarations["bind_socket"])
     call.arguments["socket"] = socket
     call.arguments["address"] = address
     call.arguments["length"] = length
@@ -207,13 +207,13 @@ func bind_socket(socket: Long, address: Buffer, length: Integer): Integer {
 }
 
 func close_socket(socket: Long) {
-    var call = DynamicLibrary.Call(_library.functions["close_socket"])
+    var call = DynamicLibrary.Call(_library.declarations["close_socket"])
     call.arguments["socket"] = socket
     call.call()
 }
 
 func connect(socket: Long, address: Buffer, length: Integer): Integer {
-    var call = DynamicLibrary.Call(_library.functions["connect"])
+    var call = DynamicLibrary.Call(_library.declarations["connect"])
     call.arguments["socket"] = socket
     call.arguments["address"] = address
     call.arguments["length"] = length
@@ -221,7 +221,7 @@ func connect(socket: Long, address: Buffer, length: Integer): Integer {
 }
 
 func control_socket(socket: Long, command: Integer, argument: Buffer) {
-    var call = DynamicLibrary.Call(_library.functions["control_socket"])
+    var call = DynamicLibrary.Call(_library.declarations["control_socket"])
     call.arguments["socket"] = socket
     call.arguments["command"] = command
     call.arguments["argument"] = argument
@@ -229,20 +229,20 @@ func control_socket(socket: Long, command: Integer, argument: Buffer) {
 }
 
 func free_address_information(first: Long) {
-    var call = DynamicLibrary.Call(_library.functions["free_address_information"])
+    var call = DynamicLibrary.Call(_library.declarations["free_address_information"])
     call.arguments["first"] = first
     call.call()
 }
 
 func listen(socket: Long, backlog: Integer): Integer {
-    var call = DynamicLibrary.Call(_library.functions["listen"])
+    var call = DynamicLibrary.Call(_library.declarations["listen"])
     call.arguments["socket"] = socket
     call.arguments["backlog"] = backlog
     return call.call()
 }
 
 func poll(watched: Buffer, count: Integer, milliseconds: Long): Integer {
-    var call = DynamicLibrary.Call(_library.functions["poll"])
+    var call = DynamicLibrary.Call(_library.declarations["poll"])
     call.arguments["watched"] = watched
     call.arguments["count"] = count
     call.arguments["milliseconds"] = milliseconds
@@ -250,7 +250,7 @@ func poll(watched: Buffer, count: Integer, milliseconds: Long): Integer {
 }
 
 func receive(socket: Long, room: Buffer, length: Integer, flags: Integer): Integer {
-    var call = DynamicLibrary.Call(_library.functions["receive"])
+    var call = DynamicLibrary.Call(_library.declarations["receive"])
     call.arguments["socket"] = socket
     call.arguments["room"] = room
     call.arguments["length"] = length
@@ -266,7 +266,7 @@ func receive_from_socket(
     sender: Buffer,
     length: Buffer,
 ): Integer {
-    var call = DynamicLibrary.Call(_library.functions["receive_from_socket"])
+    var call = DynamicLibrary.Call(_library.declarations["receive_from_socket"])
     call.arguments["socket"] = socket
     call.arguments["room"] = room
     call.arguments["count"] = count
@@ -277,7 +277,7 @@ func receive_from_socket(
 }
 
 func send(socket: Long, room: Buffer, length: Integer, flags: Integer): Integer {
-    var call = DynamicLibrary.Call(_library.functions["send"])
+    var call = DynamicLibrary.Call(_library.declarations["send"])
     call.arguments["socket"] = socket
     call.arguments["room"] = room
     call.arguments["length"] = length
@@ -286,7 +286,7 @@ func send(socket: Long, room: Buffer, length: Integer, flags: Integer): Integer 
 }
 
 func send_text(socket: Long, text: String, length: Integer, flags: Integer): Integer {
-    var call = DynamicLibrary.Call(_library.functions["send_text"])
+    var call = DynamicLibrary.Call(_library.declarations["send_text"])
     call.arguments["socket"] = socket
     call.arguments["text"] = text
     call.arguments["length"] = length
@@ -302,7 +302,7 @@ func send_to(
     address: Buffer,
     length: Integer,
 ): Integer {
-    var call = DynamicLibrary.Call(_library.functions["send_to"])
+    var call = DynamicLibrary.Call(_library.declarations["send_to"])
     call.arguments["socket"] = socket
     call.arguments["room"] = room
     call.arguments["count"] = count
@@ -313,7 +313,7 @@ func send_to(
 }
 
 func set_socket_option(socket: Long, level: Integer, option: Integer, value: Buffer, length: Integer) {
-    var call = DynamicLibrary.Call(_library.functions["set_socket_option"])
+    var call = DynamicLibrary.Call(_library.declarations["set_socket_option"])
     call.arguments["socket"] = socket
     call.arguments["level"] = level
     call.arguments["option"] = option
@@ -322,8 +322,8 @@ func set_socket_option(socket: Long, level: Integer, option: Integer, value: Buf
     call.call()
 }
 
-func socket(family: Integer, kind: Integer, protocol: Integer): Long {
-    var call = DynamicLibrary.Call(_library.functions["socket"])
+func open_socket(family: Integer, kind: Integer, protocol: Integer): Long {
+    var call = DynamicLibrary.Call(_library.declarations["open_socket"])
     call.arguments["family"] = family
     call.arguments["kind"] = kind
     call.arguments["protocol"] = protocol
@@ -331,12 +331,12 @@ func socket(family: Integer, kind: Integer, protocol: Integer): Long {
 }
 
 func socket_last_error(): Integer {
-    var call = DynamicLibrary.Call(_library.functions["socket_last_error"])
+    var call = DynamicLibrary.Call(_library.declarations["socket_last_error"])
     return call.call()
 }
 
 func socket_name(socket: Long, address: Buffer, length: Buffer): Integer {
-    var call = DynamicLibrary.Call(_library.functions["socket_name"])
+    var call = DynamicLibrary.Call(_library.declarations["socket_name"])
     call.arguments["socket"] = socket
     call.arguments["address"] = address
     call.arguments["length"] = length
@@ -344,7 +344,7 @@ func socket_name(socket: Long, address: Buffer, length: Buffer): Integer {
 }
 
 func start_sockets(version: Integer, information: Buffer) {
-    var call = DynamicLibrary.Call(_library.functions["start_sockets"])
+    var call = DynamicLibrary.Call(_library.declarations["start_sockets"])
     call.arguments["version"] = version
     call.arguments["information"] = information
     call.call()
