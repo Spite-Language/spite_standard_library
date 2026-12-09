@@ -11,17 +11,8 @@ func Range(starting_from: Integer, starting_to: Integer, starting_step: Integer)
     step = starting_step
 }
 
-func _reaches(value: Integer): Boolean {
-    if step > 0 {
-        return value <= to
-    }
-    return value >= to
-}
-
 func count(): Integer {
-    if not _reaches(from) {
-        return 0
-    }
+    fallback _reaches(from)
     return (to - from) / step + 1
 }
 
@@ -37,9 +28,7 @@ func first(): Integer? {
 }
 
 func last(): Integer? {
-    if not _reaches(from) {
-        return null
-    }
+    fallback _reaches(from)
     var steps = (to - from) / step
     return from + steps * step
 }
@@ -159,3 +148,9 @@ func to_list(): List<Integer> {
     return listed
 }
 
+func _reaches(value: Integer): Boolean {
+    if step > 0 {
+        return value <= to
+    }
+    return value >= to
+}
