@@ -1,65 +1,12 @@
 # https://github.com/Spite-Language/spite_documentation/blob/master/compiler.md#linux-builds
-var _system = DynamicLibrary(
-    "libc.so.6",
-    {
-        "exit": DynamicLibrary.FunctionDeclaration("exit", [DynamicLibrary.Argument("code", Integer)], Nothing),
-        "sleep": DynamicLibrary.FunctionDeclaration(
-            "nanosleep",
-            [
-                DynamicLibrary.Argument("wanted", Buffer),
-                DynamicLibrary.Argument("left", Buffer),
-            ],
-            Integer,
-        ),
-        "working_directory": DynamicLibrary.FunctionDeclaration(
-            "getcwd",
-            [
-                DynamicLibrary.Argument("room", Buffer),
-                DynamicLibrary.Argument("size", Long),
-            ],
-            Long,
-        ),
-        "read_link": DynamicLibrary.FunctionDeclaration(
-            "readlink",
-            [
-                DynamicLibrary.Argument("path", String),
-                DynamicLibrary.Argument("room", Buffer),
-                DynamicLibrary.Argument("size", Long),
-            ],
-            Long,
-        ),
-        "open": DynamicLibrary.FunctionDeclaration(
-            "open",
-            [
-                DynamicLibrary.Argument("path", String),
-                DynamicLibrary.Argument("flags", Integer),
-                DynamicLibrary.Argument("mode", Integer),
-            ],
-            Integer,
-        ),
-        "read": DynamicLibrary.FunctionDeclaration(
-            "read",
-            [
-                DynamicLibrary.Argument("file", Integer),
-                DynamicLibrary.Argument("room", Buffer),
-                DynamicLibrary.Argument("size", Long),
-            ],
-            Long,
-        ),
-        "close": DynamicLibrary.FunctionDeclaration("close", [DynamicLibrary.Argument("file", Integer)], Nothing),
-        "text_length": DynamicLibrary.FunctionDeclaration("strlen", [DynamicLibrary.Argument("text", Buffer)], Long),
-    },
-)
-
+var _system = Linux.Kernel()
 var _longest_path = 4096
 var _chunk_size = 65536
 var _interrupted = -4
 var _nanoseconds_per_second: Long = 1000000000
 
 func exit(code: Integer) {
-    var call = DynamicLibrary.Call(_system.functions["exit"])
-    call.arguments["code"] = code
-    call.call()
+    _system.exit(code)
 }
 
 func sleep(duration: Duration) {
@@ -223,51 +170,34 @@ func _read_whole_file(path: String): Buffer? {
 }
 
 func _sleep_for(wanted: Buffer, left: Buffer): Integer {
-    var call = DynamicLibrary.Call(_system.functions["sleep"])
-    call.arguments["wanted"] = wanted
-    call.arguments["left"] = left
-    return call.call()
+    return _system.sleep(wanted, left)
 }
 
 func _working_directory_into(room: Buffer, size: Long): Long {
-    var call = DynamicLibrary.Call(_system.functions["working_directory"])
-    call.arguments["room"] = room
-    call.arguments["size"] = size
-    return call.call()
+    return _system.working_directory(room, size)
 }
 
 func _read_link(path: String, room: Buffer, size: Long): Long {
-    var call = DynamicLibrary.Call(_system.functions["read_link"])
-    call.arguments["path"] = path
-    call.arguments["room"] = room
-    call.arguments["size"] = size
-    return call.call()
+    return _system.read_link(path, room, size)
 }
 
 func _open(path: String, flags: Integer, mode: Integer): Integer {
-    var call = DynamicLibrary.Call(_system.functions["open"])
-    call.arguments["path"] = path
-    call.arguments["flags"] = flags
-    call.arguments["mode"] = mode
-    return call.call()
+    return _system.open(path, flags, mode)
 }
 
 func _read(file: Integer, room: Buffer, size: Long): Long {
-    var call = DynamicLibrary.Call(_system.functions["read"])
-    call.arguments["file"] = file
-    call.arguments["room"] = room
-    call.arguments["size"] = size
-    return call.call()
+    return _system.read(file, room, size)
 }
 
 func _close(file: Integer) {
-    var call = DynamicLibrary.Call(_system.functions["close"])
-    call.arguments["file"] = file
-    call.call()
+    _system.close(file)
 }
 
 func _text_length(room: Buffer): Long {
-    var call = DynamicLibrary.Call(_system.functions["text_length"])
-    call.arguments["text"] = room
-    return call.call()
+    var length = 0
+    while length < _longest_path and room._read_byte_at(length) != 0 {
+        length = length + 1
+    }
+    var counted: Long = length
+    return counted
 }

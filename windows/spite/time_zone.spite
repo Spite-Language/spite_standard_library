@@ -1,77 +1,9 @@
-var _icu = DynamicLibrary(
-    "icu.dll",
-    {
-        "close_calendar": DynamicLibrary.FunctionDeclaration(
-            "ucal_close",
-            [
-                DynamicLibrary.Argument("calendar", Long),
-            ],
-            Nothing,
-        ),
-        "set_milliseconds": DynamicLibrary.FunctionDeclaration(
-            "ucal_setMillis",
-            [
-                DynamicLibrary.Argument("calendar", Long),
-                DynamicLibrary.Argument("milliseconds", Double),
-                DynamicLibrary.Argument("status", Buffer),
-            ],
-            Nothing,
-        ),
-        "calendar_field": DynamicLibrary.FunctionDeclaration(
-            "ucal_get",
-            [
-                DynamicLibrary.Argument("calendar", Long),
-                DynamicLibrary.Argument("field", Integer),
-                DynamicLibrary.Argument("status", Buffer),
-            ],
-            Integer,
-        ),
-        "canonical_time_zone_identifier": DynamicLibrary.FunctionDeclaration(
-            "ucal_getCanonicalTimeZoneID",
-            [
-                DynamicLibrary.Argument("identifier", Buffer),
-                DynamicLibrary.Argument("length", Integer),
-                DynamicLibrary.Argument("canonical", Buffer),
-                DynamicLibrary.Argument("capacity", Integer),
-                DynamicLibrary.Argument("is_system", Buffer),
-                DynamicLibrary.Argument("status", Buffer),
-            ],
-            Nothing,
-        ),
-        "calendar_of": DynamicLibrary.FunctionDeclaration(
-            "ucal_open",
-            [
-                DynamicLibrary.Argument("identifier", Buffer),
-                DynamicLibrary.Argument("length", Integer),
-                DynamicLibrary.Argument("locale", String),
-                DynamicLibrary.Argument("kind", Integer),
-                DynamicLibrary.Argument("status", Buffer),
-            ],
-            Long,
-        ),
-        "default_time_zone": DynamicLibrary.FunctionDeclaration(
-            "ucal_getDefaultTimeZone",
-            [
-                DynamicLibrary.Argument("room", Buffer),
-                DynamicLibrary.Argument("capacity", Integer),
-                DynamicLibrary.Argument("status", Buffer),
-            ],
-            Integer,
-        ),
-    },
-)
-
+var _icu = Windows.Icu()
 var _calendar: Long = 0
 var _status = Buffer(0)
 var _earliest_icu_calendar_second: Long = -184303902528000
 var _latest_icu_calendar_second: Long = 183882168921600
 var _largest_ascii_code = 127
-
-func drop() {
-    if _calendar != 0 {
-        _close_calendar(_calendar)
-    }
-}
 
 func _offset_seconds_at_unix(unix_seconds: Long): Integer {
     if _calendar != 0 {
@@ -90,6 +22,12 @@ func _open_calendar(): Boolean {
     }
     _calendar = _opened_calendar()
     return _calendar != 0
+}
+
+func drop() {
+    if _calendar != 0 {
+        _close_calendar(_calendar)
+    }
 }
 
 func _calendar_offset_seconds_at(unix_seconds: Long): Integer {
@@ -174,25 +112,15 @@ func _default_identifier(): String? {
 }
 
 func _close_calendar(calendar: Long) {
-    var call = DynamicLibrary.Call(_icu.functions["close_calendar"])
-    call.arguments["calendar"] = calendar
-    call.call()
+    _icu.close_calendar(calendar)
 }
 
 func _set_milliseconds(calendar: Long, milliseconds: Double, status: Buffer) {
-    var call = DynamicLibrary.Call(_icu.functions["set_milliseconds"])
-    call.arguments["calendar"] = calendar
-    call.arguments["milliseconds"] = milliseconds
-    call.arguments["status"] = status
-    call.call()
+    _icu.set_milliseconds(calendar, milliseconds, status)
 }
 
 func _calendar_field(calendar: Long, field: Integer, status: Buffer): Integer {
-    var call = DynamicLibrary.Call(_icu.functions["calendar_field"])
-    call.arguments["calendar"] = calendar
-    call.arguments["field"] = field
-    call.arguments["status"] = status
-    return call.call()
+    return _icu.calendar_field(calendar, field, status)
 }
 
 func _canonical_time_zone_identifier(
@@ -203,30 +131,13 @@ func _canonical_time_zone_identifier(
     is_system: Buffer,
     status: Buffer,
 ) {
-    var call = DynamicLibrary.Call(_icu.functions["canonical_time_zone_identifier"])
-    call.arguments["identifier"] = identifier
-    call.arguments["length"] = length
-    call.arguments["canonical"] = canonical
-    call.arguments["capacity"] = capacity
-    call.arguments["is_system"] = is_system
-    call.arguments["status"] = status
-    call.call()
+    _icu.canonical_time_zone_identifier(identifier, length, canonical, capacity, is_system, status)
 }
 
 func _calendar_of(identifier: Buffer, length: Integer, locale: String, kind: Integer, status: Buffer): Long {
-    var call = DynamicLibrary.Call(_icu.functions["calendar_of"])
-    call.arguments["identifier"] = identifier
-    call.arguments["length"] = length
-    call.arguments["locale"] = locale
-    call.arguments["kind"] = kind
-    call.arguments["status"] = status
-    return call.call()
+    return _icu.calendar_of(identifier, length, locale, kind, status)
 }
 
 func _default_time_zone(room: Buffer, capacity: Integer, status: Buffer): Integer {
-    var call = DynamicLibrary.Call(_icu.functions["default_time_zone"])
-    call.arguments["room"] = room
-    call.arguments["capacity"] = capacity
-    call.arguments["status"] = status
-    return call.call()
+    return _icu.default_time_zone(room, capacity, status)
 }

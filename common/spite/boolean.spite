@@ -4,6 +4,11 @@ var _buffer = Buffer(1)
 var _smallest_value: Long = 0
 var _largest_value: Long = 1
 
+# https://github.com/Spite-Language/spite_documentation/blob/master/foreign_libraries.md#c-classes
+func Boolean(from: DynamicLibrary.CBool): Boolean? {
+    return from._value != 0
+}
+
 # https://github.com/Spite-Language/spite_documentation/blob/master/json.md#a-class-converts-from-a-json-value
 func Boolean(from: Json.Value): Boolean? {
     fallback from.class == Json.Flag
