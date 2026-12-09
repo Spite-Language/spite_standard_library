@@ -1,9 +1,3 @@
 # https://github.com/Spite-Language/spite_documentation/blob/master/compiler.md#linux-builds
-var _files_are_built_for_linux = false
-var _sockets_are_built_for_linux = false
-var _processes_are_built_for_linux = false
-var _time_zones_are_built_for_linux = false
-var _secure_random_is_built_for_linux = false
 var _hot_reload_is_built_for_linux = false
 var _the_repl_is_built_for_linux = false
-var _decimals_are_read_for_linux = false
