@@ -200,6 +200,5 @@ func _text_length(room: Buffer): Long {
     while length < _longest_path and room._read_byte_at(length) != 0 {
         length = length + 1
     }
-    var counted: Long = length
-    return counted
+    return length
 }

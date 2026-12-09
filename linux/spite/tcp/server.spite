@@ -85,7 +85,7 @@ func _switch_blocking(socket: Integer, enabled: Boolean) {
         wanted = without.bits_or(_nonblocking_flag)
     }
     var wanted_long: Long = wanted
-    _system.file_control(socket, _set_flags, wanted_long)
+    _system.set_file_flags(socket, _set_flags, wanted_long)
 }
 
 func _accept_handle_now(): Long {

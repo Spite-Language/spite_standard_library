@@ -434,6 +434,15 @@ func Kernel() {
         ],
         Nothing,
     )
+    _library.declarations["set_file_flags"] = DynamicLibrary.FunctionDeclaration(
+        "fcntl",
+        [
+            DynamicLibrary.Argument("file", DynamicLibrary.CInt),
+            DynamicLibrary.Argument("command", DynamicLibrary.CInt),
+            DynamicLibrary.Argument("argument", DynamicLibrary.CLong),
+        ],
+        Nothing,
+    )
     _library.declarations["watch_add"] = DynamicLibrary.FunctionDeclaration(
         "inotify_add_watch",
         [
@@ -873,6 +882,14 @@ func become(path: String, arguments: Long, environment: Long) {
     call.arguments["path"] = path
     call.arguments["arguments"] = arguments
     call.arguments["environment"] = environment
+    call.call()
+}
+
+func set_file_flags(file: Integer, command: Integer, argument: Long) {
+    var call = DynamicLibrary.Call(_library.declarations["set_file_flags"])
+    call.arguments["file"] = file
+    call.arguments["command"] = command
+    call.arguments["argument"] = argument
     call.call()
 }
 
