@@ -1,7 +1,7 @@
-var normal_x: Float = 0.0
-var normal_y: Float = 1.0
-var normal_z: Float = 0.0
-var distance: Float = 0.0
+var normal_x = 0.0
+var normal_y = 1.0
+var normal_z = 0.0
+var distance = 0.0
 
 func set_parts(starting_normal_x: Float, starting_normal_y: Float, starting_normal_z: Float, starting_distance: Float) {
     normal_x = starting_normal_x

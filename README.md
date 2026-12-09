@@ -7,7 +7,7 @@ so a branch of the library is compiled with by giving its folder
 ([compiler.md](https://github.com/Spite-Language/spite_documentation/blob/master/compiler.md#where-the-standard-library-comes-from)).
 Every class of the library is in a `spite/` folder, `common/spite/` for the classes every system has and
 `windows/spite/`, `linux/spite/` and `mac/spite/` for the parts of each system, which reopen the classes of
-`common/spite/`. So every class here is `Spite.<Name>` (`Spite.String`, `Spite.Class`), and a program writes it
+`common/spite/`; nothing else sits in those four folders (spite_spec's `tests/library_files_sit_in_spite_folders`). So every class here is `Spite.<Name>` (`Spite.String`, `Spite.Class`), and a program writes it
 without the `Spite.` part unless a nearer class of the same name hides it. The compiler names no class of the
 library, except the ones it supplies to the programs that need them: `Spite.Fault`, `Spite.Settings`,
 `Spite.Asserts` and `Spite.CopyTable`, which no program may name, and the reloader `Spite.HotReload` of a
@@ -32,7 +32,8 @@ cannot do in Spite: the machine code, and the memory a value is kept in.
 needs. The compiler places the buffer and optimizes it from what it proves, so a program never thinks about
 memory: `Integer` is a whole number that happens to be four bytes wide, and the compiler keeps it in a
 register. A value is read from its room and never through `this`: `this` is the place the room is kept, and
-the read is what says what the value is.
+the read is what says what the value is
+([memory.md](https://github.com/Spite-Language/spite_documentation/blob/master/memory.md#how-the-standard-library-holds-its-values)).
 
 **Every name says what it holds.** No abbreviations, and no em dashes.
 

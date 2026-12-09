@@ -1,15 +1,17 @@
 # https://github.com/Spite-Language/spite_documentation/blob/master/game_maths.md#random-numbers
 var _secure_random = SecureRandom()
+
+var seed: Long = 0
+
 var _splitmix_step: UnsignedLong = 11400714819323198485
 var _splitmix_first_mix: UnsignedLong = 13787848793156543929
 var _splitmix_second_mix: UnsignedLong = 10723151780598845931
-var _float_steps: Float = 16777216.0
+var _float_steps = 16777216.0
 var _state_size = 32
 var _first: UnsignedLong = 0
 var _second: UnsignedLong = 0
 var _third: UnsignedLong = 0
 var _fourth: UnsignedLong = 0
-var seed: Long = 0
 
 func Random(starting_seed: Long?) {
     if starting_seed {

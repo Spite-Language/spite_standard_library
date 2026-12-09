@@ -1,4 +1,4 @@
-# https://github.com/Spite-Language/spite_standard_library/blob/master/docs/memory.md#the-numbers
+# https://github.com/Spite-Language/spite_documentation/blob/master/memory.md#the-numbers
 
 var _buffer = Buffer(2)
 var _smallest_half_subnormal_bits: UnsignedInteger = 864026624
@@ -51,7 +51,7 @@ func Smallest(): UnsignedShort {
     return 0
 }
 
-# https://github.com/Spite-Language/spite_standard_library/blob/master/docs/memory.md#the-numbers
+# https://github.com/Spite-Language/spite_documentation/blob/master/memory.md#the-numbers
 func set_this(value: Long) {
     crash value >= _smallest_value and value <= _largest_value
     _buffer._write_unsigned_short_at(0, value)
@@ -70,7 +70,7 @@ func half_precision_to_float(): Float {
     var sign: Long = bits / 32768
     var exponent: Long = bits / 1024 % 32
     var mantissa: Long = bits % 1024
-    var result: Float = 0.0
+    var result = 0.0
     if exponent == 31 {
         result = _half_special(mantissa)
     } else if exponent == 0 {
@@ -88,36 +88,9 @@ func half_precision_to_float(): Float {
     return result
 }
 
-func _half_special(mantissa: Long): Float {
-    var infinity = _float_infinity_bits
-    var not_a_number = _float_not_a_number_bits
-    if mantissa == 0 {
-        return infinity.bits_as_float()
-    }
-    return not_a_number.bits_as_float()
-}
-
 func absolute(): UnsignedShort {
     return get_this()
 }
-
-func _bits_and(other: UnsignedShort): UnsignedShort
-
-func _bits_or(other: UnsignedShort): UnsignedShort
-
-func _bits_xor(other: UnsignedShort): UnsignedShort
-
-func _bits_not(): UnsignedShort
-
-func _shifted_left(count: Integer): UnsignedShort
-
-func _shifted_right(count: Integer): UnsignedShort
-
-func _wrapping_sum(other: UnsignedShort): UnsignedShort
-
-func _wrapping_subtract(other: UnsignedShort): UnsignedShort
-
-func _wrapping_multiply(other: UnsignedShort): UnsignedShort
 
 func bits_and(other: UnsignedShort): UnsignedShort {
     return _bits_and(other)
@@ -172,8 +145,6 @@ func clamp(lowest: UnsignedShort, highest: UnsignedShort): UnsignedShort {
     }
     return value
 }
-
-func _bits_as_signed(): Short
 
 func bits_as_signed(): Short {
     return _bits_as_signed()
@@ -290,6 +261,35 @@ func trailing_zero_count(): Integer {
     }
     return count
 }
+
+func _half_special(mantissa: Long): Float {
+    var infinity = _float_infinity_bits
+    var not_a_number = _float_not_a_number_bits
+    if mantissa == 0 {
+        return infinity.bits_as_float()
+    }
+    return not_a_number.bits_as_float()
+}
+
+func _bits_and(other: UnsignedShort): UnsignedShort
+
+func _bits_or(other: UnsignedShort): UnsignedShort
+
+func _bits_xor(other: UnsignedShort): UnsignedShort
+
+func _bits_not(): UnsignedShort
+
+func _shifted_left(count: Integer): UnsignedShort
+
+func _shifted_right(count: Integer): UnsignedShort
+
+func _wrapping_sum(other: UnsignedShort): UnsignedShort
+
+func _wrapping_subtract(other: UnsignedShort): UnsignedShort
+
+func _wrapping_multiply(other: UnsignedShort): UnsignedShort
+
+func _bits_as_signed(): Short
 
 func _bit_at(index: Integer): Boolean {
     var moved = _shifted_right(index)

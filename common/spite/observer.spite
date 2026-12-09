@@ -59,6 +59,14 @@ func notify(value: $value) {
     }
 }
 
+func copy(): Observer<$value> {
+    return Observer<$value>()
+}
+
+func deep_copy(): Observer<$value> {
+    return Observer<$value>()
+}
+
 func _held_back(function: Spite.Function<$value, Nothing>): Spite.Function<$value, Nothing>
 
 func _hash_of(function: Spite.Function<$value, Nothing>): Long
@@ -183,12 +191,4 @@ func _place_in_the_tree_when_bare() {
         }
         link = link._next
     }
-}
-
-func copy(): Observer<$value> {
-    return Observer<$value>()
-}
-
-func deep_copy(): Observer<$value> {
-    return Observer<$value>()
 }

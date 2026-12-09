@@ -1,10 +1,6 @@
 # https://github.com/Spite-Language/spite_documentation/blob/master/compiler.md#linux-builds
 var build = Build()
 
-func _start_reading() {
-    crash build._the_repl_is_built_for_linux
-}
-
 func leave_the_program_no_input() {
     crash build._the_repl_is_built_for_linux
 }
@@ -12,6 +8,10 @@ func leave_the_program_no_input() {
 func stop_at_once(_kind: Integer): Integer {
     crash build._the_repl_is_built_for_linux
     return 0
+}
+
+func _start_reading() {
+    crash build._the_repl_is_built_for_linux
 }
 
 func _ready_line(): String? {

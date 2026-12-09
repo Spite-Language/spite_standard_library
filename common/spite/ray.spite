@@ -1,4 +1,4 @@
-var direction_z: Float = -1.0
+var direction_z = -1.0
 var origin_x: Float
 var origin_y: Float
 var origin_z: Float

@@ -1,6 +1,10 @@
 # https://github.com/Spite-Language/spite_documentation/blob/master/compiler.md#linux-builds
 var build = Build()
 
+func drop() {
+    crash build._time_zones_are_built_for_linux
+}
+
 func _offset_seconds_at_unix(_unix_seconds: Long): Integer {
     crash build._time_zones_are_built_for_linux
     return 0
@@ -9,10 +13,6 @@ func _offset_seconds_at_unix(_unix_seconds: Long): Integer {
 func _open_calendar(): Boolean {
     crash build._time_zones_are_built_for_linux
     return false
-}
-
-func drop() {
-    crash build._time_zones_are_built_for_linux
 }
 
 func _calendar_offset_seconds_at(_unix_seconds: Long): Integer {

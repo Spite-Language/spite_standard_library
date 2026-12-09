@@ -2,6 +2,7 @@ generic $value_type
 
 var path = ""
 var keys = Dictionary<Spite.AttributeDeclaration, String>()
+
 var _members: List<String>? = null
 
 func write(value: $value_type?): String {
@@ -24,21 +25,6 @@ func written_boolean(value: $value_type?): String {
         return "false"
     }
     return "null"
-}
-
-# https://github.com/Spite-Language/spite_documentation/blob/master/json.md#every-type-answers-to_json
-func _written(shown: $value_type): String {
-    if $value_type == Float or $value_type == Double {
-        return written_decimal(shown)
-    } else if $value_type == List {
-        return written_list(shown)
-    } else if $value_type == Dictionary {
-        return written_dictionary(shown)
-    }
-    if $value_type == Enum or keys.is_empty() {
-        return shown.to_json()
-    }
-    return written_object(shown)
 }
 
 # https://github.com/Spite-Language/spite_documentation/blob/master/json.md#infinity-and-not-a-number
@@ -127,4 +113,19 @@ func written_present(value: $value_type?): String {
     var inner = JsonWriter<$value_type.value_type>()
     inner.path = path
     return inner.write(value)
+}
+
+# https://github.com/Spite-Language/spite_documentation/blob/master/json.md#every-type-answers-to_json
+func _written(shown: $value_type): String {
+    if $value_type == Float or $value_type == Double {
+        return written_decimal(shown)
+    } else if $value_type == List {
+        return written_list(shown)
+    } else if $value_type == Dictionary {
+        return written_dictionary(shown)
+    }
+    if $value_type == Enum or keys.is_empty() {
+        return shown.to_json()
+    }
+    return written_object(shown)
 }

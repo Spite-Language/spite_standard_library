@@ -1,5 +1,4 @@
 var _date = Date(1970, 1, 1)
-
 var _time = Time(0, 0, 0, 0)
 var _seconds_per_day: Long = 86400
 
