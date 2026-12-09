@@ -1,7 +1,6 @@
 singleton
 
 # https://github.com/Spite-Language/spite_documentation/blob/master/foreign_libraries.md#the-windows-and-linux-namespaces
-# The kernel's own interface as raw system calls: no file is opened, and each declaration names a system call.
 var _library = DynamicLibrary()
 
 func Kernel() {
