@@ -1,4 +1,4 @@
-# https://github.com/Spite-Language/spite_standard_library/blob/master/docs/memory.md#the-dictionary
+# https://github.com/Spite-Language/spite_documentation/blob/master/memory.md#the-dictionary
 
 generic $key_type
 generic $value_type
