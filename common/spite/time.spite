@@ -1,5 +1,4 @@
 var _hour = 0
-
 var _minute = 0
 var _second = 0
 var _nanosecond = 0

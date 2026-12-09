@@ -1,5 +1,6 @@
 var console = Console()
 var program = Program()
+
 var _passed = 0
 var _failed = 0
 var _tested: Spite.Class?

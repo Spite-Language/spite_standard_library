@@ -1,5 +1,6 @@
-var _largest_buffer_length: Long = 2147483647
 var path: String
+
+var _largest_buffer_length: Long = 2147483647
 
 func File(starting_path: Path) {
     path = starting_path.written

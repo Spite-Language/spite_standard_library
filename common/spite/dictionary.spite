@@ -14,8 +14,6 @@ var _text_hash_offset_basis: UnsignedLong = 1469598103934665603
 var _text_hash_prime: UnsignedLong = 1099511628211
 var _observer = Observer<DictionaryChange<$key_type, $value_type>>()
 
-func _key_bits(key: $key_type): UnsignedLong
-
 func count(): Integer {
     return _keys.count()
 }
@@ -163,6 +161,8 @@ func to_json(): String {
     var joined = written.join(",")
     return "\{{joined}}"
 }
+
+func _key_bits(key: $key_type): UnsignedLong
 
 func _json_key_of(key: $key_type): String {
     if $key_type == String {

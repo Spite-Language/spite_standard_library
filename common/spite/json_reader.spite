@@ -1,9 +1,10 @@
 generic $value_type
 
 var keys = Dictionary<Spite.AttributeDeclaration, String>()
+var position = 0
+
 var _key = ""
 var _text = ""
-var position = 0
 var _expected = ""
 var _matched = false
 var _lowercase_e_code = 101
@@ -23,6 +24,40 @@ func read(text: String): $value_type? {
     _finish()
     fallback not _failed()
     return parsed
+}
+
+func read_attribute(attribute: Spite.AttributeDeclaration, created: $value_type) {
+    var name = attribute.name
+    fallback not name.starts_with("_")
+    fallback not attribute.class.is_singleton
+    var key = name
+    var given = keys[attribute]
+    if given and not keys.is_empty() {
+        key = given
+    }
+    fallback _key == key
+    var attribute_json = JsonReader<attribute.class>()
+    created.attributes[attribute].value = attribute_json._continue(_text, position, _expected)
+    position = attribute_json.position
+    _expected = attribute_json._expected
+    _matched = true
+}
+
+func read_camel_attribute(attribute: Spite.AttributeDeclaration, created: $value_type) {
+    var name = attribute.name
+    fallback not name.starts_with("_")
+    fallback not attribute.class.is_singleton
+    var given = keys[attribute]
+    var is_renamed = given and not keys.is_empty()
+    fallback not is_renamed
+    var camel = name.camel_case()
+    var pascal = name.pascal_case()
+    fallback _key == camel or _key == pascal
+    var attribute_json = JsonReader<attribute.class>()
+    created.attributes[attribute].value = attribute_json._continue(_text, position, _expected)
+    position = attribute_json.position
+    _expected = attribute_json._expected
+    _matched = true
 }
 
 func _continue(text: String, start: Integer, wanted: String): $value_type {
@@ -211,40 +246,6 @@ func _parse_converted(): $value_type {
 
 func _placeholder(): $value_type {
     return $value_type()
-}
-
-func read_attribute(attribute: Spite.AttributeDeclaration, created: $value_type) {
-    var name = attribute.name
-    fallback not name.starts_with("_")
-    fallback not attribute.class.is_singleton
-    var key = name
-    var given = keys[attribute]
-    if given and not keys.is_empty() {
-        key = given
-    }
-    fallback _key == key
-    var attribute_json = JsonReader<attribute.class>()
-    created.attributes[attribute].value = attribute_json._continue(_text, position, _expected)
-    position = attribute_json.position
-    _expected = attribute_json._expected
-    _matched = true
-}
-
-func read_camel_attribute(attribute: Spite.AttributeDeclaration, created: $value_type) {
-    var name = attribute.name
-    fallback not name.starts_with("_")
-    fallback not attribute.class.is_singleton
-    var given = keys[attribute]
-    var is_renamed = given and not keys.is_empty()
-    fallback not is_renamed
-    var camel = name.camel_case()
-    var pascal = name.pascal_case()
-    fallback _key == camel or _key == pascal
-    var attribute_json = JsonReader<attribute.class>()
-    created.attributes[attribute].value = attribute_json._continue(_text, position, _expected)
-    position = attribute_json.position
-    _expected = attribute_json._expected
-    _matched = true
 }
 
 func _read_enum(): $value_type {

@@ -66,20 +66,6 @@ func remove_all(): Boolean {
     return remove()
 }
 
-func _remove_entry(entry: Entry): Boolean {
-    switch entry {
-        File: return entry.remove()
-        Directory: return entry._remove_folder()
-    }
-}
-
-func _remove_folder(): Boolean {
-    if _is_a_link() {
-        return remove()
-    }
-    return remove_all()
-}
-
 func entries(): List<Entry>? {
     var result = List<Entry>()
     var folder_names = _sorted_names(true)
@@ -107,6 +93,20 @@ func entries(): List<Entry>? {
         index = index + 1
     }
     return result
+}
+
+func _remove_entry(entry: Entry): Boolean {
+    switch entry {
+        File: return entry.remove()
+        Directory: return entry._remove_folder()
+    }
+}
+
+func _remove_folder(): Boolean {
+    if _is_a_link() {
+        return remove()
+    }
+    return remove_all()
 }
 
 func _inside(name: String): String {

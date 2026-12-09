@@ -20,85 +20,8 @@ func Buffer(size: Integer) {
     _capacity = size
 }
 
-func _read_byte_at(at: Integer): Byte
-
-func _write_byte_at(at: Integer, value: Byte)
-
-func _read_tiny_at(at: Integer): Tiny
-
-func _write_tiny_at(at: Integer, value: Tiny)
-
-func _read_short_at(at: Integer): Short
-
-func _write_short_at(at: Integer, value: Short)
-
-func _read_unsigned_short_at(at: Integer): UnsignedShort
-
-func _write_unsigned_short_at(at: Integer, value: UnsignedShort)
-
-func _read_integer_at(at: Integer): Integer
-
-func _write_integer_at(at: Integer, value: Integer)
-
-func _read_unsigned_integer_at(at: Integer): UnsignedInteger
-
-func _write_unsigned_integer_at(at: Integer, value: UnsignedInteger)
-
-func _read_long_at(at: Integer): Long
-
-func _write_long_at(at: Integer, value: Long)
-
-func _read_unsigned_long_at(at: Integer): UnsignedLong
-
-func _write_unsigned_long_at(at: Integer, value: UnsignedLong)
-
-func _read_float_at(at: Integer): Float
-
-func _write_float_at(at: Integer, value: Float)
-
-func _read_double_at(at: Integer): Double
-
-func _write_double_at(at: Integer, value: Double)
-
-func _read_short_big_endian_at(at: Integer): Short
-
-func _write_short_big_endian_at(at: Integer, value: Short)
-
-func _read_unsigned_short_big_endian_at(at: Integer): UnsignedShort
-
-func _write_unsigned_short_big_endian_at(at: Integer, value: UnsignedShort)
-
-func _read_integer_big_endian_at(at: Integer): Integer
-
-func _write_integer_big_endian_at(at: Integer, value: Integer)
-
-func _read_unsigned_integer_big_endian_at(at: Integer): UnsignedInteger
-
-func _write_unsigned_integer_big_endian_at(at: Integer, value: UnsignedInteger)
-
-func _read_long_big_endian_at(at: Integer): Long
-
-func _write_long_big_endian_at(at: Integer, value: Long)
-
-func _read_unsigned_long_big_endian_at(at: Integer): UnsignedLong
-
-func _write_unsigned_long_big_endian_at(at: Integer, value: UnsignedLong)
-
-func _read_float_big_endian_at(at: Integer): Float
-
-func _write_float_big_endian_at(at: Integer, value: Float)
-
-func _read_double_big_endian_at(at: Integer): Double
-
-func _write_double_big_endian_at(at: Integer, value: Double)
-
 func count(): Integer {
     return item_count
-}
-
-func _take_written(written_count: Integer) {
-    crash written_count >= 0 and written_count <= _capacity
-    item_count = written_count
 }
 
 func is_empty(): Boolean {
@@ -135,16 +58,6 @@ func copy(): Buffer {
     var copied = Buffer(item_count)
     copied.append_buffer(this, 0, item_count)
     return copied
-}
-
-func _copy_first_bytes(width: Integer): Buffer {
-    var copied = Buffer(width)
-    copied.append_buffer(this, 0, width)
-    return copied
-}
-
-func _inside(at: Integer, width: Integer): Boolean {
-    return at >= 0 and at <= item_count - width
 }
 
 func read_tiny_at(at: Integer): Tiny? {
@@ -402,23 +315,6 @@ func write_double_big_endian_at(at: Integer, value: Double) {
     _write_double_big_endian_at(at, value)
 }
 
-func _compare_bytes(other: Buffer, at: Integer, wanted: Integer): Integer {
-    crash _inside(at, wanted) and other._inside(at, wanted)
-    var index = 0
-    while index < wanted {
-        var mine = _read_byte_at(at + index)
-        var theirs = other._read_byte_at(at + index)
-        if mine < theirs {
-            return -1
-        }
-        if mine > theirs {
-            return 1
-        }
-        index = index + 1
-    }
-    return 0
-}
-
 func equals(other: Buffer): Boolean {
     fallback item_count == other.item_count
     return _compare_bytes(other, 0, item_count) == 0
@@ -454,24 +350,6 @@ func write_buffer_at(at: Integer, other: Buffer, start: Integer, wanted: Integer
     }
 }
 
-func _copy_forward(at: Integer, other: Buffer, start: Integer, wanted: Integer) {
-    var index = 0
-    while index < wanted {
-        var copied = other._read_byte_at(start + index)
-        _write_byte_at(at + index, copied)
-        index = index + 1
-    }
-}
-
-func _copy_backward(at: Integer, other: Buffer, start: Integer, wanted: Integer) {
-    var index = wanted - 1
-    while index >= 0 {
-        var copied = other._read_byte_at(start + index)
-        _write_byte_at(at + index, copied)
-        index = index - 1
-    }
-}
-
 func append_string(text: String) {
     var bytes = text.to_buffer()
     append_buffer(bytes, 0, bytes.item_count)
@@ -493,6 +371,128 @@ func read_string_at(at: Integer, wanted: Integer): String? {
     var made = String()
     made._append_bytes(this, at, wanted)
     return made
+}
+
+func _read_byte_at(at: Integer): Byte
+
+func _write_byte_at(at: Integer, value: Byte)
+
+func _read_tiny_at(at: Integer): Tiny
+
+func _write_tiny_at(at: Integer, value: Tiny)
+
+func _read_short_at(at: Integer): Short
+
+func _write_short_at(at: Integer, value: Short)
+
+func _read_unsigned_short_at(at: Integer): UnsignedShort
+
+func _write_unsigned_short_at(at: Integer, value: UnsignedShort)
+
+func _read_integer_at(at: Integer): Integer
+
+func _write_integer_at(at: Integer, value: Integer)
+
+func _read_unsigned_integer_at(at: Integer): UnsignedInteger
+
+func _write_unsigned_integer_at(at: Integer, value: UnsignedInteger)
+
+func _read_long_at(at: Integer): Long
+
+func _write_long_at(at: Integer, value: Long)
+
+func _read_unsigned_long_at(at: Integer): UnsignedLong
+
+func _write_unsigned_long_at(at: Integer, value: UnsignedLong)
+
+func _read_float_at(at: Integer): Float
+
+func _write_float_at(at: Integer, value: Float)
+
+func _read_double_at(at: Integer): Double
+
+func _write_double_at(at: Integer, value: Double)
+
+func _read_short_big_endian_at(at: Integer): Short
+
+func _write_short_big_endian_at(at: Integer, value: Short)
+
+func _read_unsigned_short_big_endian_at(at: Integer): UnsignedShort
+
+func _write_unsigned_short_big_endian_at(at: Integer, value: UnsignedShort)
+
+func _read_integer_big_endian_at(at: Integer): Integer
+
+func _write_integer_big_endian_at(at: Integer, value: Integer)
+
+func _read_unsigned_integer_big_endian_at(at: Integer): UnsignedInteger
+
+func _write_unsigned_integer_big_endian_at(at: Integer, value: UnsignedInteger)
+
+func _read_long_big_endian_at(at: Integer): Long
+
+func _write_long_big_endian_at(at: Integer, value: Long)
+
+func _read_unsigned_long_big_endian_at(at: Integer): UnsignedLong
+
+func _write_unsigned_long_big_endian_at(at: Integer, value: UnsignedLong)
+
+func _read_float_big_endian_at(at: Integer): Float
+
+func _write_float_big_endian_at(at: Integer, value: Float)
+
+func _read_double_big_endian_at(at: Integer): Double
+
+func _write_double_big_endian_at(at: Integer, value: Double)
+
+func _take_written(written_count: Integer) {
+    crash written_count >= 0 and written_count <= _capacity
+    item_count = written_count
+}
+
+func _copy_first_bytes(width: Integer): Buffer {
+    var copied = Buffer(width)
+    copied.append_buffer(this, 0, width)
+    return copied
+}
+
+func _inside(at: Integer, width: Integer): Boolean {
+    return at >= 0 and at <= item_count - width
+}
+
+func _compare_bytes(other: Buffer, at: Integer, wanted: Integer): Integer {
+    crash _inside(at, wanted) and other._inside(at, wanted)
+    var index = 0
+    while index < wanted {
+        var mine = _read_byte_at(at + index)
+        var theirs = other._read_byte_at(at + index)
+        if mine < theirs {
+            return -1
+        }
+        if mine > theirs {
+            return 1
+        }
+        index = index + 1
+    }
+    return 0
+}
+
+func _copy_forward(at: Integer, other: Buffer, start: Integer, wanted: Integer) {
+    var index = 0
+    while index < wanted {
+        var copied = other._read_byte_at(start + index)
+        _write_byte_at(at + index, copied)
+        index = index + 1
+    }
+}
+
+func _copy_backward(at: Integer, other: Buffer, start: Integer, wanted: Integer) {
+    var index = wanted - 1
+    while index >= 0 {
+        var copied = other._read_byte_at(start + index)
+        _write_byte_at(at + index, copied)
+        index = index - 1
+    }
 }
 
 func _utf8_length_before(index: Integer, limit: Integer): Integer {

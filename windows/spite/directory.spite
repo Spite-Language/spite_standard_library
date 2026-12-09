@@ -9,6 +9,7 @@ type Kernel32 {
 }
 
 var kernel = DynamicLibrary<Kernel32>("kernel32.dll")
+
 var _find_data_bytes = 592
 var _longest_path_characters = 260
 var _reparse_point = 1024

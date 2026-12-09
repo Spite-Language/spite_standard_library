@@ -87,7 +87,9 @@ var sockets = DynamicLibrary(
         ),
     },
 )
+
 var nonblocking = false
+
 var _winsock_version_2_2 = 514
 var _nonblocking_io_control = -2147195266
 var _would_block_error = 10035

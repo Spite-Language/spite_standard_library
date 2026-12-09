@@ -65,24 +65,6 @@ func absolute(): UnsignedInteger {
     return get_this()
 }
 
-func _bits_and(other: UnsignedInteger): UnsignedInteger
-
-func _bits_or(other: UnsignedInteger): UnsignedInteger
-
-func _bits_xor(other: UnsignedInteger): UnsignedInteger
-
-func _bits_not(): UnsignedInteger
-
-func _shifted_left(count: Integer): UnsignedInteger
-
-func _shifted_right(count: Integer): UnsignedInteger
-
-func _wrapping_sum(other: UnsignedInteger): UnsignedInteger
-
-func _wrapping_subtract(other: UnsignedInteger): UnsignedInteger
-
-func _wrapping_multiply(other: UnsignedInteger): UnsignedInteger
-
 func bits_and(other: UnsignedInteger): UnsignedInteger {
     return _bits_and(other)
 }
@@ -137,13 +119,9 @@ func clamp(lowest: UnsignedInteger, highest: UnsignedInteger): UnsignedInteger {
     return value
 }
 
-func _bits_as_signed(): Integer
-
 func bits_as_signed(): Integer {
     return _bits_as_signed()
 }
-
-func _bits_as_float(): Float
 
 func bits_as_float(): Float {
     return _bits_as_float()
@@ -260,6 +238,28 @@ func trailing_zero_count(): Integer {
     }
     return count
 }
+
+func _bits_and(other: UnsignedInteger): UnsignedInteger
+
+func _bits_or(other: UnsignedInteger): UnsignedInteger
+
+func _bits_xor(other: UnsignedInteger): UnsignedInteger
+
+func _bits_not(): UnsignedInteger
+
+func _shifted_left(count: Integer): UnsignedInteger
+
+func _shifted_right(count: Integer): UnsignedInteger
+
+func _wrapping_sum(other: UnsignedInteger): UnsignedInteger
+
+func _wrapping_subtract(other: UnsignedInteger): UnsignedInteger
+
+func _wrapping_multiply(other: UnsignedInteger): UnsignedInteger
+
+func _bits_as_signed(): Integer
+
+func _bits_as_float(): Float
 
 func _bit_at(index: Integer): Boolean {
     var moved = _shifted_right(index)

@@ -15,10 +15,6 @@ func Function(
     _value = starting_value
 }
 
-func _not_made() {
-    crash
-}
-
 func get_name(): String {
     return _name
 }
@@ -38,4 +34,8 @@ func to_string(): String {
 
 func to_debug(): String {
     return _name
+}
+
+func _not_made() {
+    crash
 }

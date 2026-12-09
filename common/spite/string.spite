@@ -1,7 +1,5 @@
 # https://github.com/Spite-Language/spite_documentation/blob/master/memory.md#the-string
 
-var _buffer = Buffer(16)
-var _length = 0
 var irregulars = {
     "person": "people"
     "man": "men"
@@ -58,6 +56,8 @@ var uncountables = [
     "knowledge"
 ]
 
+var _buffer = Buffer(16)
+var _length = 0
 var _two_byte_lead_start = 192
 var _three_byte_lead_start = 224
 var _four_byte_lead_start = 240
@@ -92,6 +92,265 @@ func is_empty(): Boolean {
 func byte_at(index: Integer): Integer {
     crash index >= 0 and index < _length
     return _byte_at(index)
+}
+
+func get_at(index: Integer): Rune? {
+    fallback index >= 0 and index < _length
+    var lead: Integer = _byte_at(index)
+    var size = _character_size(lead)
+    fallback size > 0 and index + size <= _length
+    var unicode = lead - _lead_start(size)
+    var place = 1
+    while place < size {
+        var following: Integer = _byte_at(index + place)
+        unicode = unicode * _continuation_room + following - _continuation_start
+        place = place + 1
+    }
+    return Rune(unicode)
+}
+
+func slice(start: Integer, end: Integer): String? {
+    fallback start >= 0 and start <= end and end <= _length
+    var sliced = String()
+    sliced._append_part(this, start, end - start)
+    return sliced
+}
+
+func sum(other: String): String {
+    var summed = String()
+    summed._append_text(this)
+    summed._append_text(other)
+    return summed
+}
+
+func equals(other: String): Boolean {
+    fallback _length == other._length
+    return _matches_at(0, other)
+}
+
+func less_than(other: String): Boolean {
+    var index = 0
+    while index < _length and index < other.length() {
+        var mine = byte_at(index)
+        var theirs = other.byte_at(index)
+        if mine != theirs {
+            return mine < theirs
+        }
+        index = index + 1
+    }
+    return _length < other.length()
+}
+
+func greater_than(other: String): Boolean {
+    var index = 0
+    while index < _length and index < other.length() {
+        var mine = byte_at(index)
+        var theirs = other.byte_at(index)
+        if mine != theirs {
+            return mine > theirs
+        }
+        index = index + 1
+    }
+    return _length > other.length()
+}
+
+func starts_with(text: String): Boolean {
+    fallback text._length <= _length
+    return _matches_at(0, text)
+}
+
+func ends_with(text: String): Boolean {
+    fallback text._length <= _length
+    return _matches_at(_length - text._length, text)
+}
+
+func contains(text: String): Boolean {
+    fallback text._length <= _length
+    return _found_at(text, 0) >= 0
+}
+
+func split(separator: String): List<String> {
+    if separator.is_empty() {
+        return _characters()
+    }
+    var pieces = List<String>()
+    var start = 0
+    var found = _found_at(separator, 0)
+    while found >= 0 {
+        var piece = slice(start, found)
+        crash piece
+        pieces.append(piece)
+        start = found + separator._length
+        found = _found_at(separator, start)
+    }
+    var rest = slice(start, _length)
+    crash rest
+    pieces.append(rest)
+    return pieces
+}
+
+func to_string(): String {
+    var sliced = slice(0, _length)
+    crash sliced
+    return sliced
+}
+
+func to_debug(): String {
+    var quoted = ""
+    var start = 0
+    var index = 0
+    while index < _length {
+        var code = byte_at(index)
+        var escape = _debug_escape_of(code)
+        if not escape.is_empty() {
+            var kept = slice(start, index)
+            crash kept
+            quoted = "{quoted}{kept}{escape}"
+            start = index + 1
+        }
+        index = index + 1
+    }
+    var rest = slice(start, _length)
+    crash rest
+    return "\"{quoted}{rest}\""
+}
+
+# https://github.com/Spite-Language/spite_documentation/blob/master/json.md#every-type-answers-to_json
+func to_json(): String {
+    var made = ""
+    var start = 0
+    var index = 0
+    while index < _length {
+        var code = byte_at(index)
+        var escape = _json_escape_of(code)
+        if not escape.is_empty() {
+            var kept = slice(start, index)
+            crash kept
+            made = "{made}{kept}{escape}"
+            start = index + 1
+        }
+        index = index + 1
+    }
+    var rest = slice(start, _length)
+    crash rest
+    return "\"{made}{rest}\""
+}
+
+func index_of(text: String): Integer? {
+    var found = _found_at(text, 0)
+    fallback found >= 0
+    return found
+}
+
+func replace(from: String, to: String): String {
+    crash not from.is_empty()
+    var replaced = String()
+    var start = 0
+    var found = _found_at(from, 0)
+    while found >= 0 {
+        replaced._append_part(this, start, found - start)
+        replaced._append_text(to)
+        start = found + from._length
+        found = _found_at(from, start)
+    }
+    replaced._append_part(this, start, _length - start)
+    return replaced
+}
+
+func lines(): List<String> {
+    var pieces = split("\n")
+    var index = 0
+    while index < pieces.count() {
+        var piece = pieces[index]
+        if piece.ends_with("\r") {
+            var piece_length = piece.length()
+            var kept = piece.slice(0, piece_length - 1)
+            crash kept
+            pieces[index] = kept
+        }
+        index = index + 1
+    }
+    return pieces
+}
+
+func trim(): String {
+    var start = 0
+    while start < _length and _is_space_at(start) {
+        start = start + 1
+    }
+    var end = _length
+    while end > start and _is_space_at(end - 1) {
+        end = end - 1
+    }
+    var sliced = slice(start, end)
+    crash sliced
+    return sliced
+}
+
+func upper_case(): String {
+    return _shifted_case(97, _lowercase_z_code, -32)
+}
+
+func lower_case(): String {
+    return _shifted_case(65, 90, 32)
+}
+
+func snake_case(): String {
+    var words = _words()
+    var lowered = List<String>()
+    var index = 0
+    while index < words.count() {
+        var word = words[index]
+        var lower = word.lower_case()
+        lowered.append(lower)
+        index = index + 1
+    }
+    return lowered.join("_")
+}
+
+func camel_case(): String {
+    var words = _words()
+    var joined = String()
+    var index = 0
+    while index < words.count() {
+        var word = words[index]
+        if index == 0 {
+            var lower = word.lower_case()
+            joined._append_text(lower)
+        } else {
+            var raised = word._capitalized()
+            joined._append_text(raised)
+        }
+        index = index + 1
+    }
+    return joined
+}
+
+func pascal_case(): String {
+    var words = _words()
+    var joined = String()
+    var index = 0
+    while index < words.count() {
+        var word = words[index]
+        var raised = word._capitalized()
+        joined._append_text(raised)
+        index = index + 1
+    }
+    return joined
+}
+
+func pluralize(): String {
+    return _inflected(true)
+}
+
+func singularize(): String {
+    return _inflected(false)
+}
+
+func to_buffer(): Buffer {
+    var bytes = Buffer(_length)
+    _appended_to(bytes)
+    return bytes
 }
 
 func _append_code(code: Integer) {
@@ -224,21 +483,6 @@ func _append_unsigned_whole(value: UnsignedLong) {
     _length = wanted
 }
 
-func get_at(index: Integer): Rune? {
-    fallback index >= 0 and index < _length
-    var lead: Integer = _byte_at(index)
-    var size = _character_size(lead)
-    fallback size > 0 and index + size <= _length
-    var unicode = lead - _lead_start(size)
-    var place = 1
-    while place < size {
-        var following: Integer = _byte_at(index + place)
-        unicode = unicode * _continuation_room + following - _continuation_start
-        place = place + 1
-    }
-    return Rune(unicode)
-}
-
 func _lead_start(size: Integer): Integer {
     if size == 2 {
         return _two_byte_lead_start
@@ -264,25 +508,6 @@ func _character_size(lead: Integer): Integer {
         return 3
     }
     return 4
-}
-
-func slice(start: Integer, end: Integer): String? {
-    fallback start >= 0 and start <= end and end <= _length
-    var sliced = String()
-    sliced._append_part(this, start, end - start)
-    return sliced
-}
-
-func sum(other: String): String {
-    var summed = String()
-    summed._append_text(this)
-    summed._append_text(other)
-    return summed
-}
-
-func equals(other: String): Boolean {
-    fallback _length == other._length
-    return _matches_at(0, other)
 }
 
 func _matches_at(start: Integer, text: String): Boolean {
@@ -314,67 +539,6 @@ func _found_at(text: String, from: Integer): Integer {
         index = index + 1
     }
     return -1
-}
-
-func less_than(other: String): Boolean {
-    var index = 0
-    while index < _length and index < other.length() {
-        var mine = byte_at(index)
-        var theirs = other.byte_at(index)
-        if mine != theirs {
-            return mine < theirs
-        }
-        index = index + 1
-    }
-    return _length < other.length()
-}
-
-func greater_than(other: String): Boolean {
-    var index = 0
-    while index < _length and index < other.length() {
-        var mine = byte_at(index)
-        var theirs = other.byte_at(index)
-        if mine != theirs {
-            return mine > theirs
-        }
-        index = index + 1
-    }
-    return _length > other.length()
-}
-
-func starts_with(text: String): Boolean {
-    fallback text._length <= _length
-    return _matches_at(0, text)
-}
-
-func ends_with(text: String): Boolean {
-    fallback text._length <= _length
-    return _matches_at(_length - text._length, text)
-}
-
-func contains(text: String): Boolean {
-    fallback text._length <= _length
-    return _found_at(text, 0) >= 0
-}
-
-func split(separator: String): List<String> {
-    if separator.is_empty() {
-        return _characters()
-    }
-    var pieces = List<String>()
-    var start = 0
-    var found = _found_at(separator, 0)
-    while found >= 0 {
-        var piece = slice(start, found)
-        crash piece
-        pieces.append(piece)
-        start = found + separator._length
-        found = _found_at(separator, start)
-    }
-    var rest = slice(start, _length)
-    crash rest
-    pieces.append(rest)
-    return pieces
 }
 
 func _characters(): List<String> {
@@ -760,32 +924,6 @@ func _digits_end(start: Integer): Integer {
     return index
 }
 
-func to_string(): String {
-    var sliced = slice(0, _length)
-    crash sliced
-    return sliced
-}
-
-func to_debug(): String {
-    var quoted = ""
-    var start = 0
-    var index = 0
-    while index < _length {
-        var code = byte_at(index)
-        var escape = _debug_escape_of(code)
-        if not escape.is_empty() {
-            var kept = slice(start, index)
-            crash kept
-            quoted = "{quoted}{kept}{escape}"
-            start = index + 1
-        }
-        index = index + 1
-    }
-    var rest = slice(start, _length)
-    crash rest
-    return "\"{quoted}{rest}\""
-}
-
 func _debug_escape_of(code: Integer): String {
     if code == 34 {
         return "\\\""
@@ -796,27 +934,6 @@ func _debug_escape_of(code: Integer): String {
     } else {
         return ""
     }
-}
-
-# https://github.com/Spite-Language/spite_documentation/blob/master/json.md#every-type-answers-to_json
-func to_json(): String {
-    var made = ""
-    var start = 0
-    var index = 0
-    while index < _length {
-        var code = byte_at(index)
-        var escape = _json_escape_of(code)
-        if not escape.is_empty() {
-            var kept = slice(start, index)
-            crash kept
-            made = "{made}{kept}{escape}"
-            start = index + 1
-        }
-        index = index + 1
-    }
-    var rest = slice(start, _length)
-    crash rest
-    return "\"{made}{rest}\""
 }
 
 func _json_escape_of(code: Integer): String {
@@ -844,68 +961,9 @@ func _json_control_escape_of(code: Integer): String {
     return "\\u00{high}{low}"
 }
 
-func index_of(text: String): Integer? {
-    var found = _found_at(text, 0)
-    fallback found >= 0
-    return found
-}
-
-func replace(from: String, to: String): String {
-    crash not from.is_empty()
-    var replaced = String()
-    var start = 0
-    var found = _found_at(from, 0)
-    while found >= 0 {
-        replaced._append_part(this, start, found - start)
-        replaced._append_text(to)
-        start = found + from._length
-        found = _found_at(from, start)
-    }
-    replaced._append_part(this, start, _length - start)
-    return replaced
-}
-
-func lines(): List<String> {
-    var pieces = split("\n")
-    var index = 0
-    while index < pieces.count() {
-        var piece = pieces[index]
-        if piece.ends_with("\r") {
-            var piece_length = piece.length()
-            var kept = piece.slice(0, piece_length - 1)
-            crash kept
-            pieces[index] = kept
-        }
-        index = index + 1
-    }
-    return pieces
-}
-
 func _is_space_at(index: Integer): Boolean {
     var code = byte_at(index)
     return code == 32 or code == 9 or code == 10 or code == 13
-}
-
-func trim(): String {
-    var start = 0
-    while start < _length and _is_space_at(start) {
-        start = start + 1
-    }
-    var end = _length
-    while end > start and _is_space_at(end - 1) {
-        end = end - 1
-    }
-    var sliced = slice(start, end)
-    crash sliced
-    return sliced
-}
-
-func upper_case(): String {
-    return _shifted_case(97, _lowercase_z_code, -32)
-}
-
-func lower_case(): String {
-    return _shifted_case(65, 90, 32)
 }
 
 func _shifted_case(first: Integer, last: Integer, shift: Integer): String {
@@ -922,50 +980,6 @@ func _shifted_case(first: Integer, last: Integer, shift: Integer): String {
         index = index + 1
     }
     return shifted
-}
-
-func snake_case(): String {
-    var words = _words()
-    var lowered = List<String>()
-    var index = 0
-    while index < words.count() {
-        var word = words[index]
-        var lower = word.lower_case()
-        lowered.append(lower)
-        index = index + 1
-    }
-    return lowered.join("_")
-}
-
-func camel_case(): String {
-    var words = _words()
-    var joined = String()
-    var index = 0
-    while index < words.count() {
-        var word = words[index]
-        if index == 0 {
-            var lower = word.lower_case()
-            joined._append_text(lower)
-        } else {
-            var raised = word._capitalized()
-            joined._append_text(raised)
-        }
-        index = index + 1
-    }
-    return joined
-}
-
-func pascal_case(): String {
-    var words = _words()
-    var joined = String()
-    var index = 0
-    while index < words.count() {
-        var word = words[index]
-        var raised = word._capitalized()
-        joined._append_text(raised)
-        index = index + 1
-    }
-    return joined
 }
 
 func _capitalized(): String {
@@ -1029,14 +1043,6 @@ func _is_capital(code: Integer): Boolean {
 
 func _is_small_letter(code: Integer): Boolean {
     return code >= 97 and code <= _lowercase_z_code
-}
-
-func pluralize(): String {
-    return _inflected(true)
-}
-
-func singularize(): String {
-    return _inflected(false)
 }
 
 func _inflected(to_plural: Boolean): String {
@@ -1414,10 +1420,4 @@ func _singular_by_ending(word: String): String {
 func _ending(word: String, count: Integer, ending: String): String {
     var kept = _cut(word, count)
     return "{kept}{ending}"
-}
-
-func to_buffer(): Buffer {
-    var bytes = Buffer(_length)
-    _appended_to(bytes)
-    return bytes
 }

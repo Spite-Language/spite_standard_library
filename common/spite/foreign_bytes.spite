@@ -8,88 +8,12 @@ func ForeignBytes(at: Long, byte_count: Integer) {
     item_count = byte_count
 }
 
-func _load_byte(where: Long): Byte
-
-func _store_byte(where: Long, value: Byte)
-
-func _load_tiny(where: Long): Tiny
-
-func _store_tiny(where: Long, value: Tiny)
-
-func _load_short(where: Long): Short
-
-func _store_short(where: Long, value: Short)
-
-func _load_short_big_endian(where: Long): Short
-
-func _store_short_big_endian(where: Long, value: Short)
-
-func _load_unsigned_short(where: Long): UnsignedShort
-
-func _store_unsigned_short(where: Long, value: UnsignedShort)
-
-func _load_unsigned_short_big_endian(where: Long): UnsignedShort
-
-func _store_unsigned_short_big_endian(where: Long, value: UnsignedShort)
-
-func _load_integer(where: Long): Integer
-
-func _store_integer(where: Long, value: Integer)
-
-func _load_integer_big_endian(where: Long): Integer
-
-func _store_integer_big_endian(where: Long, value: Integer)
-
-func _load_unsigned_integer(where: Long): UnsignedInteger
-
-func _store_unsigned_integer(where: Long, value: UnsignedInteger)
-
-func _load_unsigned_integer_big_endian(where: Long): UnsignedInteger
-
-func _store_unsigned_integer_big_endian(where: Long, value: UnsignedInteger)
-
-func _load_long(where: Long): Long
-
-func _store_long(where: Long, value: Long)
-
-func _load_long_big_endian(where: Long): Long
-
-func _store_long_big_endian(where: Long, value: Long)
-
-func _load_unsigned_long(where: Long): UnsignedLong
-
-func _store_unsigned_long(where: Long, value: UnsignedLong)
-
-func _load_unsigned_long_big_endian(where: Long): UnsignedLong
-
-func _store_unsigned_long_big_endian(where: Long, value: UnsignedLong)
-
-func _load_float(where: Long): Float
-
-func _store_float(where: Long, value: Float)
-
-func _load_float_big_endian(where: Long): Float
-
-func _store_float_big_endian(where: Long, value: Float)
-
-func _load_double(where: Long): Double
-
-func _store_double(where: Long, value: Double)
-
-func _load_double_big_endian(where: Long): Double
-
-func _store_double_big_endian(where: Long, value: Double)
-
 func count(): Integer {
     return item_count
 }
 
 func is_empty(): Boolean {
     return item_count == 0
-}
-
-func _inside(at: Integer, width: Integer): Boolean {
-    return at >= 0 and at <= item_count - width
 }
 
 func get_at(index: Integer): Byte? {
@@ -299,4 +223,80 @@ func write_buffer_at(at: Integer, other: Buffer, start: Integer, wanted: Integer
 
 func to_debug(): String {
     return "ForeignBytes {item_count} at {address}"
+}
+
+func _load_byte(where: Long): Byte
+
+func _store_byte(where: Long, value: Byte)
+
+func _load_tiny(where: Long): Tiny
+
+func _store_tiny(where: Long, value: Tiny)
+
+func _load_short(where: Long): Short
+
+func _store_short(where: Long, value: Short)
+
+func _load_short_big_endian(where: Long): Short
+
+func _store_short_big_endian(where: Long, value: Short)
+
+func _load_unsigned_short(where: Long): UnsignedShort
+
+func _store_unsigned_short(where: Long, value: UnsignedShort)
+
+func _load_unsigned_short_big_endian(where: Long): UnsignedShort
+
+func _store_unsigned_short_big_endian(where: Long, value: UnsignedShort)
+
+func _load_integer(where: Long): Integer
+
+func _store_integer(where: Long, value: Integer)
+
+func _load_integer_big_endian(where: Long): Integer
+
+func _store_integer_big_endian(where: Long, value: Integer)
+
+func _load_unsigned_integer(where: Long): UnsignedInteger
+
+func _store_unsigned_integer(where: Long, value: UnsignedInteger)
+
+func _load_unsigned_integer_big_endian(where: Long): UnsignedInteger
+
+func _store_unsigned_integer_big_endian(where: Long, value: UnsignedInteger)
+
+func _load_long(where: Long): Long
+
+func _store_long(where: Long, value: Long)
+
+func _load_long_big_endian(where: Long): Long
+
+func _store_long_big_endian(where: Long, value: Long)
+
+func _load_unsigned_long(where: Long): UnsignedLong
+
+func _store_unsigned_long(where: Long, value: UnsignedLong)
+
+func _load_unsigned_long_big_endian(where: Long): UnsignedLong
+
+func _store_unsigned_long_big_endian(where: Long, value: UnsignedLong)
+
+func _load_float(where: Long): Float
+
+func _store_float(where: Long, value: Float)
+
+func _load_float_big_endian(where: Long): Float
+
+func _store_float_big_endian(where: Long, value: Float)
+
+func _load_double(where: Long): Double
+
+func _store_double(where: Long, value: Double)
+
+func _load_double_big_endian(where: Long): Double
+
+func _store_double_big_endian(where: Long, value: Double)
+
+func _inside(at: Integer, width: Integer): Boolean {
+    return at >= 0 and at <= item_count - width
 }
