@@ -1,6 +1,7 @@
 var _library = Windows.Ucrt()
 var kernel = Windows.Kernel32()
 var _timer_all_access = 2031619
+var _longest_classic_path = 260
 
 func exit(code: Integer) {
     _library.exit(code)
@@ -27,7 +28,7 @@ func sleep(duration: Duration) {
 
 # https://github.com/Spite-Language/spite_documentation/blob/master/foreign_libraries.md#rooms
 func working_directory(): String? {
-    var size = 260
+    var size = _longest_classic_path
     var room = DynamicLibrary.CWideBuffer(size)
     var answered = kernel.current_directory(size, room)
     while answered >= size {
@@ -40,7 +41,7 @@ func working_directory(): String? {
 }
 
 func executable_path(): String? {
-    var size = 260
+    var size = _longest_classic_path
     var room = DynamicLibrary.CWideBuffer(size)
     var answered = kernel.module_file_name(0, room, size)
     while answered >= size {
@@ -53,7 +54,7 @@ func executable_path(): String? {
 }
 
 func environment(name: String): String? {
-    var size = 260
+    var size = _longest_classic_path
     var room = DynamicLibrary.CWideBuffer(size)
     var answered = kernel.environment_variable(name, room, size)
     while answered >= size {

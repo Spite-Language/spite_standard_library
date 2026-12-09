@@ -1,6 +1,9 @@
 # https://github.com/Spite-Language/spite_documentation/blob/master/foreign_libraries.md#what-a-library-exports
 var _exports: List<DynamicLibrary.Export>? = null
 var _read_from: Long = 0
+var _headers_through_the_export_directory = 144
+var _export_directory_place = 136
+var _export_directory_size_place = 140
 
 func get_exports(): List<DynamicLibrary.Export> {
     var known = _exports
@@ -21,9 +24,9 @@ func _exports_in_the_image(): List<DynamicLibrary.Export> {
     var start = _bytes_at(handle, 64)
     var headers_at = start.read_integer_little_endian_at(60)
     crash headers_at
-    var headers = _bytes_at(handle + headers_at, 144)
-    var directory_at = headers.read_integer_little_endian_at(136)
-    var directory_size = headers.read_integer_little_endian_at(140)
+    var headers = _bytes_at(handle + headers_at, _headers_through_the_export_directory)
+    var directory_at = headers.read_integer_little_endian_at(_export_directory_place)
+    var directory_size = headers.read_integer_little_endian_at(_export_directory_size_place)
     crash directory_at and directory_size
     if directory_at == 0 {
         return found

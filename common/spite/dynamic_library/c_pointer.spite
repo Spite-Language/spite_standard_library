@@ -13,5 +13,5 @@ func CPointer(from: Integer): CPointer? {
 }
 
 func to_debug(): String {
-    return "{_address}"
+    return _address
 }

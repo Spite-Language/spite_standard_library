@@ -1,3 +1,5 @@
+var _longest_classic_path = 260
+
 func _module_handle(name: Long): Long {
     var kernel = Windows.Kernel32()
     return kernel.module_handle(name)
@@ -11,7 +13,7 @@ func _module_handle_ex(flags: Integer, address: Long, room: Buffer): Integer {
 # https://github.com/Spite-Language/spite_documentation/blob/master/foreign_libraries.md#rooms
 func _module_file_name(module: Long): String {
     var kernel = Windows.Kernel32()
-    var size = 260
+    var size = _longest_classic_path
     var room = DynamicLibrary.CBuffer(size)
     var answered = kernel.narrow_module_file_name(module, room, size)
     while answered >= size {

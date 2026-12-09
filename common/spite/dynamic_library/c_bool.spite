@@ -10,5 +10,5 @@ func CBool(from: Boolean): CBool? {
 }
 
 func to_debug(): String {
-    return "{_value}"
+    return _value
 }
