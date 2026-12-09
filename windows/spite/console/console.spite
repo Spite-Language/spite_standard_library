@@ -43,6 +43,12 @@ func read_line(): String? {
     return line.read_string_at(0, length)
 }
 
+# https://github.com/Spite-Language/spite_documentation/blob/master/standard_library.md#how-text-looks
+func is_a_terminal(stream: Stream): Boolean {
+    var file = _file_of(stream)
+    return library.is_a_terminal(file)
+}
+
 func _ends_with_byte(bytes: Buffer, wanted: Integer): Boolean {
     var count = bytes.count()
     fallback count != 0
@@ -114,12 +120,6 @@ func _console_mode(handle: Long, mode: Buffer): Integer {
 
 func _set_console_mode(handle: Long, mode: Integer): Integer {
     return kernel.set_console_mode(handle, mode)
-}
-
-# https://github.com/Spite-Language/spite_documentation/blob/master/standard_library.md#how-text-looks
-func is_a_terminal(stream: Stream): Boolean {
-    var file = _file_of(stream)
-    return library.is_a_terminal(file)
 }
 
 func _write(stream: Integer, text: String, length: Integer) {

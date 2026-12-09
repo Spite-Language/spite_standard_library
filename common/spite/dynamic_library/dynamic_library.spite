@@ -1,9 +1,10 @@
 # https://github.com/Spite-Language/spite_documentation/blob/master/foreign_libraries.md#opening-a-library
 var handle: Long = 0
-var file_name = ""
-var functions = Dictionary<String, DynamicLibrary.FunctionDeclaration>()
 
-func load(path: String): Boolean {
+var file_name = ""
+var declarations = Dictionary<String, DynamicLibrary.FunctionDeclaration>()
+
+func load_file(path: String): Boolean {
     _close_library(handle)
     file_name = path
     handle = _open_library(path)
@@ -12,13 +13,9 @@ func load(path: String): Boolean {
 
 # https://github.com/Spite-Language/spite_documentation/blob/master/foreign_libraries.md#what-a-library-exports
 func get_exports(): List<DynamicLibrary.Export> {
-    var none = List<DynamicLibrary.Export>()
-    return none
+    var nothing_exported = List<DynamicLibrary.Export>()
+    return nothing_exported
 }
-
-func _open_library(path: String): Long
-
-func _close_library(library_handle: Long)
 
 func drop() {
     _close_library(handle)
@@ -27,3 +24,7 @@ func drop() {
 func to_debug(): String {
     return "DynamicLibrary {file_name}"
 }
+
+func _open_library(path: String): Long
+
+func _close_library(library_handle: Long)

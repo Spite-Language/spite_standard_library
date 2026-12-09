@@ -1,7 +1,7 @@
 # https://github.com/Spite-Language/spite_documentation/blob/master/foreign_libraries.md#c-classes
 var _address: Long = 0
 
-func CPointer(from: Long): DynamicLibrary.CPointer? {
+func CPointer(from: Long): CPointer? {
     var made = DynamicLibrary.CPointer()
     made._address = from
     return made

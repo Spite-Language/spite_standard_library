@@ -19,9 +19,7 @@ func _module_file_name(module: Long): String {
         room = DynamicLibrary.CBuffer(size)
         answered = kernel.narrow_module_file_name(module, room, size)
     }
-    if answered == 0 {
-        return ""
-    }
+    fallback answered != 0
     return room
 }
 

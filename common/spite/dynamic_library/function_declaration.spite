@@ -1,25 +1,16 @@
 # https://github.com/Spite-Language/spite_documentation/blob/master/foreign_libraries.md#declaring-a-foreign-function
-union Named {
-    String
-    DynamicLibrary.Export
-}
-
 var _name = ""
 var _address: Long = 0
 var _arguments: List<DynamicLibrary.Argument>
 var _returns: Spite.FunctionDeclaration.Returned
 
 func FunctionDeclaration(
-    named: DynamicLibrary.FunctionDeclaration.Named,
+    named: DynamicLibrary.Export,
     starting_arguments: List<DynamicLibrary.Argument>,
     starting_returns: Spite.FunctionDeclaration.Returned,
 ) {
-    if named.class == DynamicLibrary.Export {
-        _name = named.name
-        _address = named.address
-    } else {
-        _name = named
-    }
+    _name = named.name
+    _address = named.address
     _arguments = starting_arguments
     _returns = starting_returns
 }
