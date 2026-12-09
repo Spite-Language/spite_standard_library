@@ -14,6 +14,7 @@ var _private_and_anonymous = 34
 var _could_not_start = 127
 var _interrupted = -4
 var _signal_bits = 127
+var _exit_code_bits = 255
 var _codes_after_a_signal = 128
 var _milliseconds_per_second: Long = 1000
 var _nanoseconds_per_millisecond: Long = 1000000
@@ -86,22 +87,21 @@ func _started(line: String, output_writing: Integer, errors_writing: Integer, in
 
 func _become_the_child(block: Buffer, output_writing: Integer, errors_writing: Integer, in_its_own_group: Boolean) {
     if in_its_own_group {
-        _system.set_process_group(0, 0)
+        _system.set_own_process_group(0, 0)
     }
     if output_writing >= 0 {
-        _system.duplicate_to(output_writing, 1)
+        _system.move_file_to(output_writing, 1)
     }
     if errors_writing >= 0 {
-        _system.duplicate_to(errors_writing, 2)
+        _system.move_file_to(errors_writing, 2)
     }
     var arguments = block.read_long_little_endian_at(0)
     var environment = block.read_long_little_endian_at(8)
     crash arguments and environment
-    _system.execute(_shell, arguments, environment)
+    _system.become(_shell, arguments, environment)
     _system.exit(_could_not_start)
 }
 
-# The arguments and environment execve reads: two addresses, then the pointer lists, then the texts they point at.
 func _command_block(line: String): Buffer? {
     var texts = List<String>()
     texts.append("sh")
@@ -114,7 +114,6 @@ func _command_block(line: String): Buffer? {
     var index = 0
     while index < texts.count() {
         var text = texts[index]
-        crash text
         size = size + text.length() + 1
         index = index + 1
     }
@@ -139,7 +138,6 @@ func _command_block(line: String): Buffer? {
             pointer_at = pointer_at + 8
         }
         var text = texts[index]
-        crash text
         var text_at_long: Long = text_at
         block.write_long_little_endian_at(pointer_at, address + text_at_long)
         var bytes = text.to_buffer()
@@ -157,14 +155,12 @@ func _unmap(block: Buffer) {
     crash address
     var size: Long = block.count()
     var start = address - 16
-    _system.unmap_memory(start, size)
+    _system.give_back_memory(start, size)
 }
 
 func _add_environment_texts(texts: List<String>) {
     var file = _system.open(_environment_file, _close_on_exec, 0)
-    if file < 0 {
-        return
-    }
+    fallback file >= 0
     var whole = Buffer(0)
     var reading = true
     while reading {
@@ -232,10 +228,8 @@ func _read_until_finished(child: Integer, output_reading: Integer, errors_readin
                 }
                 place = place + 8
             }
-            if errors_open {
-                if _has_news(waiting, place) {
-                    errors_open = _read_what_waits(errors_reading, errors_bytes)
-                }
+            if errors_open and _has_news(waiting, place) {
+                errors_open = _read_what_waits(errors_reading, errors_bytes)
             }
         }
     }
@@ -248,11 +242,12 @@ func _read_until_finished(child: Integer, output_reading: Integer, errors_readin
 }
 
 func _stopped(child: Integer, output_bytes: Buffer, errors_bytes: Buffer, errors_reading: Integer): Integer? {
-    _system.kill(-child, _kill_signal)
-    _system.kill(child, _kill_signal)
-    _status_when_ended(child)
+    _system.stop_process(-child, _kill_signal)
+    _system.stop_process(child, _kill_signal)
     _keep_what_was_read(output_bytes, errors_bytes, errors_reading)
     _was_stopped = true
+    var ended = _status_when_ended(child)
+    fallback not ended
     return null
 }
 
@@ -318,7 +313,7 @@ func _status_when_ended_in_time(child: Integer, started: Long): Integer? {
             return read
         }
         fallback ended == 0 or ended == _interrupted
-        _system.poll(no_files, no_count, _pause_milliseconds)
+        _system.wait_a_moment(no_files, no_count, _pause_milliseconds)
     }
     return null
 }
@@ -329,7 +324,7 @@ func _exit_code_of(status: Integer): Integer {
         return _codes_after_a_signal + signal
     }
     var code = status / 256
-    return code.bits_and(255)
+    return code.bits_and(_exit_code_bits)
 }
 
 func _is_past_the_limit(started: Long): Boolean {
@@ -341,7 +336,8 @@ func _is_past_the_limit(started: Long): Boolean {
 
 func _milliseconds_now(): Long {
     var time = _zeroed(16)
-    _system.clock_time(_monotonic_clock, time)
+    var asked = _system.clock_time(_monotonic_clock, time)
+    crash asked == 0
     var seconds = time.read_long_little_endian_at(0)
     var nanoseconds = time.read_long_little_endian_at(8)
     crash seconds and nanoseconds

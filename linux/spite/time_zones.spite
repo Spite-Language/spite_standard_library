@@ -12,7 +12,6 @@ func find(identifier: String): TimeZone? {
     var index = 0
     while index < parts.count() {
         var part = parts[index]
-        crash part
         fallback not part.is_empty() and part != "." and part != ".."
         index = index + 1
     }

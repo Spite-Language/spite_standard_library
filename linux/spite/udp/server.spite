@@ -20,8 +20,7 @@ func _open_handle(family: Integer, as_ipv6: Boolean): Long {
         disabled.append_integer_little_endian(0)
         _system.set_socket_option(opened, _ipv6_level, _ipv6_only, disabled, 4)
     }
-    var opened_handle: Long = opened
-    return opened_handle
+    return opened
 }
 
 func _bind(address: Buffer, length: Integer): Boolean {

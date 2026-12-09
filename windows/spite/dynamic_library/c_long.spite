@@ -8,5 +8,5 @@ func CLong(from: Integer): CLong? {
 }
 
 func to_debug(): String {
-    return "{_value}"
+    return _value
 }

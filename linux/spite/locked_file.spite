@@ -1,10 +1,10 @@
 # https://github.com/Spite-Language/spite_documentation/blob/master/compiler.md#linux-builds
 var _system = Linux.Kernel()
 var _held = false
-var _handle: Long
 var _exclusive = 2
 var _unlocked = 8
 var _interrupted = -4
+var _handle: Long
 
 func LockedFile(handle: Long) {
     _handle = handle
@@ -20,14 +20,10 @@ func LockedFile(handle: Long) {
     }
 }
 
-func _is_held(): Boolean {
-    return _held
-}
-
 func unlock() {
     if _held {
         var file = _file()
-        _system.lock_file(file, _unlocked)
+        _system.unlock_file(file, _unlocked)
         _system.close(_handle - 1)
         _handle = 0
         _held = false
@@ -36,6 +32,10 @@ func unlock() {
 
 func drop() {
     unlock()
+}
+
+func _is_held(): Boolean {
+    return _held
 }
 
 func _file(): Integer {

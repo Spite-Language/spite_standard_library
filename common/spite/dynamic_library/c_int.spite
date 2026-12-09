@@ -8,5 +8,5 @@ func CInt(from: Integer): CInt? {
 }
 
 func to_debug(): String {
-    return "{_value}"
+    return _value
 }

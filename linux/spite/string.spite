@@ -1,5 +1,10 @@
+var _loopback_first_part = 127
+var _datagrams_closed_on_exec = 524290
+var _name_server_patience_milliseconds = 2000
+var _question_identifier = 21360
+var _name_pointer_marker = 192
+
 # https://github.com/Spite-Language/spite_documentation/blob/master/compiler.md#linux-builds
-# A name is looked up in /etc/hosts, then asked of the name servers /etc/resolv.conf lists (no libc, D4189).
 func resolve_ip_addresses(): List<IpAddress> {
     var from_hosts = _addresses_in_hosts()
     if not from_hosts.is_empty() {
@@ -9,7 +14,6 @@ func resolve_ip_addresses(): List<IpAddress> {
     var index = 0
     while index < servers.count() {
         var server = servers[index]
-        crash server
         var ipv4_answers = _asked_of(server, 1)
         if ipv4_answers {
             var ipv6_answers = _asked_of(server, 28)
@@ -17,7 +21,6 @@ func resolve_ip_addresses(): List<IpAddress> {
                 var ipv6_index = 0
                 while ipv6_index < ipv6_answers.count() {
                     var ipv6_answer = ipv6_answers[ipv6_index]
-                    crash ipv6_answer
                     ipv4_answers.append(ipv6_answer)
                     ipv6_index = ipv6_index + 1
                 }
@@ -37,13 +40,11 @@ func _addresses_in_hosts(): List<IpAddress> {
     var index = 0
     while index < lines.count() {
         var line = lines[index]
-        crash line
         var fields = line._fields_before_a_comment()
         var field_index = 1
         var named = false
         while field_index < fields.count() {
             var field = fields[field_index]
-            crash field
             var lower_field = field.lower_case()
             if lower_field == wanted {
                 named = true
@@ -67,7 +68,6 @@ func _addresses_in_hosts(): List<IpAddress> {
     var every_index = 0
     while every_index < ipv6_addresses.count() {
         var ipv6_address = ipv6_addresses[every_index]
-        crash ipv6_address
         ipv4_addresses.append(ipv6_address)
         every_index = every_index + 1
     }
@@ -80,7 +80,6 @@ func _name_servers(): List<IpAddress> {
     var index = 0
     while index < lines.count() {
         var line = lines[index]
-        crash line
         var fields = line._fields_before_a_comment()
         if fields.count() >= 2 {
             var keyword = fields[0]
@@ -95,7 +94,7 @@ func _name_servers(): List<IpAddress> {
     }
     if servers.is_empty() {
         var local_server = IpAddress()
-        local_server._parts = [127, 0, 0, 1]
+        local_server._parts = [_loopback_first_part, 0, 0, 1]
         servers.append(local_server)
     }
     return servers
@@ -106,9 +105,7 @@ func _lines_of_file(path: String): List<String> {
     crash file_path
     var file = File(file_path)
     var text = file.read_as_string()
-    if not text {
-        return List<String>()
-    }
+    fallback text
     return text.split("\n")
 }
 
@@ -126,7 +123,6 @@ func _fields_before_a_comment(): List<String> {
     var index = 0
     while index < pieces.count() {
         var piece = pieces[index]
-        crash piece
         var trimmed = piece.trim()
         if not trimmed.is_empty() {
             fields.append(trimmed)
@@ -141,8 +137,7 @@ func _asked_of(server: IpAddress, record_type: Integer): List<IpAddress>? {
     var system = Linux.Kernel()
     var as_ipv6 = server.is_ipv6()
     var family = server._system_family(as_ipv6)
-    var datagrams_closed_on_exec = 524290
-    var socket = system.socket(family, datagrams_closed_on_exec, 17)
+    var socket = system.socket(family, _datagrams_closed_on_exec, 17)
     fallback socket >= 0
     var question = _name_question(record_type)
     var server_address = server._system_address(53, as_ipv6)
@@ -151,12 +146,13 @@ func _asked_of(server: IpAddress, record_type: Integer): List<IpAddress>? {
     var attempt = 0
     while attempt < 2 and not answers {
         var question_size: Long = question.count()
-        system.send_to(socket, question, question_size, 0, server_address, server_length)
+        var sent = system.send_to(socket, question, question_size, 0, server_address, server_length)
+        fallback sent > 0
         var waiting = Buffer(8)
         waiting.append_integer_little_endian(socket)
         waiting.append_integer_little_endian(1)
         var one: Long = 1
-        var ready = system.poll(waiting, one, 2000)
+        var ready = system.poll(waiting, one, _name_server_patience_milliseconds)
         if ready > 0 {
             var room = Buffer(65536)
             var room_size: Long = 65536
@@ -177,7 +173,7 @@ func _asked_of(server: IpAddress, record_type: Integer): List<IpAddress>? {
 
 func _name_question(record_type: Integer): Buffer {
     var question = Buffer()
-    var header = [21360, 256, 1, 0, 0, 0]
+    var header = [_question_identifier, 256, 1, 0, 0, 0]
     var index = 0
     while index < header.count() {
         var value = header[index]
@@ -191,7 +187,6 @@ func _name_question(record_type: Integer): Buffer {
     index = 0
     while index < labels.count() {
         var label = labels[index]
-        crash label
         var label_length = label.length()
         if label_length > 0 and label_length < 64 {
             var length_byte: Byte? = label_length
@@ -218,7 +213,7 @@ func _answers_in(reply: Buffer, record_type: Integer): List<IpAddress>? {
     crash identifier and flags and question_count and answer_count
     var identifier_number: Integer = identifier
     var flags_number: Integer = flags
-    fallback identifier_number == 21360
+    fallback identifier_number == _question_identifier
     fallback flags_number.bits_and(32768) != 0
     var answers = List<IpAddress>()
     fallback flags_number.bits_and(15) == 0
@@ -263,7 +258,7 @@ func _after_a_name(reply: Buffer, start: Integer): Integer? {
         if length_number == 0 {
             return at + 1
         }
-        if length_number >= 192 {
+        if length_number >= _name_pointer_marker {
             return at + 2
         }
         at = at + length_number + 1

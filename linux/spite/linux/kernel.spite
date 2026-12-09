@@ -1,7 +1,6 @@
 singleton
 
 # https://github.com/Spite-Language/spite_documentation/blob/master/foreign_libraries.md#the-windows-and-linux-namespaces
-# The kernel's own interface as raw system calls: no file is opened, and each declaration names a system call.
 var _library = DynamicLibrary()
 
 func Kernel() {
@@ -10,7 +9,7 @@ func Kernel() {
     _library.declarations["accept"] = DynamicLibrary.FunctionDeclaration(
         "accept4",
         [
-            DynamicLibrary.Argument("socket", DynamicLibrary.CInt),
+            DynamicLibrary.Argument("socket_file", DynamicLibrary.CInt),
             DynamicLibrary.Argument("address", DynamicLibrary.CPointer),
             DynamicLibrary.Argument("size", DynamicLibrary.CPointer),
             DynamicLibrary.Argument("flags", DynamicLibrary.CInt),
@@ -20,7 +19,7 @@ func Kernel() {
     _library.declarations["bind"] = DynamicLibrary.FunctionDeclaration(
         "bind",
         [
-            DynamicLibrary.Argument("socket", DynamicLibrary.CInt),
+            DynamicLibrary.Argument("socket_file", DynamicLibrary.CInt),
             DynamicLibrary.Argument("address", Buffer),
             DynamicLibrary.Argument("size", DynamicLibrary.CInt),
         ],
@@ -44,7 +43,7 @@ func Kernel() {
     _library.declarations["connect"] = DynamicLibrary.FunctionDeclaration(
         "connect",
         [
-            DynamicLibrary.Argument("socket", DynamicLibrary.CInt),
+            DynamicLibrary.Argument("socket_file", DynamicLibrary.CInt),
             DynamicLibrary.Argument("address", Buffer),
             DynamicLibrary.Argument("size", DynamicLibrary.CInt),
         ],
@@ -117,7 +116,7 @@ func Kernel() {
     _library.declarations["listen"] = DynamicLibrary.FunctionDeclaration(
         "listen",
         [
-            DynamicLibrary.Argument("socket", DynamicLibrary.CInt),
+            DynamicLibrary.Argument("socket_file", DynamicLibrary.CInt),
             DynamicLibrary.Argument("backlog", DynamicLibrary.CInt),
         ],
         DynamicLibrary.CInt,
@@ -215,7 +214,7 @@ func Kernel() {
     _library.declarations["receive"] = DynamicLibrary.FunctionDeclaration(
         "recvfrom",
         [
-            DynamicLibrary.Argument("socket", DynamicLibrary.CInt),
+            DynamicLibrary.Argument("socket_file", DynamicLibrary.CInt),
             DynamicLibrary.Argument("room", Buffer),
             DynamicLibrary.Argument("size", DynamicLibrary.CSize),
             DynamicLibrary.Argument("flags", DynamicLibrary.CInt),
@@ -227,7 +226,7 @@ func Kernel() {
     _library.declarations["receive_from"] = DynamicLibrary.FunctionDeclaration(
         "recvfrom",
         [
-            DynamicLibrary.Argument("socket", DynamicLibrary.CInt),
+            DynamicLibrary.Argument("socket_file", DynamicLibrary.CInt),
             DynamicLibrary.Argument("room", Buffer),
             DynamicLibrary.Argument("size", DynamicLibrary.CSize),
             DynamicLibrary.Argument("flags", DynamicLibrary.CInt),
@@ -270,7 +269,7 @@ func Kernel() {
     _library.declarations["send"] = DynamicLibrary.FunctionDeclaration(
         "sendto",
         [
-            DynamicLibrary.Argument("socket", DynamicLibrary.CInt),
+            DynamicLibrary.Argument("socket_file", DynamicLibrary.CInt),
             DynamicLibrary.Argument("room", Buffer),
             DynamicLibrary.Argument("size", DynamicLibrary.CSize),
             DynamicLibrary.Argument("flags", DynamicLibrary.CInt),
@@ -282,7 +281,7 @@ func Kernel() {
     _library.declarations["send_text"] = DynamicLibrary.FunctionDeclaration(
         "sendto",
         [
-            DynamicLibrary.Argument("socket", DynamicLibrary.CInt),
+            DynamicLibrary.Argument("socket_file", DynamicLibrary.CInt),
             DynamicLibrary.Argument("text", DynamicLibrary.CString),
             DynamicLibrary.Argument("size", DynamicLibrary.CSize),
             DynamicLibrary.Argument("flags", DynamicLibrary.CInt),
@@ -294,7 +293,7 @@ func Kernel() {
     _library.declarations["send_to"] = DynamicLibrary.FunctionDeclaration(
         "sendto",
         [
-            DynamicLibrary.Argument("socket", DynamicLibrary.CInt),
+            DynamicLibrary.Argument("socket_file", DynamicLibrary.CInt),
             DynamicLibrary.Argument("room", Buffer),
             DynamicLibrary.Argument("size", DynamicLibrary.CSize),
             DynamicLibrary.Argument("flags", DynamicLibrary.CInt),
@@ -311,16 +310,32 @@ func Kernel() {
         ],
         DynamicLibrary.CInt,
     )
+    _library.declarations["set_own_process_group"] = DynamicLibrary.FunctionDeclaration(
+        "setpgid",
+        [
+            DynamicLibrary.Argument("process", DynamicLibrary.CInt),
+            DynamicLibrary.Argument("group", DynamicLibrary.CInt),
+        ],
+        Nothing,
+    )
     _library.declarations["set_socket_option"] = DynamicLibrary.FunctionDeclaration(
         "setsockopt",
         [
-            DynamicLibrary.Argument("socket", DynamicLibrary.CInt),
+            DynamicLibrary.Argument("socket_file", DynamicLibrary.CInt),
             DynamicLibrary.Argument("level", DynamicLibrary.CInt),
             DynamicLibrary.Argument("name", DynamicLibrary.CInt),
             DynamicLibrary.Argument("value", Buffer),
             DynamicLibrary.Argument("size", DynamicLibrary.CInt),
         ],
-        DynamicLibrary.CInt,
+        Nothing,
+    )
+    _library.declarations["stop_process"] = DynamicLibrary.FunctionDeclaration(
+        "kill",
+        [
+            DynamicLibrary.Argument("process", DynamicLibrary.CInt),
+            DynamicLibrary.Argument("signal", DynamicLibrary.CInt),
+        ],
+        Nothing,
     )
     _library.declarations["sleep"] = DynamicLibrary.FunctionDeclaration(
         "nanosleep",
@@ -342,7 +357,7 @@ func Kernel() {
     _library.declarations["socket_name"] = DynamicLibrary.FunctionDeclaration(
         "getsockname",
         [
-            DynamicLibrary.Argument("socket", DynamicLibrary.CInt),
+            DynamicLibrary.Argument("socket_file", DynamicLibrary.CInt),
             DynamicLibrary.Argument("address", Buffer),
             DynamicLibrary.Argument("size", Buffer),
         ],
@@ -355,9 +370,17 @@ func Kernel() {
             DynamicLibrary.Argument("path", DynamicLibrary.CString),
             DynamicLibrary.Argument("flags", DynamicLibrary.CInt),
             DynamicLibrary.Argument("mask", DynamicLibrary.CInt),
-            DynamicLibrary.Argument("status", Buffer),
+            DynamicLibrary.Argument("status_room", Buffer),
         ],
         DynamicLibrary.CInt,
+    )
+    _library.declarations["give_back_memory"] = DynamicLibrary.FunctionDeclaration(
+        "munmap",
+        [
+            DynamicLibrary.Argument("address", DynamicLibrary.CPointer),
+            DynamicLibrary.Argument("size", DynamicLibrary.CSize),
+        ],
+        Nothing,
     )
     _library.declarations["unmap_memory"] = DynamicLibrary.FunctionDeclaration(
         "munmap",
@@ -371,11 +394,45 @@ func Kernel() {
         "wait4",
         [
             DynamicLibrary.Argument("process", DynamicLibrary.CInt),
-            DynamicLibrary.Argument("status", Buffer),
+            DynamicLibrary.Argument("status_room", Buffer),
             DynamicLibrary.Argument("options", DynamicLibrary.CInt),
             DynamicLibrary.Argument("usage", DynamicLibrary.CPointer),
         ],
         DynamicLibrary.CInt,
+    )
+    _library.declarations["unlock_file"] = DynamicLibrary.FunctionDeclaration(
+        "flock",
+        [
+            DynamicLibrary.Argument("file", DynamicLibrary.CInt),
+            DynamicLibrary.Argument("operation", DynamicLibrary.CInt),
+        ],
+        Nothing,
+    )
+    _library.declarations["wait_a_moment"] = DynamicLibrary.FunctionDeclaration(
+        "poll",
+        [
+            DynamicLibrary.Argument("files", Buffer),
+            DynamicLibrary.Argument("count", DynamicLibrary.CLong),
+            DynamicLibrary.Argument("milliseconds", DynamicLibrary.CInt),
+        ],
+        Nothing,
+    )
+    _library.declarations["move_file_to"] = DynamicLibrary.FunctionDeclaration(
+        "dup2",
+        [
+            DynamicLibrary.Argument("file", DynamicLibrary.CInt),
+            DynamicLibrary.Argument("new_file", DynamicLibrary.CInt),
+        ],
+        Nothing,
+    )
+    _library.declarations["become"] = DynamicLibrary.FunctionDeclaration(
+        "execve",
+        [
+            DynamicLibrary.Argument("path", DynamicLibrary.CString),
+            DynamicLibrary.Argument("arguments", DynamicLibrary.CPointer),
+            DynamicLibrary.Argument("environment", DynamicLibrary.CPointer),
+        ],
+        Nothing,
     )
     _library.declarations["watch_add"] = DynamicLibrary.FunctionDeclaration(
         "inotify_add_watch",
@@ -438,18 +495,18 @@ func Kernel() {
     )
 }
 
-func accept(socket: Integer, address: Long, size: Long, flags: Integer): Integer {
+func accept(socket_file: Integer, address: Long, size: Long, flags: Integer): Integer {
     var call = DynamicLibrary.Call(_library.declarations["accept"])
-    call.arguments["socket"] = socket
+    call.arguments["socket_file"] = socket_file
     call.arguments["address"] = address
     call.arguments["size"] = size
     call.arguments["flags"] = flags
     return call.call()
 }
 
-func bind(socket: Integer, address: Buffer, size: Integer): Integer {
+func bind(socket_file: Integer, address: Buffer, size: Integer): Integer {
     var call = DynamicLibrary.Call(_library.declarations["bind"])
-    call.arguments["socket"] = socket
+    call.arguments["socket_file"] = socket_file
     call.arguments["address"] = address
     call.arguments["size"] = size
     return call.call()
@@ -468,9 +525,9 @@ func close(file: Long) {
     call.call()
 }
 
-func connect(socket: Integer, address: Buffer, size: Integer): Integer {
+func connect(socket_file: Integer, address: Buffer, size: Integer): Integer {
     var call = DynamicLibrary.Call(_library.declarations["connect"])
-    call.arguments["socket"] = socket
+    call.arguments["socket_file"] = socket_file
     call.arguments["address"] = address
     call.arguments["size"] = size
     return call.call()
@@ -533,9 +590,9 @@ func kill(process: Integer, signal: Integer): Integer {
     return call.call()
 }
 
-func listen(socket: Integer, backlog: Integer): Integer {
+func listen(socket_file: Integer, backlog: Integer): Integer {
     var call = DynamicLibrary.Call(_library.declarations["listen"])
-    call.arguments["socket"] = socket
+    call.arguments["socket_file"] = socket_file
     call.arguments["backlog"] = backlog
     return call.call()
 }
@@ -620,9 +677,9 @@ func read_link_into(path: String, room: DynamicLibrary.CBuffer, size: Long): Lon
     return call.call()
 }
 
-func receive(socket: Integer, room: Buffer, size: Long, flags: Integer, address: Long, address_size: Long): Long {
+func receive(socket_file: Integer, room: Buffer, size: Long, flags: Integer, address: Long, address_size: Long): Long {
     var call = DynamicLibrary.Call(_library.declarations["receive"])
-    call.arguments["socket"] = socket
+    call.arguments["socket_file"] = socket_file
     call.arguments["room"] = room
     call.arguments["size"] = size
     call.arguments["flags"] = flags
@@ -631,9 +688,9 @@ func receive(socket: Integer, room: Buffer, size: Long, flags: Integer, address:
     return call.call()
 }
 
-func receive_from(socket: Integer, room: Buffer, size: Long, flags: Integer, address: Buffer, address_size: Buffer): Long {
+func receive_from(socket_file: Integer, room: Buffer, size: Long, flags: Integer, address: Buffer, address_size: Buffer): Long {
     var call = DynamicLibrary.Call(_library.declarations["receive_from"])
-    call.arguments["socket"] = socket
+    call.arguments["socket_file"] = socket_file
     call.arguments["room"] = room
     call.arguments["size"] = size
     call.arguments["flags"] = flags
@@ -669,9 +726,9 @@ func seek(file: Long, offset: Long, origin: Integer): Long {
     return call.call()
 }
 
-func send(socket: Integer, room: Buffer, size: Long, flags: Integer, address: Long, address_size: Integer): Long {
+func send(socket_file: Integer, room: Buffer, size: Long, flags: Integer, address: Long, address_size: Integer): Long {
     var call = DynamicLibrary.Call(_library.declarations["send"])
-    call.arguments["socket"] = socket
+    call.arguments["socket_file"] = socket_file
     call.arguments["room"] = room
     call.arguments["size"] = size
     call.arguments["flags"] = flags
@@ -680,9 +737,9 @@ func send(socket: Integer, room: Buffer, size: Long, flags: Integer, address: Lo
     return call.call()
 }
 
-func send_text(socket: Integer, text: String, size: Long, flags: Integer, address: Long, address_size: Integer): Long {
+func send_text(socket_file: Integer, text: String, size: Long, flags: Integer, address: Long, address_size: Integer): Long {
     var call = DynamicLibrary.Call(_library.declarations["send_text"])
-    call.arguments["socket"] = socket
+    call.arguments["socket_file"] = socket_file
     call.arguments["text"] = text
     call.arguments["size"] = size
     call.arguments["flags"] = flags
@@ -691,9 +748,9 @@ func send_text(socket: Integer, text: String, size: Long, flags: Integer, addres
     return call.call()
 }
 
-func send_to(socket: Integer, room: Buffer, size: Long, flags: Integer, address: Buffer, address_size: Integer): Long {
+func send_to(socket_file: Integer, room: Buffer, size: Long, flags: Integer, address: Buffer, address_size: Integer): Long {
     var call = DynamicLibrary.Call(_library.declarations["send_to"])
-    call.arguments["socket"] = socket
+    call.arguments["socket_file"] = socket_file
     call.arguments["room"] = room
     call.arguments["size"] = size
     call.arguments["flags"] = flags
@@ -709,14 +766,28 @@ func set_process_group(process: Integer, group: Integer): Integer {
     return call.call()
 }
 
-func set_socket_option(socket: Integer, level: Integer, name: Integer, value: Buffer, size: Integer): Integer {
+func set_own_process_group(process: Integer, group: Integer) {
+    var call = DynamicLibrary.Call(_library.declarations["set_own_process_group"])
+    call.arguments["process"] = process
+    call.arguments["group"] = group
+    call.call()
+}
+
+func set_socket_option(socket_file: Integer, level: Integer, name: Integer, value: Buffer, size: Integer) {
     var call = DynamicLibrary.Call(_library.declarations["set_socket_option"])
-    call.arguments["socket"] = socket
+    call.arguments["socket_file"] = socket_file
     call.arguments["level"] = level
     call.arguments["name"] = name
     call.arguments["value"] = value
     call.arguments["size"] = size
-    return call.call()
+    call.call()
+}
+
+func stop_process(process: Integer, signal: Integer) {
+    var call = DynamicLibrary.Call(_library.declarations["stop_process"])
+    call.arguments["process"] = process
+    call.arguments["signal"] = signal
+    call.call()
 }
 
 func sleep(wanted: Buffer, left: Buffer): Integer {
@@ -734,22 +805,29 @@ func socket(family: Integer, kind: Integer, protocol: Integer): Integer {
     return call.call()
 }
 
-func socket_name(socket: Integer, address: Buffer, size: Buffer): Integer {
+func socket_name(socket_file: Integer, address: Buffer, size: Buffer): Integer {
     var call = DynamicLibrary.Call(_library.declarations["socket_name"])
-    call.arguments["socket"] = socket
+    call.arguments["socket_file"] = socket_file
     call.arguments["address"] = address
     call.arguments["size"] = size
     return call.call()
 }
 
-func status(directory: Integer, path: String, flags: Integer, mask: Integer, status: Buffer): Integer {
+func status(directory: Integer, path: String, flags: Integer, mask: Integer, status_room: Buffer): Integer {
     var call = DynamicLibrary.Call(_library.declarations["status"])
     call.arguments["directory"] = directory
     call.arguments["path"] = path
     call.arguments["flags"] = flags
     call.arguments["mask"] = mask
-    call.arguments["status"] = status
+    call.arguments["status_room"] = status_room
     return call.call()
+}
+
+func give_back_memory(address: Long, size: Long) {
+    var call = DynamicLibrary.Call(_library.declarations["give_back_memory"])
+    call.arguments["address"] = address
+    call.arguments["size"] = size
+    call.call()
 }
 
 func unmap_memory(address: Long, size: Long): Integer {
@@ -759,13 +837,43 @@ func unmap_memory(address: Long, size: Long): Integer {
     return call.call()
 }
 
-func wait_for(process: Integer, status: Buffer, options: Integer, usage: Long): Integer {
+func wait_for(process: Integer, status_room: Buffer, options: Integer, usage: Long): Integer {
     var call = DynamicLibrary.Call(_library.declarations["wait_for"])
     call.arguments["process"] = process
-    call.arguments["status"] = status
+    call.arguments["status_room"] = status_room
     call.arguments["options"] = options
     call.arguments["usage"] = usage
     return call.call()
+}
+
+func unlock_file(file: Integer, operation: Integer) {
+    var call = DynamicLibrary.Call(_library.declarations["unlock_file"])
+    call.arguments["file"] = file
+    call.arguments["operation"] = operation
+    call.call()
+}
+
+func wait_a_moment(files: Buffer, count: Long, milliseconds: Integer) {
+    var call = DynamicLibrary.Call(_library.declarations["wait_a_moment"])
+    call.arguments["files"] = files
+    call.arguments["count"] = count
+    call.arguments["milliseconds"] = milliseconds
+    call.call()
+}
+
+func move_file_to(file: Integer, new_file: Integer) {
+    var call = DynamicLibrary.Call(_library.declarations["move_file_to"])
+    call.arguments["file"] = file
+    call.arguments["new_file"] = new_file
+    call.call()
+}
+
+func become(path: String, arguments: Long, environment: Long) {
+    var call = DynamicLibrary.Call(_library.declarations["become"])
+    call.arguments["path"] = path
+    call.arguments["arguments"] = arguments
+    call.arguments["environment"] = environment
+    call.call()
 }
 
 func watch_add(file: Integer, path: String, mask: Integer): Integer {

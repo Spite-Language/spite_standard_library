@@ -148,6 +148,5 @@ func _status_of(of_path: String, flags: Integer): Buffer? {
 func _mode_in(status: Buffer): Integer {
     var mode = status.read_unsigned_short_little_endian_at(_mode_offset)
     crash mode
-    var mode_number: Integer = mode
-    return mode_number
+    return mode
 }

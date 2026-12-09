@@ -9,5 +9,5 @@ func CSize(from: Long): CSize? {
 }
 
 func to_debug(): String {
-    return "{_value}"
+    return _value
 }

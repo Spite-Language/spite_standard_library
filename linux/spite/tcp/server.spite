@@ -31,8 +31,7 @@ func _open_handle(family: Integer, as_ipv6: Boolean): Long {
         disabled.append_integer_little_endian(0)
         _system.set_socket_option(opened, _ipv6_level, _ipv6_only, disabled, 4)
     }
-    var opened_handle: Long = opened
-    return opened_handle
+    return opened
 }
 
 func _bind_address(address: Buffer, length: Integer): Boolean {
@@ -57,8 +56,7 @@ func _accept_handle(): Long {
     if accepted < 0 {
         return -1
     }
-    var accepted_handle: Long = accepted
-    return accepted_handle
+    return accepted
 }
 
 func _use_blocking_calls() {
@@ -99,8 +97,7 @@ func _accept_handle_now(): Long {
         return -1
     }
     _switch_blocking(accepted, false)
-    var accepted_handle: Long = accepted
-    return accepted_handle
+    return accepted
 }
 
 func _close_handle() {

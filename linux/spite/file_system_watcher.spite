@@ -17,6 +17,13 @@ var _room_size = 65536
 var _readable = 1
 var _interrupted = -4
 
+func drop() {
+    if _notices >= 0 {
+        _system.close(_notices)
+        _notices = -1
+    }
+}
+
 func _watch_folder(path: Path): Boolean {
     var written = path.written
     return _watch_tree(written, written)
@@ -58,9 +65,9 @@ func _watch_tree(folder: String, root: String): Boolean {
         var index = 0
         while index < inside.count() {
             var name = inside[index]
-            crash name
             var below = _joined(folder, name)
-            _watch_tree(below, root)
+            var watched = _watch_tree(below, root)
+            fallback watched
             index = index + 1
         }
     }
@@ -187,11 +194,4 @@ func _wait_for_event(waiting_at_most: Duration?) {
         count = 1
     }
     _system.poll(waiting, count, milliseconds)
-}
-
-func drop() {
-    if _notices >= 0 {
-        _system.close(_notices)
-        _notices = -1
-    }
 }

@@ -21,9 +21,7 @@ func _module_file_name(_module: Long): String {
     var room = DynamicLibrary.CBuffer(_longest_path)
     var size: Long = _longest_path
     var arrived = _system.read_link_into("/proc/self/exe", room, size)
-    if arrived <= 0 {
-        return ""
-    }
+    fallback arrived > 0
     var counted: Integer? = arrived
     crash counted
     room.count = counted
@@ -74,6 +72,10 @@ func _close_handle(handle: Long) {
     _system.close(handle)
 }
 
-func _read_file(handle: Long, room: Buffer, size: Integer, _read: Buffer, _overlapped: Long) {
-    _system.read(handle, room, size)
+func _read_file(handle: Long, room: Buffer, size: Integer, read: Buffer, _overlapped: Long) {
+    var got = _system.read(handle, room, size)
+    var got_count: Integer? = got
+    if got_count and got_count > 0 {
+        read.write_integer_little_endian_at(0, got_count)
+    }
 }

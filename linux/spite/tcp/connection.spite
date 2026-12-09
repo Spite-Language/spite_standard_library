@@ -26,8 +26,7 @@ func _open_handle(family: Integer, as_ipv6: Boolean): Long {
         disabled.append_integer_little_endian(0)
         _system.set_socket_option(opened, _ipv6_level, _ipv6_only, disabled, 4)
     }
-    var opened_handle: Long = opened
-    return opened_handle
+    return opened
 }
 
 func _connect_address(address: Buffer, length: Integer): Boolean {
@@ -109,9 +108,7 @@ func _receive_now(room: Buffer, bytes: Integer): Integer {
     if received > 0 {
         return received
     }
-    if received == _would_block {
-        return 0
-    }
+    fallback received != _would_block
     return -1
 }
 
