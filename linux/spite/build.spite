@@ -6,3 +6,4 @@ var _time_zones_are_built_for_linux = false
 var _secure_random_is_built_for_linux = false
 var _hot_reload_is_built_for_linux = false
 var _the_repl_is_built_for_linux = false
+var _decimals_are_read_for_linux = false
