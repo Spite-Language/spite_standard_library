@@ -10,6 +10,21 @@ func Long(from: Json.Value): Long? {
     return from.text
 }
 
+# https://github.com/Spite-Language/spite_documentation/blob/master/foreign_libraries.md#c-classes
+func Long(from: DynamicLibrary.CSize): Long? {
+    return from._value
+}
+
+# https://github.com/Spite-Language/spite_documentation/blob/master/foreign_libraries.md#c-classes
+func Long(from: DynamicLibrary.CPointer): Long? {
+    return from._address
+}
+
+# https://github.com/Spite-Language/spite_documentation/blob/master/foreign_libraries.md#c-classes
+func Long(from: DynamicLibrary.CLong): Long? {
+    return from._value
+}
+
 func Long(from: Null): Long? {
     return 0
 }

@@ -1,50 +1,10 @@
-type Kernel32 {
-    create_file: Function<Buffer, Integer, Integer, Long, Integer, Integer, Long, Long>
-    create_event: Function<Long, Integer, Integer, Long, Long>
-    reset_event: Function<Long, Nothing>
-    read_directory_changes: Function<Long, Buffer, Integer, Integer, Integer, Long, Buffer, Long, Integer>
-    last_error: Function<Integer>
-    file_attributes: Function<Buffer, Integer>
-    wait_for_multiple_objects: Function<Integer, Buffer, Integer, Long, Nothing>
-    sleep: Function<Long, Nothing>
-    cancel_io_ex: Function<Long, Buffer, Nothing>
-    close_handle: Function<Long, Nothing>
-}
-
-var kernel = DynamicLibrary<Kernel32>("kernel32.dll")
-var kernel_declared = DynamicLibrary(
-    "kernel32.dll",
-    {
-        "overlapped_result": DynamicLibrary.FunctionDeclaration(
-            "GetOverlappedResult",
-            [
-                DynamicLibrary.Argument("handle", Long),
-                DynamicLibrary.Argument("overlapped", Buffer),
-                DynamicLibrary.Argument("transferred", Buffer),
-                DynamicLibrary.Argument("wait", Integer),
-            ],
-            Integer,
-        ),
-        "finish_overlapped": DynamicLibrary.FunctionDeclaration(
-            "GetOverlappedResult",
-            [
-                DynamicLibrary.Argument("handle", Long),
-                DynamicLibrary.Argument("overlapped", Buffer),
-                DynamicLibrary.Argument("transferred", Buffer),
-                DynamicLibrary.Argument("wait", Integer),
-            ],
-            Nothing,
-        ),
-    },
-)
-
+var kernel = Windows.Kernel32()
 var handles = List<Long>()
 var events = List<Long>()
 var overlaps = List<Buffer>()
 var buffers = List<Buffer>()
 var roots = List<String>()
 var file_names = List<String>()
-
 var _backup_semantics_and_overlapped_flags = 1107296256
 var _io_incomplete_error = 996
 
@@ -319,12 +279,7 @@ func _read_directory_changes(
 }
 
 func _overlapped_result(handle: Long, overlapped: Buffer, transferred: Buffer, wait: Integer): Integer {
-    var call = DynamicLibrary.Call(kernel_declared.functions["overlapped_result"])
-    call.arguments["handle"] = handle
-    call.arguments["overlapped"] = overlapped
-    call.arguments["transferred"] = transferred
-    call.arguments["wait"] = wait
-    return call.call()
+    return kernel.overlapped_result(handle, overlapped, transferred, wait)
 }
 
 func _last_error(): Integer {
@@ -344,7 +299,7 @@ func _sleep(milliseconds: Long) {
 }
 
 func _cancel_input_output(handle: Long, overlapped: Buffer) {
-    kernel.cancel_io_ex(handle, overlapped)
+    kernel.cancel_input_output(handle, overlapped)
 }
 
 func _close_handle(handle: Long) {
@@ -352,10 +307,5 @@ func _close_handle(handle: Long) {
 }
 
 func _finish_overlapped(handle: Long, overlapped: Buffer, transferred: Buffer, wait: Integer) {
-    var call = DynamicLibrary.Call(kernel_declared.functions["finish_overlapped"])
-    call.arguments["handle"] = handle
-    call.arguments["overlapped"] = overlapped
-    call.arguments["transferred"] = transferred
-    call.arguments["wait"] = wait
-    call.call()
+    kernel.finish_overlapped(handle, overlapped, transferred, wait)
 }
