@@ -8,8 +8,7 @@ func CValue(starting_value: $struct) {
 }
 
 func CValue(from: $struct): DynamicLibrary.CValue<$struct>? {
-    var made = DynamicLibrary.CValue<$struct>(from)
-    return made
+    return DynamicLibrary.CValue<$struct>(from)
 }
 
 func to_debug(): String {
