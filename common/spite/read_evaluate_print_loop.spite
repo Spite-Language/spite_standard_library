@@ -51,11 +51,49 @@ func start(running_a_line: Spite.Function<String?>, console_asked: Boolean, port
 # https://github.com/Spite-Language/spite_documentation/blob/master/repl.md#remote---repl-port
 func listen(port: Integer) {
     var made = Tcp.Server()
-    if not made.listen_locally(port) {
-        console.error("error: the REPL could not listen on 127.0.0.1:{port}")
-        program.exit(1)
+    if made.listen_locally(port) {
+        server = made
+        _say_who_serves(port)
+        return
     }
-    server = made
+    if _served_by_another_run(port) {
+        console.error("spite: another run of this program serves 127.0.0.1:{port}, so lines sent there reach that run, not this one")
+        return
+    }
+    console.error("error: the REPL could not listen on 127.0.0.1:{port}, which another program holds: build with another --repl-port")
+    program.exit(1)
+}
+
+# https://github.com/Spite-Language/spite_documentation/blob/master/repl.md#remote---repl-port
+func _say_who_serves(port: Integer) {
+    var said = _served_port_file()
+    fallback said
+    fallback said.write_string(port)
+}
+
+# https://github.com/Spite-Language/spite_documentation/blob/master/repl.md#remote---repl-port
+func _served_by_another_run(port: Integer): Boolean {
+    var said = _served_port_file()
+    fallback said and said.exists()
+    var text = said.read_as_string()
+    fallback text
+    var trimmed = text.trim()
+    return trimmed == port.to_string()
+}
+
+func _served_port_file(): File? {
+    var executable = program.executable_path()
+    fallback executable
+    var stem = executable
+    if executable.ends_with(".exe") {
+        var length = executable.length()
+        var cut = executable.slice(0, length - 4)
+        crash cut
+        stem = cut
+    }
+    var path: Path? = "{stem}.repl_port"
+    fallback path
+    return File(path)
 }
 
 # https://github.com/Spite-Language/spite_documentation/blob/master/repl.md#typing-spite-into-a-running-program
