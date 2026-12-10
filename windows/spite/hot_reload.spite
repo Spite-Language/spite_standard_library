@@ -1,14 +1,4 @@
-type Kernel32 {
-    virtual_alloc: Function<Long, Long, Integer, Integer, Long>
-    rtl_move_memory: Function<Long, Buffer, Integer, Nothing>
-    current_process: Function<Long>
-    flush_instruction_cache: Function<Long, Long, Integer, Nothing>
-    load_library: Function<String, Long>
-    proc_address: Function<Long, String, Long>
-    sleep: Function<Integer, Nothing>
-}
-
-var kernel = DynamicLibrary<Kernel32>("kernel32.dll")
+var kernel = Windows.Kernel32()
 var _room_start: Long = 6442450944
 var _room_size: Long = 268435456
 var _granularity = 65536
@@ -121,11 +111,11 @@ func _resolve_the_imports(bytes: Buffer, start: Integer): String {
 }
 
 func _virtual_allocate(address: Long, size: Long, allocation: Integer, protection: Integer): Long {
-    return kernel.virtual_alloc(address, size, allocation, protection)
+    return kernel.virtual_allocate(address, size, allocation, protection)
 }
 
 func _move_memory(destination: Long, source: Buffer, size: Integer) {
-    kernel.rtl_move_memory(destination, source, size)
+    kernel.move_memory(destination, source, size)
 }
 
 func _current_process(): Long {
@@ -146,5 +136,5 @@ func _load_library(name: String): Long {
 }
 
 func _procedure_address(module: Long, name: String): Long {
-    return kernel.proc_address(module, name)
+    return kernel.procedure_address(module, name)
 }
