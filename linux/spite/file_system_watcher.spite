@@ -168,7 +168,6 @@ func _note_every_root() {
     var index = 0
     while index < _roots.count() {
         var root = _roots[index]
-        crash root
         _note(root)
         index = index + 1
     }
