@@ -78,6 +78,260 @@ func check_point() {
     }
 }
 
+func holds_saved_code(paths: List<String>): Boolean {
+    var index = 0
+    while index < paths.count() {
+        var path = paths[index]
+        var forward = path.replace("\\", "/")
+        if forward.ends_with(".spite") and not forward.contains("/.spite/") {
+            return true
+        }
+        index = index + 1
+    }
+    return false
+}
+
+func reload_now(): String {
+    succeeded = true
+    _swapped_now = false
+    if not lost_the_manifest.is_empty() {
+        return refused(lost_the_manifest)
+    }
+    if not reserve_the_room() {
+        return refused("no room near the program could be reserved for the new code (VirtualAlloc at {next_address})")
+    }
+    var address = next_address
+    var executable = program.executable_path()
+    if not executable {
+        return refused("the program's own path could not be read (GetModuleFileNameA)")
+    }
+    var answered = asked_the_server(executable, address)
+    if not answered {
+        _start_a_server_when_alone(executable)
+    }
+    if not answered and (quiet or _runs_alone()) {
+        answered = _waited_for_the_server(executable, address)
+    }
+    if not answered and quiet {
+        return refused("the compile server did not answer, so the line was not compiled: send it again once the server listens")
+    }
+    if not answered {
+        return _waits_for_the_server_now()
+    }
+    _waits_for_the_server = false
+    _said_it_waits = false
+    var told = compiler_output.trim()
+    var status = _compiler_status
+    if status != 0 {
+        if told.is_empty() {
+            told = "the compiler stopped with {status} and said nothing"
+        }
+        return refused(told)
+    }
+    var library_path = ""
+    var manifest_path = ""
+    var rebuilt = List<String>()
+    var said = List<String>()
+    var told_lines = told.split("\n")
+    var index = 0
+    while index < told_lines.count() {
+        var told_line = told_lines[index]
+        var plain = told_line.trim()
+        var plain_length = plain.length()
+        if plain.starts_with("library ") {
+            var sliced_library_path = plain.slice(8, plain_length)
+            crash sliced_library_path
+            library_path = sliced_library_path
+        } else if plain.starts_with("manifest ") {
+            var sliced_manifest_path = plain.slice(9, plain_length)
+            crash sliced_manifest_path
+            manifest_path = sliced_manifest_path
+        } else if plain.starts_with("session ") {
+            var fact = plain.slice(8, plain_length)
+            crash fact
+            session_facts.append(fact)
+        } else if not plain.is_empty() {
+            said.append(plain)
+        }
+        if plain.starts_with("rebuilt ") {
+            var names = plain.slice(8, plain_length)
+            crash names
+            var parts = names.split(", ")
+            parts.each(rebuilt.append)
+        }
+        index = index + 1
+    }
+    var answer = said.join("\n")
+    if library_path.is_empty() {
+        last_answer = answer
+        return last_answer
+    }
+    var swapped = swap_in(library_path, address)
+    if not swapped.is_empty() {
+        return refused(swapped)
+    }
+    keep_the_manifest(manifest_path)
+    _swapped_now = true
+    _settle_the_reload()
+    reload.rebuilt.append(rebuilt)
+    if rebuilt.contains("Environment") {
+        environment._read_settings()
+    }
+    last_answer = answer
+    if not quiet {
+        console.error("spite: {answer}")
+    }
+    return last_answer
+}
+
+# https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#the-program-asks-the-compile-server-itself
+func asked_the_server(executable: String, address: Long): Boolean {
+    compiler_output = ""
+    _compiler_status = 0
+    var stem = executable
+    if executable.ends_with(".exe") {
+        var length = executable.length()
+        var sliced = executable.slice(0, length - 4)
+        crash sliced
+        stem = sliced
+    }
+    var port_text = text_of("{stem}.compile_server")
+    var parts = port_text.split(" ")
+    fallback parts.count() == 2
+    var port_part = parts[0]
+    var port: Integer? = port_part
+    fallback port
+    var id = parts[1]
+    var asked_path: Path? = "{stem}.compile_server_asks"
+    crash asked_path
+    var asked = File(asked_path)
+    var address_text: String = address
+    crash asked.write_string(address_text)
+    var socket = Tcp.Client()
+    fallback socket.connect_locally(port)
+    var sent = socket.write_line("program {address} id={id}")
+    var line = socket.read_line()
+    if not sent or not line {
+        socket.close()
+        _started_a_server = false
+        return false
+    }
+    if line == "full" or line == "elsewhere" {
+        socket.close()
+        return false
+    }
+    _started_a_server = false
+    var lines = List<String>()
+    var told: String? = line
+    if line.starts_with("stopped ") {
+        var length = line.length()
+        var status_text = line.slice(8, length)
+        crash status_text
+        var status: Integer? = status_text
+        crash status
+        _compiler_status = status
+        told = socket.read_line()
+    }
+    while told and told != "end" {
+        lines.append(told)
+        told = socket.read_line()
+    }
+    socket.close()
+    compiler_output = lines.join("\n")
+    return true
+}
+
+func text_of(path: String): String {
+    var file_path: Path? = path
+    crash file_path
+    var file = File(file_path)
+    fallback file.exists()
+    var text = file.read_as_string()
+    fallback text
+    return text.trim()
+}
+
+func keep_the_manifest(pending: String) {
+    var pending_length = pending.length()
+    var stem_length = pending_length - 15
+    var kept = false
+    if stem_length > 0 and pending.ends_with(".reload_pending") {
+        var stem = pending.slice(0, stem_length)
+        crash stem
+        var host_path = "{stem}.reload_host"
+        var host_file_path: Path? = host_path
+        crash host_file_path
+        var host = File(host_file_path)
+        var before_path: Path? = "{stem}.reload_before"
+        crash before_path
+        var before = File(before_path)
+        var no_before = not before.exists() or before.remove()
+        var cleared = no_before and (not host.exists() or host.move_to(before_path))
+        var pending_path: Path? = pending
+        crash pending_path
+        var renamed = File(pending_path)
+        kept = cleared and renamed.move_to(host_file_path)
+    }
+    if not kept {
+        lost_the_manifest = "the new code is swapped in, but its manifest '{pending}' could not take the place of the running program's, so a later reload would compile against code the program no longer runs: start the program again"
+        console.error("spite: {lost_the_manifest}")
+    }
+}
+
+func refused(why: String): String {
+    succeeded = false
+    last_answer = why
+    if not quiet {
+        console.error("spite: {why}")
+    }
+    return last_answer
+}
+
+# https://github.com/Spite-Language/spite_documentation/blob/master/repl.md#typing-spite-into-a-running-program
+func session_path(): String {
+    var executable = program.executable_path()
+    crash executable
+    if executable.ends_with(".exe") {
+        var length = executable.length()
+        var stem = executable.slice(0, length - 4)
+        crash stem
+        return "{stem}.reload_session"
+    }
+    return "{executable}.reload_session"
+}
+
+func forget_the_left_session() {
+    var path = session_path()
+    var file_path: Path? = path
+    crash file_path
+    var left = File(file_path)
+    fallback left.exists()
+    var removed = left.remove()
+    if not removed {
+        console.error("spite: '{path}', left by an earlier run, cannot be removed, so a line may read what it holds")
+    }
+}
+
+func write_the_session(text: String): Boolean {
+    var path = session_path()
+    var file_path: Path? = path
+    crash file_path
+    var file = File(file_path)
+    return file.write_string("{text}\n")
+}
+
+func reload_the_session(text: String): String {
+    session_facts = List<String>()
+    if not write_the_session(text) {
+        var path = session_path()
+        return refused("a line is written to '{path}' for the compiler, and that file cannot be written")
+    }
+    quiet = true
+    var told = reload_now()
+    quiet = false
+    return told
+}
+
 # https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#a-crash-in-a-line-or-a-swap-leaves-the-program-running
 func _rescues_a_swap_here(): Boolean
 
@@ -163,109 +417,6 @@ func _server_listens(): Boolean {
     return port_file.exists()
 }
 
-func holds_saved_code(paths: List<String>): Boolean {
-    var index = 0
-    while index < paths.count() {
-        var path = paths[index]
-        var forward = path.replace("\\", "/")
-        if forward.ends_with(".spite") and not forward.contains("/.spite/") {
-            return true
-        }
-        index = index + 1
-    }
-    return false
-}
-
-func reload_now(): String {
-    succeeded = true
-    _swapped_now = false
-    if not lost_the_manifest.is_empty() {
-        return refused(lost_the_manifest)
-    }
-    if not reserve_the_room() {
-        return refused("no room near the program could be reserved for the new code (VirtualAlloc at {next_address})")
-    }
-    var address = next_address
-    var executable = program.executable_path()
-    if not executable {
-        return refused("the program's own path could not be read (GetModuleFileNameA)")
-    }
-    var answered = asked_the_server(executable, address)
-    if not answered {
-        _start_a_server_when_alone(executable)
-    }
-    if not answered and (quiet or _runs_alone()) {
-        answered = _waited_for_the_server(executable, address)
-    }
-    if not answered {
-        return _waits_for_the_server_now()
-    }
-    _waits_for_the_server = false
-    _said_it_waits = false
-    var told = compiler_output.trim()
-    var status = _compiler_status
-    if status != 0 {
-        if told.is_empty() {
-            told = "the compiler stopped with {status} and said nothing"
-        }
-        return refused(told)
-    }
-    var library_path = ""
-    var manifest_path = ""
-    var rebuilt = List<String>()
-    var said = List<String>()
-    var told_lines = told.split("\n")
-    var index = 0
-    while index < told_lines.count() {
-        var told_line = told_lines[index]
-        var plain = told_line.trim()
-        var plain_length = plain.length()
-        if plain.starts_with("library ") {
-            var sliced_library_path = plain.slice(8, plain_length)
-            crash sliced_library_path
-            library_path = sliced_library_path
-        } else if plain.starts_with("manifest ") {
-            var sliced_manifest_path = plain.slice(9, plain_length)
-            crash sliced_manifest_path
-            manifest_path = sliced_manifest_path
-        } else if plain.starts_with("session ") {
-            var fact = plain.slice(8, plain_length)
-            crash fact
-            session_facts.append(fact)
-        } else if not plain.is_empty() {
-            said.append(plain)
-        }
-        if plain.starts_with("rebuilt ") {
-            var names = plain.slice(8, plain_length)
-            crash names
-            var parts = names.split(", ")
-            parts.each(rebuilt.append)
-        }
-        index = index + 1
-    }
-    var answer = said.join("\n")
-    if library_path.is_empty() {
-        last_answer = answer
-        return last_answer
-    }
-    var swapped = swap_in(library_path, address)
-    if not swapped.is_empty() {
-        return refused(swapped)
-    }
-    keep_the_manifest(manifest_path)
-    _swapped_now = true
-    _settle_the_reload()
-    reload.rebuilt.append(rebuilt)
-    if rebuilt.contains("Environment") {
-        environment._read_settings()
-    }
-    last_answer = answer
-    if not quiet {
-        console.error("spite: {answer}")
-    }
-    return last_answer
-}
-
 # https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#a-program-started-alone-starts-its-compile-server
 func _runs_alone(): Boolean {
     var started_by_a_run = program.environment("SPITE_COMPILE_SERVER")
@@ -327,153 +478,5 @@ func _waited_for_the_server(executable: String, address: Long): Boolean {
     return false
 }
 
-# https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#the-program-asks-the-compile-server-itself
-func asked_the_server(executable: String, address: Long): Boolean {
-    compiler_output = ""
-    _compiler_status = 0
-    var stem = executable
-    if executable.ends_with(".exe") {
-        var length = executable.length()
-        var sliced = executable.slice(0, length - 4)
-        crash sliced
-        stem = sliced
-    }
-    var port_text = text_of("{stem}.compile_server")
-    var parts = port_text.split(" ")
-    fallback parts.count() == 2
-    var port_part = parts[0]
-    var port: Integer? = port_part
-    fallback port
-    var id = parts[1]
-    var asked_path: Path? = "{stem}.compile_server_asks"
-    crash asked_path
-    var asked = File(asked_path)
-    var address_text: String = address
-    crash asked.write_string(address_text)
-    var socket = Tcp.Client()
-    fallback socket.connect_locally(port)
-    var sent = socket.write_line("program {address} id={id}")
-    var line = socket.read_line()
-    if not sent or not line {
-        socket.close()
-        _started_a_server = false
-        return false
-    }
-    if line == "full" or line == "elsewhere" {
-        socket.close()
-        return false
-    }
-    _started_a_server = false
-    var lines = List<String>()
-    var told: String? = line
-    if line.starts_with("stopped ") {
-        var length = line.length()
-        var status_text = line.slice(8, length)
-        crash status_text
-        var status: Integer? = status_text
-        crash status
-        _compiler_status = status
-        told = socket.read_line()
-    }
-    while told and told != "end" {
-        lines.append(told)
-        told = socket.read_line()
-    }
-    socket.close()
-    compiler_output = lines.join("\n")
-    return true
-}
-
-func text_of(path: String): String {
-    var file_path: Path? = path
-    crash file_path
-    var file = File(file_path)
-    fallback file.exists()
-    var text = file.read_as_string()
-    fallback text
-    return text.trim()
-}
-
 # https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#a-changed-default-reaches-the-objects-already-made
 func _settle_the_reload()
-
-func keep_the_manifest(pending: String) {
-    var pending_length = pending.length()
-    var stem_length = pending_length - 15
-    var kept = false
-    if stem_length > 0 and pending.ends_with(".reload_pending") {
-        var stem = pending.slice(0, stem_length)
-        crash stem
-        var host_path = "{stem}.reload_host"
-        var host_file_path: Path? = host_path
-        crash host_file_path
-        var host = File(host_file_path)
-        var before_path: Path? = "{stem}.reload_before"
-        crash before_path
-        var before = File(before_path)
-        var no_before = not before.exists() or before.remove()
-        var cleared = no_before and (not host.exists() or host.move_to(before_path))
-        var pending_path: Path? = pending
-        crash pending_path
-        var renamed = File(pending_path)
-        kept = cleared and renamed.move_to(host_file_path)
-    }
-    if not kept {
-        lost_the_manifest = "the new code is swapped in, but its manifest '{pending}' could not take the place of the running program's, so a later reload would compile against code the program no longer runs: start the program again"
-        console.error("spite: {lost_the_manifest}")
-    }
-}
-
-func refused(why: String): String {
-    succeeded = false
-    last_answer = why
-    if not quiet {
-        console.error("spite: {why}")
-    }
-    return last_answer
-}
-
-# https://github.com/Spite-Language/spite_documentation/blob/master/repl.md#typing-spite-into-a-running-program
-func session_path(): String {
-    var executable = program.executable_path()
-    crash executable
-    if executable.ends_with(".exe") {
-        var length = executable.length()
-        var stem = executable.slice(0, length - 4)
-        crash stem
-        return "{stem}.reload_session"
-    }
-    return "{executable}.reload_session"
-}
-
-func forget_the_left_session() {
-    var path = session_path()
-    var file_path: Path? = path
-    crash file_path
-    var left = File(file_path)
-    fallback left.exists()
-    var removed = left.remove()
-    if not removed {
-        console.error("spite: '{path}', left by an earlier run, cannot be removed, so a line may read what it holds")
-    }
-}
-
-func write_the_session(text: String): Boolean {
-    var path = session_path()
-    var file_path: Path? = path
-    crash file_path
-    var file = File(file_path)
-    return file.write_string("{text}\n")
-}
-
-func reload_the_session(text: String): String {
-    session_facts = List<String>()
-    if not write_the_session(text) {
-        var path = session_path()
-        return refused("a line is written to '{path}' for the compiler, and that file cannot be written")
-    }
-    quiet = true
-    var told = reload_now()
-    quiet = false
-    return told
-}

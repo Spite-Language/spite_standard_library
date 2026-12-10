@@ -14,6 +14,15 @@ func write(value: $value_type): Buffer {
 
 func schema(): Long
 
+func write_attribute(attribute: Spite.AttributeDeclaration, value: $value_type) {
+    var name = attribute.name
+    fallback not name.starts_with("_")
+    fallback not attribute.class.is_singleton
+    var writer = BinaryWriter<attribute.class>()
+    var target = _target()
+    writer._append(value.attributes[attribute].value, target)
+}
+
 func _append(value: $value_type, bytes: Buffer) {
     _bytes = bytes
     if $value_type == Null {
@@ -95,15 +104,6 @@ func _write_dictionary(value: $value_type) {
         entry._append(item, target)
         index = index + 1
     }
-}
-
-func write_attribute(attribute: Spite.AttributeDeclaration, value: $value_type) {
-    var name = attribute.name
-    fallback not name.starts_with("_")
-    fallback not attribute.class.is_singleton
-    var writer = BinaryWriter<attribute.class>()
-    var target = _target()
-    writer._append(value.attributes[attribute].value, target)
 }
 
 func _write_present(value: $value_type) {

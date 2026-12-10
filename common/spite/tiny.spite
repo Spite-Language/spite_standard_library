@@ -1,4 +1,4 @@
-# https://github.com/Spite-Language/spite_standard_library/blob/master/docs/memory.md#the-numbers
+# https://github.com/Spite-Language/spite_documentation/blob/master/memory.md#the-numbers
 
 var _buffer = Buffer(1)
 var _smallest_value: Long = -128
@@ -47,7 +47,7 @@ func Smallest(): Tiny {
     return -128
 }
 
-# https://github.com/Spite-Language/spite_standard_library/blob/master/docs/memory.md#the-numbers
+# https://github.com/Spite-Language/spite_documentation/blob/master/memory.md#the-numbers
 func set_this(value: Long) {
     crash value >= _smallest_value and value <= _largest_value
     _buffer._write_tiny_at(0, value)
@@ -69,24 +69,6 @@ func absolute(): Tiny {
     var zero: Tiny = 0
     return zero - value
 }
-
-func _bits_and(other: Tiny): Tiny
-
-func _bits_or(other: Tiny): Tiny
-
-func _bits_xor(other: Tiny): Tiny
-
-func _bits_not(): Tiny
-
-func _shifted_left(count: Integer): Tiny
-
-func _shifted_right(count: Integer): Tiny
-
-func _wrapping_sum(other: Tiny): Tiny
-
-func _wrapping_subtract(other: Tiny): Tiny
-
-func _wrapping_multiply(other: Tiny): Tiny
 
 func bits_and(other: Tiny): Tiny {
     return _bits_and(other)
@@ -141,8 +123,6 @@ func clamp(lowest: Tiny, highest: Tiny): Tiny {
     }
     return value
 }
-
-func _bits_as_unsigned(): Byte
 
 func bits_as_unsigned(): Byte {
     return _bits_as_unsigned()
@@ -259,6 +239,26 @@ func trailing_zero_count(): Integer {
     }
     return count
 }
+
+func _bits_and(other: Tiny): Tiny
+
+func _bits_or(other: Tiny): Tiny
+
+func _bits_xor(other: Tiny): Tiny
+
+func _bits_not(): Tiny
+
+func _shifted_left(count: Integer): Tiny
+
+func _shifted_right(count: Integer): Tiny
+
+func _wrapping_sum(other: Tiny): Tiny
+
+func _wrapping_subtract(other: Tiny): Tiny
+
+func _wrapping_multiply(other: Tiny): Tiny
+
+func _bits_as_unsigned(): Byte
 
 func _bit_at(index: Integer): Boolean {
     var moved = _shifted_right(index)

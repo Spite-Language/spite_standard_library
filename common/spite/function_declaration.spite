@@ -24,6 +24,7 @@ var _source_line: Integer
 var _calls: List<Spite.FunctionDeclaration>
 var _called_by: List<Spite.FunctionDeclaration>
 var _has_calls: Boolean
+var _wrappers: List<Spite.Function>
 
 func FunctionDeclaration(
     starting_name: String,
@@ -45,6 +46,7 @@ func FunctionDeclaration(
     starting_calls: List<Spite.FunctionDeclaration>,
     starting_called_by: List<Spite.FunctionDeclaration>,
     starting_has_calls: Boolean,
+    starting_wrappers: List<Spite.Function>,
 ) {
     _name = starting_name
     _hole = starting_hole
@@ -65,6 +67,7 @@ func FunctionDeclaration(
     _calls = starting_calls
     _called_by = starting_called_by
     _has_calls = starting_has_calls
+    _wrappers = starting_wrappers
 }
 
 func get_name(): String {
@@ -119,6 +122,11 @@ func get_called_by(): List<Spite.FunctionDeclaration> {
     return _called_by
 }
 
+# https://github.com/Spite-Language/spite_documentation/blob/master/metaprogramming.md#function-wrappers
+func get_wrappers(): List<Spite.Function> {
+    return _wrappers
+}
+
 func get_source(): String {
     return _source
 }
@@ -133,12 +141,6 @@ func get_source_line(): Integer {
     return _source_line
 }
 
-func _call_on(instance: Console.Debuggable) {
-    crash _called_on
-    var called = _called_on
-    called(instance)
-}
-
 func argument_count(): Integer {
     return _arguments.count()
 }
@@ -150,6 +152,20 @@ func name_fits(pattern: String): Boolean {
         return _fits_around(pattern, opening, closing)
     }
     return _name == pattern
+}
+
+func to_string(): String {
+    return _name
+}
+
+func to_debug(): String {
+    return _name
+}
+
+func _call_on(instance: Console.Debuggable) {
+    crash _called_on
+    var called = _called_on
+    called(instance)
 }
 
 func _fits_around(pattern: String, opening: Integer, closing: Integer): Boolean {
@@ -166,12 +182,4 @@ func _fits_around(pattern: String, opening: Integer, closing: Integer): Boolean 
     var name_length = _name.length()
     var long_enough = name_length > prefix_length + suffix_length
     return long_enough and _name.starts_with(prefix) and _name.ends_with(suffix)
-}
-
-func to_string(): String {
-    return _name
-}
-
-func to_debug(): String {
-    return _name
 }

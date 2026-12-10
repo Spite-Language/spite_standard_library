@@ -3,6 +3,7 @@ generic $item_type
 
 var items = List<$item_type>()
 var random = Random.Unpredictable()
+
 var _held = List<$item_type>()
 var _order = List<Integer>()
 var _next_place = 0

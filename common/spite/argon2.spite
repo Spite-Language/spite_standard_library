@@ -2,6 +2,7 @@ singleton
 
 var random = SecureRandom()
 var base64 = Base64()
+
 var _blake_initial: List<Long> = [
     7640891576956012808
     -4942790177534073029
@@ -174,7 +175,6 @@ var _blake_order: List<Integer> = [
     13
     0
 ]
-
 var _largest_lanes = 255
 var _largest_parsed_cost: Long = 2147483647
 var _largest_hashing_memory_cost = 2000000

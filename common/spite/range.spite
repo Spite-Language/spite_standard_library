@@ -1,0 +1,156 @@
+# https://github.com/Spite-Language/spite_documentation/blob/master/collections.md#a-range-of-numbers
+
+var from: Integer
+var to: Integer
+var step: Integer
+
+func Range(starting_from: Integer, starting_to: Integer, starting_step: Integer) {
+    crash starting_step != 0
+    from = starting_from
+    to = starting_to
+    step = starting_step
+}
+
+func count(): Integer {
+    fallback _reaches(from)
+    return (to - from) / step + 1
+}
+
+func is_empty(): Boolean {
+    return not _reaches(from)
+}
+
+func first(): Integer? {
+    if _reaches(from) {
+        return from
+    }
+    return null
+}
+
+func last(): Integer? {
+    fallback _reaches(from)
+    var steps = (to - from) / step
+    return from + steps * step
+}
+
+func contains(value: Integer): Boolean {
+    var walked = value - from
+    var is_on_the_walk = walked % step == 0 and walked / step >= 0
+    return is_on_the_walk and _reaches(from) and _reaches(value)
+}
+
+func each(callback: Spite.Function<Integer, Nothing>) {
+    var value = from
+    while _reaches(value) {
+        callback(value)
+        value = value + step
+    }
+}
+
+# https://github.com/Spite-Language/spite_documentation/blob/master/collections.md#a-range-of-numbers
+func each_with_index(callback: Spite.Function<Integer, Integer, Nothing>) {
+    var value = from
+    var index = 0
+    while _reaches(value) {
+        callback(value, index)
+        value = value + step
+        index = index + 1
+    }
+}
+
+# https://github.com/Spite-Language/spite_documentation/blob/master/collections.md#a-range-of-numbers
+func map(function: Spite.Function<Integer, $answer_type>): List<$answer_type>
+
+# https://github.com/Spite-Language/spite_documentation/blob/master/collections.md#a-range-of-numbers
+func map_with_index(function: Spite.Function<Integer, Integer, $answer_type>): List<$answer_type>
+
+func filter(test: Spite.Function<Integer, Boolean>): List<Integer> {
+    var filtered = List<Integer>()
+    var value = from
+    while _reaches(value) {
+        if test(value) {
+            filtered.append(value)
+        }
+        value = value + step
+    }
+    return filtered
+}
+
+func count_where(test: Spite.Function<Integer, Boolean>): Integer {
+    var counted = 0
+    var value = from
+    while _reaches(value) {
+        if test(value) {
+            counted = counted + 1
+        }
+        value = value + step
+    }
+    return counted
+}
+
+func any(test: Spite.Function<Integer, Boolean>): Boolean {
+    var value = from
+    while _reaches(value) {
+        if test(value) {
+            return true
+        }
+        value = value + step
+    }
+    return false
+}
+
+func all(test: Spite.Function<Integer, Boolean>): Boolean {
+    var value = from
+    while _reaches(value) {
+        fallback test(value)
+        value = value + step
+    }
+    return true
+}
+
+func find(test: Spite.Function<Integer, Boolean>): Integer? {
+    var value = from
+    while _reaches(value) {
+        if test(value) {
+            return value
+        }
+        value = value + step
+    }
+    return null
+}
+
+func sum(): Integer {
+    var total = 0
+    var value = from
+    while _reaches(value) {
+        total = total + value
+        value = value + step
+    }
+    return total
+}
+
+func reversed(): Range {
+    if not _reaches(from) {
+        return Range(to, from, -step)
+    }
+    var steps = (to - from) / step
+    var final_value = from + steps * step
+    return Range(final_value, from, -step)
+}
+
+func to_list(): List<Integer> {
+    var listed = List<Integer>()
+    var value = from
+    while _reaches(value) {
+        listed.append(value)
+        value = value + step
+    }
+    return listed
+}
+
+func _reaches(value: Integer): Boolean {
+    if step > 0 {
+        return value <= to
+    }
+    return value >= to
+}

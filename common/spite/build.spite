@@ -6,6 +6,7 @@ var executable_path = ""
 var high_ir = false
 var low_ir = false
 var final_classes = ""
+var desugar = false
 var optimization_report = ""
 var optimized = false
 var development = false

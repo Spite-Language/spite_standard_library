@@ -1,14 +1,4 @@
-type Kernel32 {
-    file_attributes: Function<Buffer, Integer>
-    create_directory: Function<Buffer, Long, Integer>
-    remove_directory: Function<Buffer, Integer>
-    move_file_ex: Function<Buffer, Buffer, Integer, Integer>
-    find_first_file: Function<Buffer, Buffer, Long>
-    find_next_file: Function<Long, Buffer, Integer>
-    find_close: Function<Long, Nothing>
-}
-
-var kernel = DynamicLibrary<Kernel32>("kernel32.dll")
+var kernel = Windows.Kernel32()
 var _find_data_bytes = 592
 var _longest_path_characters = 260
 var _reparse_point = 1024
@@ -52,10 +42,7 @@ func _is_a_link(): Boolean {
 }
 
 func _rename_to(new_path: String): Boolean {
-    var wide_path = path._to_wide()
-    var wide_new_path = new_path._to_wide()
-    var moved = _move_file(wide_path, wide_new_path, 0)
-    return moved != 0
+    return kernel.move_file(path, new_path, 0)
 }
 
 func _entry_names(want_folders: Boolean): List<String>? {
@@ -106,10 +93,6 @@ func _create_directory(path: Buffer, security: Long): Integer {
 
 func _remove_directory(path: Buffer): Integer {
     return kernel.remove_directory(path)
-}
-
-func _move_file(path: Buffer, new_path: Buffer, flags: Integer): Integer {
-    return kernel.move_file_ex(path, new_path, flags)
 }
 
 func _find_first_file(pattern: Buffer, found: Buffer): Long {

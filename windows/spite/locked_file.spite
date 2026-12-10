@@ -1,10 +1,4 @@
-type Kernel32 {
-    lock_file_ex: Function<Long, Integer, Integer, Integer, Integer, Buffer, Integer>
-    unlock_file_ex: Function<Long, Integer, Integer, Integer, Buffer, Nothing>
-    close_handle: Function<Long, Nothing>
-}
-
-var kernel = DynamicLibrary<Kernel32>("kernel32.dll")
+var kernel = Windows.Kernel32()
 var _overlapped = Buffer(32)
 var _held = false
 var _handle: Long
@@ -20,15 +14,11 @@ func LockedFile(handle: Long) {
     var reserved = 0
     var every_byte = -1
     var locked = _lock_file(_handle, exclusive, reserved, every_byte, every_byte, _overlapped)
-    _held = locked != 0
+    _held = locked
     if not _held {
         _close_handle(_handle)
         _handle = 0
     }
-}
-
-func _is_held(): Boolean {
-    return _held
 }
 
 func unlock() {
@@ -46,6 +36,10 @@ func drop() {
     unlock()
 }
 
+func _is_held(): Boolean {
+    return _held
+}
+
 func _lock_file(
     handle: Long,
     flags: Integer,
@@ -53,8 +47,8 @@ func _lock_file(
     low_count: Integer,
     high_count: Integer,
     overlapped: Buffer,
-): Integer {
-    return kernel.lock_file_ex(handle, flags, reserved, low_count, high_count, overlapped)
+): Boolean {
+    return kernel.lock_file(handle, flags, reserved, low_count, high_count, overlapped)
 }
 
 func _unlock_file(
@@ -64,7 +58,7 @@ func _unlock_file(
     high_count: Integer,
     overlapped: Buffer,
 ) {
-    kernel.unlock_file_ex(handle, reserved, low_count, high_count, overlapped)
+    kernel.unlock_file(handle, reserved, low_count, high_count, overlapped)
 }
 
 func _close_handle(handle: Long) {

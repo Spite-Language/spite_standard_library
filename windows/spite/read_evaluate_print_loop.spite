@@ -1,39 +1,5 @@
-type Kernel32 {
-    std_handle: Function<Integer, Long>
-    current_process: Function<Long>
-    duplicate_handle: Function<Long, Long, Long, Buffer, Integer, Integer, Integer, Integer>
-    file_type: Function<Long, Integer>
-    set_console_control_handler: Function<Long, Integer, Integer>
-    terminate_process: Function<Long, Integer, Integer>
-    peek_named_pipe: Function<Long, Long, Integer, Long, Buffer, Long, Integer>
-    number_of_console_input_events: Function<Long, Buffer, Integer>
-    peek_console_input: Function<Long, Buffer, Integer, Buffer, Integer>
-    read_file: Function<Long, Buffer, Integer, Buffer, Long, Integer>
-}
-
-var kernel = DynamicLibrary<Kernel32>("kernel32.dll")
-var runtime = DynamicLibrary(
-    "ucrtbase.dll",
-    {
-        "open_file": DynamicLibrary.FunctionDeclaration(
-            "_open",
-            [
-                DynamicLibrary.Argument("path", String),
-                DynamicLibrary.Argument("flags", Integer),
-            ],
-            Integer,
-        ),
-        "duplicate_file": DynamicLibrary.FunctionDeclaration(
-            "_dup2",
-            [
-                DynamicLibrary.Argument("source", Integer),
-                DynamicLibrary.Argument("target", Integer),
-            ],
-            Integer,
-        ),
-        "close_file": DynamicLibrary.FunctionDeclaration("_close", [DynamicLibrary.Argument("file", Integer)], Integer),
-    },
-)
+var kernel = Windows.Kernel32()
+var runtime = Windows.Ucrt()
 var input: Long = 0
 var input_kind = 0
 var held = Buffer(0)
@@ -52,6 +18,22 @@ var _records = 64
 var _record_size = 20
 var _key_event = 1
 var _return_key = 13
+
+# https://github.com/Spite-Language/spite_documentation/blob/master/repl.md#input-and-ending
+func leave_the_program_no_input() {
+    var nothing_to_read = _open_file("NUL", _read_only)
+    fallback nothing_to_read >= 0
+    var moved = _duplicate_file(nothing_to_read, 0)
+    fallback moved == 0
+    var closed = _close_file(nothing_to_read)
+    crash closed == 0
+}
+
+func stop_at_once(kind: Integer): Integer {
+    fallback kind == _control_c or kind == _control_break
+    var process = _current_process()
+    return _terminate_process(process, _interrupted)
+}
 
 # https://github.com/Spite-Language/spite_documentation/blob/master/repl.md#typing-spite-into-a-running-program
 func _start_reading() {
@@ -73,22 +55,6 @@ func _start_reading() {
     if handled != 0 {
         held_callbacks.append(stopping)
     }
-}
-
-# https://github.com/Spite-Language/spite_documentation/blob/master/repl.md#input-and-ending
-func leave_the_program_no_input() {
-    var nothing_to_read = _open_file("NUL", _read_only)
-    fallback nothing_to_read >= 0
-    var moved = _duplicate_file(nothing_to_read, 0)
-    fallback moved == 0
-    var closed = _close_file(nothing_to_read)
-    crash closed == 0
-}
-
-func stop_at_once(kind: Integer): Integer {
-    fallback kind == _control_c or kind == _control_break
-    var process = _current_process()
-    return _terminate_process(process, _interrupted)
 }
 
 func _ready_line(): String? {
@@ -222,7 +188,7 @@ func _taken(end: Integer, after: Integer): String {
 }
 
 func _standard_handle(kind: Integer): Long {
-    return kernel.std_handle(kind)
+    return kernel.standard_handle(kind)
 }
 
 func _current_process(): Long {
@@ -250,23 +216,15 @@ func _set_console_control_handler(handler: Long, add: Integer): Integer {
 }
 
 func _open_file(path: String, flags: Integer): Integer {
-    var call = DynamicLibrary.Call(runtime.functions["open_file"])
-    call.arguments["path"] = path
-    call.arguments["flags"] = flags
-    return call.call()
+    return runtime.open_descriptor(path, flags)
 }
 
 func _duplicate_file(source: Integer, target: Integer): Integer {
-    var call = DynamicLibrary.Call(runtime.functions["duplicate_file"])
-    call.arguments["source"] = source
-    call.arguments["target"] = target
-    return call.call()
+    return runtime.duplicate_file(source, target)
 }
 
 func _close_file(file: Integer): Integer {
-    var call = DynamicLibrary.Call(runtime.functions["close_file"])
-    call.arguments["file"] = file
-    return call.call()
+    return runtime.close_file(file)
 }
 
 func _terminate_process(process: Long, exit_code: Integer): Integer {
@@ -278,7 +236,7 @@ func _peek_named_pipe(pipe: Long, buffer: Long, size: Integer, read: Long, avail
 }
 
 func _number_of_console_input_events(input: Long, count: Buffer): Integer {
-    return kernel.number_of_console_input_events(input, count)
+    return kernel.console_input_event_count(input, count)
 }
 
 func _peek_console_input(input: Long, records: Buffer, length: Integer, read: Buffer): Integer {
