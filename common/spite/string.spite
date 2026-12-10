@@ -81,6 +81,16 @@ func String(from: Json.Value): String? {
     return from.text
 }
 
+# https://github.com/Spite-Language/spite_documentation/blob/master/foreign_libraries.md#c-classes
+func String(from: DynamicLibrary.CString): String? {
+    return from._text
+}
+
+# https://github.com/Spite-Language/spite_documentation/blob/master/foreign_libraries.md#rooms
+func String(from: DynamicLibrary.CBuffer): String? {
+    return from._text()
+}
+
 func length(): Integer {
     return _length
 }

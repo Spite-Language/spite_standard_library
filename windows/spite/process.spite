@@ -1,66 +1,5 @@
-type Kernel32 {
-    close_handle: Function<Long, Nothing>
-    create_process: Function<Long, Buffer, Long, Long, Integer, Integer, Long, Long, Buffer, Buffer, Integer>
-    terminate_process: Function<Long, Integer, Nothing>
-    tick_count64: Function<Long>
-    terminate_job_object: Function<Long, Integer, Nothing>
-    sleep: Function<Integer, Nothing>
-    exit_code_process: Function<Long, Buffer, Integer>
-    peek_named_pipe: Function<Long, Long, Integer, Long, Buffer, Long, Integer>
-    read_file: Function<Long, Buffer, Integer, Buffer, Long, Integer>
-    resume_thread: Function<Long, Nothing>
-    create_job_object: Function<Long, Long, Long>
-    set_information_job_object: Function<Long, Integer, Buffer, Integer, Nothing>
-    assign_process_to_job_object: Function<Long, Long, Integer>
-    create_pipe: Function<Buffer, Buffer, Buffer, Integer, Integer>
-    set_handle_information: Function<Long, Integer, Integer, Nothing>
-    std_handle: Function<Integer, Long>
-    duplicate_handle: Function<Long, Long, Long, Buffer, Integer, Integer, Integer, Integer>
-}
-
-var library = DynamicLibrary(
-    "ucrtbase.dll",
-    {
-        "set_error_number": DynamicLibrary.FunctionDeclaration(
-            "_set_errno",
-            [
-                DynamicLibrary.Argument("value", Integer),
-            ],
-            Nothing,
-        ),
-        "system": DynamicLibrary.FunctionDeclaration("_wsystem", [DynamicLibrary.Argument("command", Buffer)], Integer),
-        "error_number_into": DynamicLibrary.FunctionDeclaration(
-            "_get_errno",
-            [
-                DynamicLibrary.Argument("room", Buffer),
-            ],
-            Nothing,
-        ),
-    },
-)
-var kernel = DynamicLibrary<Kernel32>("kernel32.dll")
-var kernel_declared = DynamicLibrary(
-    "kernel32.dll",
-    {
-        "wait_for_single_object": DynamicLibrary.FunctionDeclaration(
-            "WaitForSingleObject",
-            [
-                DynamicLibrary.Argument("handle", Long),
-                DynamicLibrary.Argument("milliseconds", Integer),
-            ],
-            Integer,
-        ),
-        "wait_for_object": DynamicLibrary.FunctionDeclaration(
-            "WaitForSingleObject",
-            [
-                DynamicLibrary.Argument("handle", Long),
-                DynamicLibrary.Argument("milliseconds", Integer),
-            ],
-            Nothing,
-        ),
-    },
-)
-
+var library = Windows.Ucrt()
+var kernel = Windows.Kernel32()
 var _pipe_size = 1048576
 var _chunk_size = 65536
 var _pause_milliseconds = 10
@@ -425,21 +364,15 @@ func _escaped_backslashes(count: Integer, before_quote: Boolean): String {
 }
 
 func _set_error_number(value: Integer) {
-    var call = DynamicLibrary.Call(library.functions["set_error_number"])
-    call.arguments["value"] = value
-    call.call()
+    library.set_error_number(value)
 }
 
 func _system(command: Buffer): Integer {
-    var call = DynamicLibrary.Call(library.functions["system"])
-    call.arguments["command"] = command
-    return call.call()
+    return library.system(command)
 }
 
 func _error_number_into(room: Buffer) {
-    var call = DynamicLibrary.Call(library.functions["error_number_into"])
-    call.arguments["room"] = room
-    call.call()
+    library.error_number_into(room)
 }
 
 func _close_handle(handle: Long) {
@@ -473,22 +406,19 @@ func _create_process(
 }
 
 func _terminate_process(process: Long, exit_code: Integer) {
-    kernel.terminate_process(process, exit_code)
+    kernel.end_process(process, exit_code)
 }
 
 func _wait_for_single_object(handle: Long, milliseconds: Integer): Integer {
-    var call = DynamicLibrary.Call(kernel_declared.functions["wait_for_single_object"])
-    call.arguments["handle"] = handle
-    call.arguments["milliseconds"] = milliseconds
-    return call.call()
+    return kernel.wait_for_single_object(handle, milliseconds)
 }
 
 func _tick_count(): Long {
-    return kernel.tick_count64()
+    return kernel.tick_count()
 }
 
 func _terminate_job_object(job: Long, exit_code: Integer) {
-    kernel.terminate_job_object(job, exit_code)
+    kernel.terminate_job(job, exit_code)
 }
 
 func _sleep(milliseconds: Integer) {
@@ -496,7 +426,7 @@ func _sleep(milliseconds: Integer) {
 }
 
 func _exit_code_of_process(process: Long, exit_code: Buffer): Integer {
-    return kernel.exit_code_process(process, exit_code)
+    return kernel.process_exit_code(process, exit_code)
 }
 
 func _peek_named_pipe(pipe: Long, buffer: Long, size: Integer, read: Long, available: Buffer, left: Long): Integer {
@@ -512,15 +442,15 @@ func _resume_thread(thread: Long) {
 }
 
 func _create_job_object(security: Long, name: Long): Long {
-    return kernel.create_job_object(security, name)
+    return kernel.create_job(security, name)
 }
 
 func _set_information_job_object(job: Long, kind: Integer, information: Buffer, size: Integer) {
-    kernel.set_information_job_object(job, kind, information, size)
+    kernel.set_job_information(job, kind, information, size)
 }
 
 func _assign_process_to_job_object(job: Long, process: Long): Integer {
-    return kernel.assign_process_to_job_object(job, process)
+    return kernel.assign_process_to_job(job, process)
 }
 
 func _create_pipe(reading: Buffer, writing: Buffer, security: Buffer, size: Integer): Integer {
@@ -532,7 +462,7 @@ func _set_handle_information(handle: Long, mask: Integer, flags: Integer) {
 }
 
 func _standard_handle(kind: Integer): Long {
-    return kernel.std_handle(kind)
+    return kernel.standard_handle(kind)
 }
 
 func _duplicate_handle(
@@ -548,8 +478,5 @@ func _duplicate_handle(
 }
 
 func _wait_for_object(handle: Long, milliseconds: Integer) {
-    var call = DynamicLibrary.Call(kernel_declared.functions["wait_for_object"])
-    call.arguments["handle"] = handle
-    call.arguments["milliseconds"] = milliseconds
-    call.call()
+    kernel.wait_for_object(handle, milliseconds)
 }

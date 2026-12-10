@@ -1,30 +1,29 @@
-# https://github.com/Spite-Language/spite_documentation/blob/master/foreign_libraries.md#rooms
-union Passed {
-    DynamicLibrary.Argument
-    DynamicLibrary.Room
-    DynamicLibrary.RoomSize
-}
-
 # https://github.com/Spite-Language/spite_documentation/blob/master/foreign_libraries.md#declaring-a-foreign-function
-var _symbol: String
-var _arguments: List<DynamicLibrary.FunctionDeclaration.Passed>
+var _name = ""
+var _address: Long = 0
+var _arguments: List<DynamicLibrary.Argument>
 var _returns: Spite.FunctionDeclaration.Returned
 
 func FunctionDeclaration(
-    starting_symbol: String,
-    starting_arguments: List<DynamicLibrary.FunctionDeclaration.Passed>,
+    named: DynamicLibrary.Export,
+    starting_arguments: List<DynamicLibrary.Argument>,
     starting_returns: Spite.FunctionDeclaration.Returned,
 ) {
-    _symbol = starting_symbol
+    _name = named.name
+    _address = named.address
     _arguments = starting_arguments
     _returns = starting_returns
 }
 
-func get_symbol(): String {
-    return _symbol
+func get_name(): String {
+    return _name
 }
 
-func get_arguments(): List<DynamicLibrary.FunctionDeclaration.Passed> {
+func get_address(): Long {
+    return _address
+}
+
+func get_arguments(): List<DynamicLibrary.Argument> {
     return _arguments
 }
 
@@ -33,5 +32,5 @@ func get_returns(): Spite.FunctionDeclaration.Returned {
 }
 
 func to_debug(): String {
-    return _symbol
+    return _name
 }
