@@ -1,5 +1,6 @@
 var _name: String
 var _name_with_outer_classes: String
+var _fingerprint: Long
 var _outer_class: Spite.Class?
 var _is_singleton: Boolean
 var _is_enum: Boolean
@@ -23,6 +24,7 @@ var _call_declarations: List<Spite.CallDeclaration>
 func Class(
     starting_name: String,
     starting_name_with_outer_classes: String,
+    starting_fingerprint: Long,
     starting_outer_class: Spite.Class?,
     starting_is_singleton: Boolean,
     starting_is_enum: Boolean,
@@ -45,6 +47,7 @@ func Class(
 ) {
     _name = starting_name
     _name_with_outer_classes = starting_name_with_outer_classes
+    _fingerprint = starting_fingerprint
     _outer_class = starting_outer_class
     _is_singleton = starting_is_singleton
     _is_enum = starting_is_enum
@@ -72,6 +75,11 @@ func get_name(): String {
 
 func get_name_with_outer_classes(): String {
     return _name_with_outer_classes
+}
+
+# https://github.com/Spite-Language/spite_documentation/blob/master/reflection.md#a-fingerprint-names-a-declaration-for-good
+func get_fingerprint(): Long {
+    return _fingerprint
 }
 
 func get_outer_class(): Spite.Class? {
