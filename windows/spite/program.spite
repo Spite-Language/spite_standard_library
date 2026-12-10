@@ -1,64 +1,10 @@
-# https://github.com/Spite-Language/spite_documentation/blob/master/foreign_libraries.md#rooms
-type WideRoom {
-    text: DynamicLibrary.WideText
-}
-
-type Kernel32 {
-    sleep: Function<Long, Nothing>
-    create_waitable_timer_ex: Function<Long, Long, Integer, Integer, Long>
-    close_handle: Function<Long, Nothing>
-    set_waitable_timer: Function<Long, Buffer, Integer, Long, Long, Integer, Integer>
-    wait_for_single_object: Function<Long, Integer, Integer>
-    command_line: Function<Long>
-    lstrlen: Function<Long, Integer>
-    lstrcpyn: Function<Buffer, Long, Integer, Nothing>
-}
-
-var _library = DynamicLibrary(
-    "ucrtbase.dll",
-    {
-        "exit": DynamicLibrary.FunctionDeclaration("exit", [DynamicLibrary.Argument("code", Integer)], Nothing),
-    },
-)
-var kernel = DynamicLibrary<Kernel32>("kernel32.dll")
-var kernel_declared = DynamicLibrary(
-    "kernel32.dll",
-    {
-        "current_directory": DynamicLibrary.FunctionDeclaration(
-            "GetCurrentDirectoryW",
-            [
-                DynamicLibrary.RoomSize("size", Integer),
-                DynamicLibrary.Room("room", WideRoom, 'answer_is_the_size_needed'),
-            ],
-            Integer,
-        ),
-        "module_file_name": DynamicLibrary.FunctionDeclaration(
-            "GetModuleFileNameW",
-            [
-                DynamicLibrary.Argument("module", Long),
-                DynamicLibrary.Room("room", WideRoom, 'doubled_until_it_fits'),
-                DynamicLibrary.RoomSize("size", Integer),
-            ],
-            Integer,
-        ),
-        "environment_variable": DynamicLibrary.FunctionDeclaration(
-            "GetEnvironmentVariableW",
-            [
-                DynamicLibrary.Argument("name", Buffer),
-                DynamicLibrary.Room("room", WideRoom, 'answer_is_the_size_needed'),
-                DynamicLibrary.RoomSize("size", Integer),
-            ],
-            Integer,
-        ),
-    },
-)
-
+var _library = Windows.Ucrt()
+var kernel = Windows.Kernel32()
 var _timer_all_access = 2031619
+var _longest_classic_path = 260
 
 func exit(code: Integer) {
-    var call = DynamicLibrary.Call(_library.functions["exit"])
-    call.arguments["code"] = code
-    call.call()
+    _library.exit(code)
 }
 
 func sleep(duration: Duration) {
@@ -80,28 +26,44 @@ func sleep(duration: Duration) {
     _close_handle(timer)
 }
 
+# https://github.com/Spite-Language/spite_documentation/blob/master/foreign_libraries.md#rooms
 func working_directory(): String? {
-    var call = DynamicLibrary.Call(kernel_declared.functions["current_directory"])
-    var room = call.call()
-    fallback room
-    return room.text.to_string()
+    var size = _longest_classic_path
+    var room = DynamicLibrary.CWideBuffer(size)
+    var answered = kernel.current_directory(size, room)
+    while answered >= size {
+        size = answered
+        room = DynamicLibrary.CWideBuffer(size)
+        answered = kernel.current_directory(size, room)
+    }
+    fallback answered != 0
+    return room
 }
 
 func executable_path(): String? {
-    var call = DynamicLibrary.Call(kernel_declared.functions["module_file_name"])
-    call.arguments["module"] = 0
-    var room = call.call()
-    fallback room
-    return room.text.to_string()
+    var size = _longest_classic_path
+    var room = DynamicLibrary.CWideBuffer(size)
+    var answered = kernel.module_file_name(0, room, size)
+    while answered >= size {
+        size = size * 2
+        room = DynamicLibrary.CWideBuffer(size)
+        answered = kernel.module_file_name(0, room, size)
+    }
+    fallback answered != 0
+    return room
 }
 
 func environment(name: String): String? {
-    var wide_name = name._to_wide()
-    var call = DynamicLibrary.Call(kernel_declared.functions["environment_variable"])
-    call.arguments["name"] = wide_name
-    var room = call.call()
-    fallback room
-    return room.text.to_string()
+    var size = _longest_classic_path
+    var room = DynamicLibrary.CWideBuffer(size)
+    var answered = kernel.environment_variable(name, room, size)
+    while answered >= size {
+        size = answered
+        room = DynamicLibrary.CWideBuffer(size)
+        answered = kernel.environment_variable(name, room, size)
+    }
+    fallback answered != 0
+    return room
 }
 
 func command_line(): String {
@@ -211,7 +173,7 @@ func _sleep_for(milliseconds: Long) {
 }
 
 func _create_waitable_timer(security: Long, name: Long, flags: Integer, access: Integer): Long {
-    return kernel.create_waitable_timer_ex(security, name, flags, access)
+    return kernel.create_waitable_timer(security, name, flags, access)
 }
 
 func _close_handle(handle: Long) {
@@ -238,9 +200,9 @@ func _command_line_address(): Long {
 }
 
 func _wide_text_length(address: Long): Integer {
-    return kernel.lstrlen(address)
+    return kernel.wide_text_length(address)
 }
 
 func _copy_wide_text(room: Buffer, address: Long, length: Integer) {
-    kernel.lstrcpyn(room, address, length)
+    kernel.copy_wide_text(room, address, length)
 }

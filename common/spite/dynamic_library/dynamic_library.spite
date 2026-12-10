@@ -1,31 +1,30 @@
-singleton
-
-# https://github.com/Spite-Language/spite_documentation/blob/master/foreign_libraries.md#rooms
-enum Sizing {
-    'answer_is_the_size_needed'
-    'doubled_until_it_fits'
-    'asked_with_no_room_first'
-    'answer_is_what_arrived'
-    'fixed_size'
-}
-
-# https://github.com/Spite-Language/spite_documentation/blob/master/foreign_libraries.md#declaring-a-foreign-function
+# https://github.com/Spite-Language/spite_documentation/blob/master/foreign_libraries.md#opening-a-library
 var handle: Long = 0
-var file_name: String
 
-func DynamicLibrary(library_file_name: String) {
-    file_name = library_file_name
-    handle = open_library(library_file_name)
+var file_name = ""
+var declarations = Dictionary<String, DynamicLibrary.FunctionDeclaration>()
+
+func load_file(path: String): Boolean {
+    _close_library(handle)
+    file_name = path
+    handle = _open_library(path)
+    return handle != 0
 }
 
-func open_library(library_file_name: String): Long
-
-func close_library(library_handle: Long)
+# https://github.com/Spite-Language/spite_documentation/blob/master/foreign_libraries.md#what-a-library-exports
+func get_exports(): List<DynamicLibrary.Export> {
+    var nothing_exported = List<DynamicLibrary.Export>()
+    return nothing_exported
+}
 
 func drop() {
-    close_library(handle)
+    _close_library(handle)
 }
 
 func to_debug(): String {
     return "DynamicLibrary {file_name}"
 }
+
+func _open_library(path: String): Long
+
+func _close_library(library_handle: Long)
