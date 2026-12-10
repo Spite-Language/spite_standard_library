@@ -6,6 +6,7 @@ union Returned {
 }
 
 var _name: String
+var _fingerprint: Long
 var _hole: String
 var _index: Integer
 var _arguments: List<Spite.Argument>
@@ -27,6 +28,7 @@ var _has_calls: Boolean
 
 func FunctionDeclaration(
     starting_name: String,
+    starting_fingerprint: Long,
     starting_hole: String,
     starting_index: Integer,
     starting_arguments: List<Spite.Argument>,
@@ -47,6 +49,7 @@ func FunctionDeclaration(
     starting_has_calls: Boolean,
 ) {
     _name = starting_name
+    _fingerprint = starting_fingerprint
     _hole = starting_hole
     _index = starting_index
     _arguments = starting_arguments
@@ -69,6 +72,11 @@ func FunctionDeclaration(
 
 func get_name(): String {
     return _name
+}
+
+# https://github.com/Spite-Language/spite_documentation/blob/master/reflection.md#a-fingerprint-names-a-declaration-for-good
+func get_fingerprint(): Long {
+    return _fingerprint
 }
 
 func get_hole(): String {
