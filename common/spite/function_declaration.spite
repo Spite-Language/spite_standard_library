@@ -24,7 +24,7 @@ var _source_line: Integer
 var _calls: List<Spite.FunctionDeclaration>
 var _called_by: List<Spite.FunctionDeclaration>
 var _has_calls: Boolean
-var _wrappers: List<Spite.FunctionDeclaration>
+var _wrappers: List<Spite.Function>
 
 func FunctionDeclaration(
     starting_name: String,
@@ -46,7 +46,7 @@ func FunctionDeclaration(
     starting_calls: List<Spite.FunctionDeclaration>,
     starting_called_by: List<Spite.FunctionDeclaration>,
     starting_has_calls: Boolean,
-    starting_wrappers: List<Spite.FunctionDeclaration>,
+    starting_wrappers: List<Spite.Function>,
 ) {
     _name = starting_name
     _hole = starting_hole
@@ -123,7 +123,7 @@ func get_called_by(): List<Spite.FunctionDeclaration> {
 }
 
 # https://github.com/Spite-Language/spite_documentation/blob/master/metaprogramming.md#function-wrappers
-func get_wrappers(): List<Spite.FunctionDeclaration> {
+func get_wrappers(): List<Spite.Function> {
     return _wrappers
 }
 
