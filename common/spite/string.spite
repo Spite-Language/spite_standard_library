@@ -75,6 +75,12 @@ var _lowercase_u_code = 117
 var _lowercase_y_code = 121
 var _lowercase_z_code = 122
 
+# https://github.com/Spite-Language/spite_documentation/blob/master/json.md#a-class-converts-from-a-json-value
+func String(from: Json.Value): String? {
+    fallback from.class == Json.Text
+    return from.text
+}
+
 # https://github.com/Spite-Language/spite_documentation/blob/master/foreign_libraries.md#c-classes
 func String(from: DynamicLibrary.CString): String? {
     return from._text
@@ -83,12 +89,6 @@ func String(from: DynamicLibrary.CString): String? {
 # https://github.com/Spite-Language/spite_documentation/blob/master/foreign_libraries.md#rooms
 func String(from: DynamicLibrary.CBuffer): String? {
     return from._text()
-}
-
-# https://github.com/Spite-Language/spite_documentation/blob/master/json.md#a-class-converts-from-a-json-value
-func String(from: Json.Value): String? {
-    fallback from.class == Json.Text
-    return from.text
 }
 
 func length(): Integer {
