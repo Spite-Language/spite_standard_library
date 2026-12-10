@@ -289,31 +289,6 @@ func run(line: String) {
     answer = _shown_now
 }
 
-# https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#a-crash-in-a-line-or-a-swap-leaves-the-program-running
-func _ran_rescued(): Boolean {
-    reloader._crash_report = ""
-    _shown_now = null
-    _line_crashed = false
-    var crashed = _crashed_calling(_run_the_line_now)
-    if not crashed {
-        return true
-    }
-    var report = reloader._crash_report.trim()
-    answer = "the line crashed, and the program goes on:\n{report}"
-    answered_well = false
-    _line_crashed = true
-    return false
-}
-
-func _run_the_line_now() {
-    var runner = line_runner
-    crash runner
-    _shown_now = runner()
-}
-
-# https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#a-crash-in-a-line-or-a-swap-leaves-the-program-running
-func _crashed_calling(called: Spite.Function<Nothing>): Boolean
-
 func take_a_variable(fact: String) {
     var parts = fact.split("\t")
     var name = parts[1]
@@ -450,3 +425,28 @@ func json_escaped(text: String): String {
     crash rest
     return "{written}{rest}"
 }
+
+# https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#a-crash-in-a-line-or-a-swap-leaves-the-program-running
+func _ran_rescued(): Boolean {
+    reloader._crash_report = ""
+    _shown_now = null
+    _line_crashed = false
+    var crashed = _crashed_calling(_run_the_line_now)
+    if not crashed {
+        return true
+    }
+    var report = reloader._crash_report.trim()
+    answer = "the line crashed, and the program goes on:\n{report}"
+    answered_well = false
+    _line_crashed = true
+    return false
+}
+
+func _run_the_line_now() {
+    var runner = line_runner
+    crash runner
+    _shown_now = runner()
+}
+
+# https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#a-crash-in-a-line-or-a-swap-leaves-the-program-running
+func _crashed_calling(called: Spite.Function<Nothing>): Boolean

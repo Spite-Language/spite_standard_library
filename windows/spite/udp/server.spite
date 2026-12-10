@@ -80,6 +80,7 @@ var _sockets = DynamicLibrary(
         ),
     },
 )
+
 var _winsock_version_2_2 = 514
 
 func _start_sockets() {

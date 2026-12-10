@@ -1,5 +1,6 @@
 var status = 200
 var headers = Dictionary<String, String>()
+
 var _body = Buffer(0)
 var _ok_status = 200
 var _created_status = 201

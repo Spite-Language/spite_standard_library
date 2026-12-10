@@ -2,6 +2,7 @@ singleton
 
 var _program = Program()
 var _console = Console()
+
 var _given: List<String> = _program._arguments()
 var _loaded = Dictionary<String, String>()
 var _read_names = List<String>()
@@ -12,8 +13,6 @@ func Environment() {
     _read_settings()
     _refuse_the_undeclared()
 }
-
-func _read_settings() { }
 
 func load_from_file(path: Path): Boolean {
     var file = File(path)
@@ -30,68 +29,6 @@ func load_from_file(path: Path): Boolean {
     var written = path.written
     _report_unknown(written)
     return true
-}
-
-func _name_of(argument: String): String {
-    fallback argument.starts_with("--")
-    var length = argument.length()
-    var written = argument.slice(2, length)
-    crash written
-    var equals = written.index_of("=")
-    if equals {
-        var named = written.slice(0, equals)
-        crash named
-        written = named
-    }
-    return written.replace("-", "_")
-}
-
-# https://github.com/Spite-Language/spite_documentation/blob/master/programs.md#run-time-settings-environment
-func _refuse_the_undeclared() {
-    var index = 0
-    while index < _given.count() {
-        var argument = _given[index]
-        _refuse_if_undeclared(argument)
-        index = index + 1
-    }
-}
-
-func _refuse_if_undeclared(argument: String) {
-    if not argument.starts_with("--") {
-        var first = "error: '{argument}' is given by position: every value on the command line is a named setting"
-        _console.error("{first}, like --name={argument}, declared in spite/environment.spite as 'var name = \"\"'")
-        _program.exit(1)
-    }
-    fallback not _defers_the_undeclared
-    var name = _name_of(argument)
-    fallback not _read_names.contains(name)
-    if name.is_empty() {
-        _console.error(
-            "error: '{argument}' is not a separator: every value on the command line is a named setting, given as --name=value",
-        )
-        _program.exit(1)
-    }
-    var flag = name.replace("_", "-")
-    var first = "error: '--{flag}' names no setting of Environment"
-    _console.error(
-        "{first}: declare it in spite/environment.spite, like 'var {name} = \"\"', and the program reads it as Environment().{name}",
-    )
-    _program.exit(1)
-}
-
-# https://github.com/Spite-Language/spite_documentation/blob/master/compiler.md#pass-settings-to-the-program
-func _given_flags(): List<String> {
-    _defers_the_undeclared = true
-    var flags = List<String>()
-    var index = 0
-    while index < _given.count() {
-        var argument = _given[index]
-        if argument.starts_with("--") {
-            flags.append(argument)
-        }
-        index = index + 1
-    }
-    return flags
 }
 
 func boolean_setting(name: String, declared: Boolean): Boolean {
@@ -161,6 +98,70 @@ func enum_setting(name: String, declared: String, names: String): String {
     )
     _program.exit(1)
     return declared
+}
+
+func _read_settings() { }
+
+func _name_of(argument: String): String {
+    fallback argument.starts_with("--")
+    var length = argument.length()
+    var written = argument.slice(2, length)
+    crash written
+    var equals = written.index_of("=")
+    if equals {
+        var named = written.slice(0, equals)
+        crash named
+        written = named
+    }
+    return written.replace("-", "_")
+}
+
+# https://github.com/Spite-Language/spite_documentation/blob/master/programs.md#run-time-settings-environment
+func _refuse_the_undeclared() {
+    var index = 0
+    while index < _given.count() {
+        var argument = _given[index]
+        _refuse_if_undeclared(argument)
+        index = index + 1
+    }
+}
+
+func _refuse_if_undeclared(argument: String) {
+    if not argument.starts_with("--") {
+        var first = "error: '{argument}' is given by position: every value on the command line is a named setting"
+        _console.error("{first}, like --name={argument}, declared in spite/environment.spite as 'var name = \"\"'")
+        _program.exit(1)
+    }
+    fallback not _defers_the_undeclared
+    var name = _name_of(argument)
+    fallback not _read_names.contains(name)
+    if name.is_empty() {
+        _console.error(
+            "error: '{argument}' is not a separator: every value on the command line is a named setting, given as --name=value",
+        )
+        _program.exit(1)
+    }
+    var flag = name.replace("_", "-")
+    var first = "error: '--{flag}' names no setting of Environment"
+    _console.error(
+        "{first}: declare it in spite/environment.spite, like 'var {name} = \"\"', and the program reads it as Environment().{name}",
+    )
+    _program.exit(1)
+}
+
+# https://github.com/Spite-Language/spite_documentation/blob/master/compiler.md#pass-settings-to-the-program
+func _given_flags(): List<String> {
+    _defers_the_undeclared = true
+    var flags = List<String>()
+    var index = 0
+    while index < _given.count() {
+        var argument = _given[index]
+        if argument.starts_with("--") {
+            flags.append(argument)
+        }
+        index = index + 1
+    }
+    return flags
 }
 
 func _load_line(line: String) {

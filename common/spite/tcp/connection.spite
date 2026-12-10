@@ -1,6 +1,7 @@
 var handle: Long = -1
 var pending = ""
 var closed = true
+
 var _first_lead_byte = 192
 var _first_three_byte_lead = 224
 var _first_four_byte_lead = 240
@@ -49,35 +50,6 @@ func read_as_string(): String? {
         missing = missing - more_count
     }
     return text
-}
-
-func _missing_from_last_character(bytes: Buffer): Integer {
-    var count = bytes.count()
-    var at = count - 1
-    var oldest = count - 3
-    var lead = 0
-    while at >= 0 and at >= oldest and lead == 0 {
-        var read = bytes[at]
-        crash read
-        var code: Integer = read
-        fallback code >= 128
-        if code >= _first_lead_byte {
-            lead = code
-        } else {
-            at = at - 1
-        }
-    }
-    fallback lead >= _first_lead_byte
-    fallback lead < _first_byte_no_character_starts_with
-    var length = 4
-    if lead < _first_three_byte_lead {
-        length = 2
-    } else if lead < _first_four_byte_lead {
-        length = 3
-    }
-    var before = bytes.read_string_at(0, at)
-    fallback before
-    return length - (count - at)
 }
 
 func write_string(text: String): Boolean {
@@ -130,6 +102,35 @@ func close() {
 
 func drop() {
     close()
+}
+
+func _missing_from_last_character(bytes: Buffer): Integer {
+    var count = bytes.count()
+    var at = count - 1
+    var oldest = count - 3
+    var lead = 0
+    while at >= 0 and at >= oldest and lead == 0 {
+        var read = bytes[at]
+        crash read
+        var code: Integer = read
+        fallback code >= 128
+        if code >= _first_lead_byte {
+            lead = code
+        } else {
+            at = at - 1
+        }
+    }
+    fallback lead >= _first_lead_byte
+    fallback lead < _first_byte_no_character_starts_with
+    var length = 4
+    if lead < _first_three_byte_lead {
+        length = 2
+    } else if lead < _first_four_byte_lead {
+        length = 3
+    }
+    var before = bytes.read_string_at(0, at)
+    fallback before
+    return length - (count - at)
 }
 
 func _connect_to(address: IpAddress, port: Integer): Boolean {

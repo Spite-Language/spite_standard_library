@@ -50,10 +50,12 @@ var _system = DynamicLibrary(
         "text_length": DynamicLibrary.FunctionDeclaration("strlen", [DynamicLibrary.Argument("text", Buffer)], Long),
     },
 )
+
 var _longest_path = 4096
 var _chunk_size = 65536
 var _interrupted = -4
 var _nanoseconds_per_second: Long = 1000000000
+var _nanoseconds_per_millisecond: Long = 1000000
 
 func exit(code: Integer) {
     var call = DynamicLibrary.Call(_system.functions["exit"])
@@ -62,10 +64,11 @@ func exit(code: Integer) {
 }
 
 func sleep(duration: Duration) {
-    var nanoseconds = duration.total('nanoseconds')
-    if nanoseconds < 0 {
-        nanoseconds = 0
+    var milliseconds = duration.total('milliseconds')
+    if milliseconds < 0 {
+        milliseconds = 0
     }
+    var nanoseconds = milliseconds * _nanoseconds_per_millisecond
     var wanted = Buffer(16)
     wanted.append_long_little_endian(nanoseconds / _nanoseconds_per_second)
     wanted.append_long_little_endian(nanoseconds % _nanoseconds_per_second)

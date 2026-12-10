@@ -1,4 +1,4 @@
-# https://github.com/Spite-Language/spite_standard_library/blob/master/docs/memory.md#the-list
+# https://github.com/Spite-Language/spite_documentation/blob/master/memory.md#the-list
 
 generic $element_type
 
@@ -7,36 +7,8 @@ var _length = 0
 var _capacity = 0
 var _observer = Observer<ListChange<$element_type>>()
 
-func _read_value(index: Integer): $element_type
-
-func _write_value(index: Integer, value: $element_type)
-
-func _forget_value(index: Integer)
-
-func _shrink_to(kept_count: Integer) {
-    var index = kept_count
-    while index < _length {
-        _forget_value(index)
-        index = index + 1
-    }
-    _length = kept_count
-}
-
 func count(): Integer {
     return _length
-}
-
-# https://github.com/Spite-Language/spite_standard_library/blob/master/docs/memory.md#the-list
-func _has_equal_items(other: List<$element_type>): Boolean {
-    fallback _length == other._length
-    var index = 0
-    while index < _length {
-        var mine = _read_value(index)
-        var theirs = other._read_value(index)
-        fallback mine == theirs
-        index = index + 1
-    }
-    return true
 }
 
 func is_empty(): Boolean {
@@ -212,6 +184,22 @@ func each(callback: Spite.Function<$element_type, Nothing>) {
         index = index + 1
     }
 }
+
+# https://github.com/Spite-Language/spite_documentation/blob/master/collections.md#passing-a-function-for-each-element
+func each_with_index(callback: Spite.Function<$element_type, Integer, Nothing>) {
+    var index = 0
+    while index < _length {
+        var held = _read_value(index)
+        callback(held, index)
+        index = index + 1
+    }
+}
+
+# https://github.com/Spite-Language/spite_documentation/blob/master/collections.md#passing-a-function-for-each-element
+func map(function: Spite.Function<$element_type, $answer_type>): List<$answer_type>
+
+# https://github.com/Spite-Language/spite_documentation/blob/master/collections.md#passing-a-function-for-each-element
+func map_with_index(function: Spite.Function<$element_type, Integer, $answer_type>): List<$answer_type>
 
 func deep_copy(): List<$element_type> {
     var copied = List<$element_type>()
@@ -389,24 +377,6 @@ func sort_by(measure: Spite.Function<$element_type, Integer>): List<$element_typ
     return sorted
 }
 
-func _move_values_up(from: Integer, wanted: Integer) {
-    var index = wanted - 1
-    while index >= 0 {
-        var held = _read_value(from + index)
-        _write_value(from + index + 1, held)
-        index = index - 1
-    }
-}
-
-func _move_values(from: Integer, to: Integer, wanted: Integer) {
-    var index = 0
-    while index < wanted {
-        var held = _read_value(from + index)
-        _write_value(to + index, held)
-        index = index + 1
-    }
-}
-
 func reverse() {
     var low = 0
     var high = _length - 1
@@ -530,15 +500,6 @@ func sum_member(member: Spite.AttributeDeclaration): member.class {
 
 func each_member(member: Spite.AttributeDeclaration) {
     _each_range_member(member, 0, _length)
-}
-
-func _each_range_member(member: Spite.AttributeDeclaration, start: Integer, end: Integer) {
-    var index = start
-    while index < end {
-        var item = _read_value(index)
-        item.attributes[member].value
-        index = index + 1
-    }
 }
 
 func map_members(member: Spite.AttributeDeclaration): List<member.class> {
@@ -674,6 +635,61 @@ func to_json(): String {
     }
     var joined = written.join(",")
     return "[{joined}]"
+}
+
+func _read_value(index: Integer): $element_type
+
+func _write_value(index: Integer, value: $element_type)
+
+func _forget_value(index: Integer)
+
+func _shrink_to(kept_count: Integer) {
+    var index = kept_count
+    while index < _length {
+        _forget_value(index)
+        index = index + 1
+    }
+    _length = kept_count
+}
+
+# https://github.com/Spite-Language/spite_documentation/blob/master/memory.md#the-list
+func _has_equal_items(other: List<$element_type>): Boolean {
+    fallback _length == other._length
+    var index = 0
+    while index < _length {
+        var mine = _read_value(index)
+        var theirs = other._read_value(index)
+        fallback mine == theirs
+        index = index + 1
+    }
+    return true
+}
+
+func _move_values_up(from: Integer, wanted: Integer) {
+    var index = wanted - 1
+    while index >= 0 {
+        var held = _read_value(from + index)
+        _write_value(from + index + 1, held)
+        index = index - 1
+    }
+}
+
+func _move_values(from: Integer, to: Integer, wanted: Integer) {
+    var index = 0
+    while index < wanted {
+        var held = _read_value(from + index)
+        _write_value(to + index, held)
+        index = index + 1
+    }
+}
+
+func _each_range_member(member: Spite.AttributeDeclaration, start: Integer, end: Integer) {
+    var index = start
+    while index < end {
+        var item = _read_value(index)
+        item.attributes[member].value
+        index = index + 1
+    }
 }
 
 func _json_of(held: $element_type): String {

@@ -1,10 +1,10 @@
-var _opaque_alpha_byte = 255
-var _lowercase_f_code = 102
 var red: Float
-
 var green: Float
 var blue: Float
 var alpha: Float
+
+var _opaque_alpha_byte = 255
+var _lowercase_f_code = 102
 
 func Color(new_red: Float, new_green: Float, new_blue: Float, new_alpha: Float) {
     red = new_red
@@ -51,22 +51,6 @@ func to_standard_rgb(): Color {
     return Color(standard_red, standard_green, standard_blue, alpha)
 }
 
-func _channel_to_linear(channel: Float): Float {
-    if channel <= 0.04045 {
-        return channel / 12.92
-    }
-    var shifted = (channel + 0.055) / 1.055
-    return shifted.power(2.4)
-}
-
-func _channel_to_standard(channel: Float): Float {
-    if channel <= 0.0031308 {
-        return channel * 12.92
-    }
-    var raised = channel.power(0.41666666)
-    return 1.055 * raised - 0.055
-}
-
 func to_hexadecimal_string(): String {
     var red_text = _byte_hex(red)
     var green_text = _byte_hex(green)
@@ -102,305 +86,8 @@ func to_hsl_string(): String {
     return held._hsl_text()
 }
 
-func _hsl_text(): String {
-    var highest = red.maximum(green)
-    highest = highest.maximum(blue)
-    var lowest = red.minimum(green)
-    lowest = lowest.minimum(blue)
-    var lightness = (highest + lowest) * 0.5
-    var spread = highest - lowest
-    var saturation = 0.0
-    var hue = 0.0
-    if spread > 0.0 {
-        var centered = 2.0 * lightness - 1.0
-        var centered_size = centered.absolute()
-        var denominator = 1.0 - centered_size
-        saturation = spread / denominator
-        hue = _hue_of(highest, spread)
-    }
-    var hue_text = _rounded(hue, 10.0)
-    var saturation_text = _rounded(saturation * 100.0, 10.0)
-    var lightness_text = _rounded(lightness * 100.0, 10.0)
-    var alpha_byte = _byte_of(alpha)
-    if alpha_byte == _opaque_alpha_byte {
-        return "hsl({hue_text}, {saturation_text}%, {lightness_text}%)"
-    }
-    var alpha_rounded = _rounded(alpha, 1000.0)
-    return "hsla({hue_text}, {saturation_text}%, {lightness_text}%, {alpha_rounded})"
-}
-
-func _hue_of(highest: Float, spread: Float): Float {
-    var sector = 0.0
-    if highest == red {
-        sector = (green - blue) / spread
-        if sector < 0.0 {
-            sector = sector + 6.0
-        }
-    } else if highest == green {
-        sector = (blue - red) / spread + 2.0
-    } else {
-        sector = (red - green) / spread + 4.0
-    }
-    return sector * 60.0
-}
-
-func _byte_of(channel: Float): Integer {
-    crash channel == channel
-    var held = channel.clamp(0.0, 1.0)
-    var scaled = held * 255.0
-    var fitted: Integer? = scaled.round()
-    crash fitted
-    return fitted
-}
-
-func _byte_hex(channel: Float): String {
-    var digits = "0123456789abcdef"
-    var whole = _byte_of(channel)
-    var high = whole / 16
-    var low = whole % 16
-    var high_digit = digits[high]
-    var low_digit = digits[low]
-    crash high_digit and low_digit
-    return "{high_digit}{low_digit}"
-}
-
-func _rounded(value: Float, steps: Float): Float {
-    var scaled = value * steps
-    var whole = scaled.round()
-    return whole / steps + 0.0
-}
-
 func to_string(): String {
     return to_hexadecimal_string()
-}
-
-func _four(first: Float, second: Float, third: Float, fourth: Float): List<Float> {
-    var channels = List<Float>()
-    channels.append(first)
-    channels.append(second)
-    channels.append(third)
-    channels.append(fourth)
-    return channels
-}
-
-func _channels_of(text: String): List<Float>? {
-    var trimmed = text.trim()
-    var cleaned = trimmed.lower_case()
-    if cleaned.starts_with("#") {
-        return _read_hex(cleaned)
-    }
-    if cleaned.starts_with("rgb") or cleaned.starts_with("hsl") {
-        return _read_function(cleaned)
-    }
-    var named = named_hex(cleaned)
-    var unnamed = named.is_empty()
-    fallback not unnamed
-    return _read_hex(named)
-}
-
-func _read_hex(text: String): List<Float>? {
-    var text_length = text.length()
-    var digits = text.slice(1, text_length)
-    crash digits
-    var count = digits.length()
-    fallback count == 3 or count == 4 or count == 6 or count == 8
-    var valid = _all_hex(digits)
-    fallback valid
-    if count <= 4 {
-        var short_red = _hex_value(digits, 0) * 17
-        var short_green = _hex_value(digits, 1) * 17
-        var short_blue = _hex_value(digits, 2) * 17
-        var short_alpha = _opaque_alpha_byte
-        if count == 4 {
-            short_alpha = _hex_value(digits, 3) * 17
-        }
-        return _from_bytes(short_red, short_green, short_blue, short_alpha)
-    }
-    var long_red = _hex_pair(digits, 0)
-    var long_green = _hex_pair(digits, 2)
-    var long_blue = _hex_pair(digits, 4)
-    var long_alpha = _opaque_alpha_byte
-    if count == 8 {
-        long_alpha = _hex_pair(digits, 6)
-    }
-    return _from_bytes(long_red, long_green, long_blue, long_alpha)
-}
-
-func _hex_pair(digits: String, position: Integer): Integer {
-    var high = _hex_value(digits, position)
-    var low = _hex_value(digits, position + 1)
-    return high * 16 + low
-}
-
-func _all_hex(digits: String): Boolean {
-    var index = 0
-    var valid = true
-    var digit_count = digits.length()
-    while valid and index < digit_count {
-        var value = _hex_value(digits, index)
-        valid = value >= 0
-        index = index + 1
-    }
-    return valid
-}
-
-func _hex_value(digits: String, position: Integer): Integer {
-    var code = digits.byte_at(position)
-    if code >= 48 and code <= 57 {
-        return code - 48
-    }
-    if code >= 97 and code <= _lowercase_f_code {
-        return code - 87
-    }
-    return -1
-}
-
-func _from_bytes(red_byte: Integer, green_byte: Integer, blue_byte: Integer, alpha_byte: Integer): List<Float> {
-    var red_share: Float = red_byte
-    var green_share: Float = green_byte
-    var blue_share: Float = blue_byte
-    var alpha_share: Float = alpha_byte
-    return _four(red_share / 255.0, green_share / 255.0, blue_share / 255.0, alpha_share / 255.0)
-}
-
-func _read_function(text: String): List<Float>? {
-    var open = text.index_of("(")
-    fallback open
-    var closed = text.ends_with(")")
-    fallback closed
-    var function_name = text.slice(0, open)
-    crash function_name
-    var is_hue = function_name == "hsl" or function_name == "hsla"
-    fallback is_hue or function_name == "rgb" or function_name == "rgba"
-    var text_length = text.length()
-    var inside = text.slice(open + 1, text_length - 1)
-    crash inside
-    var commas_removed = inside.replace(",", " ")
-    var spaced = commas_removed.replace("/", " ")
-    var parts = _pieces(spaced)
-    var part_count = parts.count()
-    fallback part_count == 3 or part_count == 4
-    var first = parts[0]
-    var second = parts[1]
-    var third = parts[2]
-    crash first
-    crash second
-    crash third
-    var alpha_read = 1.0
-    if part_count == 4 {
-        var fourth = parts[3]
-        crash fourth
-        var alpha_share = _fraction(fourth, 1.0)
-        fallback alpha_share
-        var alpha_value: Float = alpha_share
-        alpha_read = alpha_value
-    }
-    if is_hue {
-        var hue = _number_of(first)
-        var saturation = _fraction(second, 100.0)
-        var lightness = _fraction(third, 100.0)
-        fallback hue
-        fallback saturation
-        fallback lightness
-        var hue_degrees: Float = hue
-        var saturation_share: Float = saturation
-        var lightness_share: Float = lightness
-        return _from_hue(hue_degrees, saturation_share, lightness_share, alpha_read)
-    }
-    var red_read = _fraction(first, 255.0)
-    var green_read = _fraction(second, 255.0)
-    var blue_read = _fraction(third, 255.0)
-    fallback red_read
-    fallback green_read
-    fallback blue_read
-    var red_share: Float = red_read
-    var green_share: Float = green_read
-    var blue_share: Float = blue_read
-    return _four(red_share, green_share, blue_share, alpha_read)
-}
-
-func _pieces(spaced: String): List<String> {
-    var split_pieces = spaced.split(" ")
-    var kept = List<String>()
-    var index = 0
-    while index < split_pieces.count() {
-        var piece = split_pieces[index]
-        var empty = piece.is_empty()
-        if not empty {
-            kept.append(piece)
-        }
-        index = index + 1
-    }
-    return kept
-}
-
-func _without_unit(part: String): String {
-    var part_length = part.length()
-    if part.ends_with("%") {
-        var sliced = part.slice(0, part_length - 1)
-        crash sliced
-        return sliced
-    }
-    if part.ends_with("deg") {
-        var sliced = part.slice(0, part_length - 3)
-        crash sliced
-        return sliced
-    }
-    return part
-}
-
-func _number_of(part: String): Float? {
-    return _without_unit(part)
-}
-
-func _fraction(part: String, whole: Float): Float? {
-    var value = _number_of(part)
-    fallback value
-    var share = value / whole
-    if part.ends_with("%") {
-        share = value / 100.0
-    }
-    return share.clamp(0.0, 1.0)
-}
-
-func _from_hue(hue: Float, saturation: Float, lightness: Float, alpha_part: Float): List<Float> {
-    var turns = hue / 360.0
-    var whole_turns = turns.floor()
-    var sector = (turns - whole_turns) * 6.0
-    var centered = 2.0 * lightness - 1.0
-    var centered_size = centered.absolute()
-    var lightness_share = 1.0 - centered_size
-    var chroma = lightness_share * saturation
-    var half_sector = sector * 0.5
-    var half_floor = half_sector.floor()
-    var within_pair = (half_sector - half_floor) * 2.0
-    var sector_share = within_pair - 1.0
-    var sector_size = sector_share.absolute()
-    var middle = chroma * (1.0 - sector_size)
-    var red_part = 0.0
-    var green_part = 0.0
-    var blue_part = 0.0
-    if sector < 1.0 {
-        red_part = chroma
-        green_part = middle
-    } else if sector < 2.0 {
-        red_part = middle
-        green_part = chroma
-    } else if sector < 3.0 {
-        green_part = chroma
-        blue_part = middle
-    } else if sector < 4.0 {
-        green_part = middle
-        blue_part = chroma
-    } else if sector < 5.0 {
-        red_part = middle
-        blue_part = chroma
-    } else {
-        red_part = chroma
-        blue_part = middle
-    }
-    var lift = lightness - chroma * 0.5
-    return _four(red_part + lift, green_part + lift, blue_part + lift, alpha_part)
 }
 
 func named_hex(name: String): String {
@@ -717,4 +404,317 @@ func named_hex(name: String): String {
         index = index + 1
     }
     return ""
+}
+
+func _channel_to_linear(channel: Float): Float {
+    if channel <= 0.04045 {
+        return channel / 12.92
+    }
+    var shifted = (channel + 0.055) / 1.055
+    return shifted.power(2.4)
+}
+
+func _channel_to_standard(channel: Float): Float {
+    if channel <= 0.0031308 {
+        return channel * 12.92
+    }
+    var raised = channel.power(0.41666666)
+    return 1.055 * raised - 0.055
+}
+
+func _hsl_text(): String {
+    var highest = red.maximum(green)
+    highest = highest.maximum(blue)
+    var lowest = red.minimum(green)
+    lowest = lowest.minimum(blue)
+    var lightness = (highest + lowest) * 0.5
+    var spread = highest - lowest
+    var saturation = 0.0
+    var hue = 0.0
+    if spread > 0.0 {
+        var centered = 2.0 * lightness - 1.0
+        var centered_size = centered.absolute()
+        var denominator = 1.0 - centered_size
+        saturation = spread / denominator
+        hue = _hue_of(highest, spread)
+    }
+    var hue_text = _rounded(hue, 10.0)
+    var saturation_text = _rounded(saturation * 100.0, 10.0)
+    var lightness_text = _rounded(lightness * 100.0, 10.0)
+    var alpha_byte = _byte_of(alpha)
+    if alpha_byte == _opaque_alpha_byte {
+        return "hsl({hue_text}, {saturation_text}%, {lightness_text}%)"
+    }
+    var alpha_rounded = _rounded(alpha, 1000.0)
+    return "hsla({hue_text}, {saturation_text}%, {lightness_text}%, {alpha_rounded})"
+}
+
+func _hue_of(highest: Float, spread: Float): Float {
+    var sector = 0.0
+    if highest == red {
+        sector = (green - blue) / spread
+        if sector < 0.0 {
+            sector = sector + 6.0
+        }
+    } else if highest == green {
+        sector = (blue - red) / spread + 2.0
+    } else {
+        sector = (red - green) / spread + 4.0
+    }
+    return sector * 60.0
+}
+
+func _byte_of(channel: Float): Integer {
+    crash channel == channel
+    var held = channel.clamp(0.0, 1.0)
+    var scaled = held * 255.0
+    var fitted: Integer? = scaled.round()
+    crash fitted
+    return fitted
+}
+
+func _byte_hex(channel: Float): String {
+    var digits = "0123456789abcdef"
+    var whole = _byte_of(channel)
+    var high = whole / 16
+    var low = whole % 16
+    var high_digit = digits[high]
+    var low_digit = digits[low]
+    crash high_digit and low_digit
+    return "{high_digit}{low_digit}"
+}
+
+func _rounded(value: Float, steps: Float): Float {
+    var scaled = value * steps
+    var whole = scaled.round()
+    return whole / steps + 0.0
+}
+
+func _four(first: Float, second: Float, third: Float, fourth: Float): List<Float> {
+    var channels = List<Float>()
+    channels.append(first)
+    channels.append(second)
+    channels.append(third)
+    channels.append(fourth)
+    return channels
+}
+
+func _channels_of(text: String): List<Float>? {
+    var trimmed = text.trim()
+    var cleaned = trimmed.lower_case()
+    if cleaned.starts_with("#") {
+        return _read_hex(cleaned)
+    }
+    if cleaned.starts_with("rgb") or cleaned.starts_with("hsl") {
+        return _read_function(cleaned)
+    }
+    var named = named_hex(cleaned)
+    var unnamed = named.is_empty()
+    fallback not unnamed
+    return _read_hex(named)
+}
+
+func _read_hex(text: String): List<Float>? {
+    var text_length = text.length()
+    var digits = text.slice(1, text_length)
+    crash digits
+    var count = digits.length()
+    fallback count == 3 or count == 4 or count == 6 or count == 8
+    var valid = _all_hex(digits)
+    fallback valid
+    if count <= 4 {
+        var short_red = _hex_value(digits, 0) * 17
+        var short_green = _hex_value(digits, 1) * 17
+        var short_blue = _hex_value(digits, 2) * 17
+        var short_alpha = _opaque_alpha_byte
+        if count == 4 {
+            short_alpha = _hex_value(digits, 3) * 17
+        }
+        return _from_bytes(short_red, short_green, short_blue, short_alpha)
+    }
+    var long_red = _hex_pair(digits, 0)
+    var long_green = _hex_pair(digits, 2)
+    var long_blue = _hex_pair(digits, 4)
+    var long_alpha = _opaque_alpha_byte
+    if count == 8 {
+        long_alpha = _hex_pair(digits, 6)
+    }
+    return _from_bytes(long_red, long_green, long_blue, long_alpha)
+}
+
+func _hex_pair(digits: String, position: Integer): Integer {
+    var high = _hex_value(digits, position)
+    var low = _hex_value(digits, position + 1)
+    return high * 16 + low
+}
+
+func _all_hex(digits: String): Boolean {
+    var index = 0
+    var valid = true
+    var digit_count = digits.length()
+    while valid and index < digit_count {
+        var value = _hex_value(digits, index)
+        valid = value >= 0
+        index = index + 1
+    }
+    return valid
+}
+
+func _hex_value(digits: String, position: Integer): Integer {
+    var code = digits.byte_at(position)
+    if code >= 48 and code <= 57 {
+        return code - 48
+    }
+    if code >= 97 and code <= _lowercase_f_code {
+        return code - 87
+    }
+    return -1
+}
+
+func _from_bytes(red_byte: Integer, green_byte: Integer, blue_byte: Integer, alpha_byte: Integer): List<Float> {
+    var red_share: Float = red_byte
+    var green_share: Float = green_byte
+    var blue_share: Float = blue_byte
+    var alpha_share: Float = alpha_byte
+    return _four(red_share / 255.0, green_share / 255.0, blue_share / 255.0, alpha_share / 255.0)
+}
+
+func _read_function(text: String): List<Float>? {
+    var open = text.index_of("(")
+    fallback open
+    var closed = text.ends_with(")")
+    fallback closed
+    var function_name = text.slice(0, open)
+    crash function_name
+    var is_hue = function_name == "hsl" or function_name == "hsla"
+    fallback is_hue or function_name == "rgb" or function_name == "rgba"
+    var text_length = text.length()
+    var inside = text.slice(open + 1, text_length - 1)
+    crash inside
+    var commas_removed = inside.replace(",", " ")
+    var spaced = commas_removed.replace("/", " ")
+    var parts = _pieces(spaced)
+    var part_count = parts.count()
+    fallback part_count == 3 or part_count == 4
+    var first = parts[0]
+    var second = parts[1]
+    var third = parts[2]
+    crash first
+    crash second
+    crash third
+    var alpha_read = 1.0
+    if part_count == 4 {
+        var fourth = parts[3]
+        crash fourth
+        var alpha_share = _fraction(fourth, 1.0)
+        fallback alpha_share
+        var alpha_value: Float = alpha_share
+        alpha_read = alpha_value
+    }
+    if is_hue {
+        var hue = _number_of(first)
+        var saturation = _fraction(second, 100.0)
+        var lightness = _fraction(third, 100.0)
+        fallback hue
+        fallback saturation
+        fallback lightness
+        var hue_degrees: Float = hue
+        var saturation_share: Float = saturation
+        var lightness_share: Float = lightness
+        return _from_hue(hue_degrees, saturation_share, lightness_share, alpha_read)
+    }
+    var red_read = _fraction(first, 255.0)
+    var green_read = _fraction(second, 255.0)
+    var blue_read = _fraction(third, 255.0)
+    fallback red_read
+    fallback green_read
+    fallback blue_read
+    var red_share: Float = red_read
+    var green_share: Float = green_read
+    var blue_share: Float = blue_read
+    return _four(red_share, green_share, blue_share, alpha_read)
+}
+
+func _pieces(spaced: String): List<String> {
+    var split_pieces = spaced.split(" ")
+    var kept = List<String>()
+    var index = 0
+    while index < split_pieces.count() {
+        var piece = split_pieces[index]
+        var empty = piece.is_empty()
+        if not empty {
+            kept.append(piece)
+        }
+        index = index + 1
+    }
+    return kept
+}
+
+func _without_unit(part: String): String {
+    var part_length = part.length()
+    if part.ends_with("%") {
+        var sliced = part.slice(0, part_length - 1)
+        crash sliced
+        return sliced
+    }
+    if part.ends_with("deg") {
+        var sliced = part.slice(0, part_length - 3)
+        crash sliced
+        return sliced
+    }
+    return part
+}
+
+func _number_of(part: String): Float? {
+    return _without_unit(part)
+}
+
+func _fraction(part: String, whole: Float): Float? {
+    var value = _number_of(part)
+    fallback value
+    var share = value / whole
+    if part.ends_with("%") {
+        share = value / 100.0
+    }
+    return share.clamp(0.0, 1.0)
+}
+
+func _from_hue(hue: Float, saturation: Float, lightness: Float, alpha_part: Float): List<Float> {
+    var turns = hue / 360.0
+    var whole_turns = turns.floor()
+    var sector = (turns - whole_turns) * 6.0
+    var centered = 2.0 * lightness - 1.0
+    var centered_size = centered.absolute()
+    var lightness_share = 1.0 - centered_size
+    var chroma = lightness_share * saturation
+    var half_sector = sector * 0.5
+    var half_floor = half_sector.floor()
+    var within_pair = (half_sector - half_floor) * 2.0
+    var sector_share = within_pair - 1.0
+    var sector_size = sector_share.absolute()
+    var middle = chroma * (1.0 - sector_size)
+    var red_part = 0.0
+    var green_part = 0.0
+    var blue_part = 0.0
+    if sector < 1.0 {
+        red_part = chroma
+        green_part = middle
+    } else if sector < 2.0 {
+        red_part = middle
+        green_part = chroma
+    } else if sector < 3.0 {
+        green_part = chroma
+        blue_part = middle
+    } else if sector < 4.0 {
+        green_part = middle
+        blue_part = chroma
+    } else if sector < 5.0 {
+        red_part = middle
+        blue_part = chroma
+    } else {
+        red_part = chroma
+        blue_part = middle
+    }
+    var lift = lightness - chroma * 0.5
+    return _four(red_part + lift, green_part + lift, blue_part + lift, alpha_part)
 }
