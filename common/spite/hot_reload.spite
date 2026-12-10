@@ -112,6 +112,9 @@ func reload_now(): String {
     if not answered and (quiet or _runs_alone()) {
         answered = _waited_for_the_server(executable, address)
     }
+    if not answered and quiet {
+        return refused("the compile server did not answer, so the line was not compiled: send it again once the server listens")
+    }
     if not answered {
         return _waits_for_the_server_now()
     }

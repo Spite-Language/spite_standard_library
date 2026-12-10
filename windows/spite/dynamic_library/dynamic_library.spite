@@ -52,8 +52,7 @@ func _exports_in_the_image(): List<DynamicLibrary.Export> {
         var address = handle + function_place
         var is_forwarded = function_place >= directory_at and function_place < directory_at + directory_size
         if is_forwarded {
-            var forwarding = _text_at(handle + function_place)
-            address = _forwarded_address(forwarding)
+            address = _forwarded_address(name)
         }
         var export = DynamicLibrary.Export(name, address)
         found.append(export)
@@ -89,18 +88,22 @@ func _bytes_at(address: Long, size: Integer): Buffer {
 }
 
 # https://github.com/Spite-Language/spite_documentation/blob/master/foreign_libraries.md#what-a-library-exports
-func _forwarded_address(forwarding: String): Long {
-    var parts = forwarding.split(".")
-    var module = parts[0]
-    var wanted = parts[1]
-    crash module and wanted
-    fallback not wanted.starts_with("#")
-    var library = DynamicLibrary()
-    var opened = library.load_file("{module}.dll")
+func _forwarded_address(name: String): Long {
+    var system = DynamicLibrary()
+    var opened = system.load_file("kernel32.dll")
     fallback opened
-    var found = library.exports.find_by_name(wanted)
-    if found {
-        return found.address
-    }
-    return 0
+    system.declarations["procedure_address"] = DynamicLibrary.FunctionDeclaration(
+        "GetProcAddress",
+        [
+            DynamicLibrary.Argument("module", DynamicLibrary.CPointer),
+            DynamicLibrary.Argument("name", DynamicLibrary.CString),
+        ],
+        DynamicLibrary.CPointer,
+    )
+    var declared = system.declarations["procedure_address"]
+    fallback declared
+    var call = DynamicLibrary.Call(declared)
+    call.arguments["module"] = handle
+    call.arguments["name"] = name
+    return call.call()
 }
