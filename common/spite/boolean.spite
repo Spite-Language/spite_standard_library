@@ -10,6 +10,11 @@ func Boolean(from: Json.Value): Boolean? {
     return from.is_true
 }
 
+# https://github.com/Spite-Language/spite_documentation/blob/master/foreign_libraries.md#c-classes
+func Boolean(from: DynamicLibrary.CBool): Boolean? {
+    return from._value != 0
+}
+
 # https://github.com/Spite-Language/spite_documentation/blob/master/memory.md#the-numbers
 func set_this(value: Long) {
     crash value >= _smallest_value and value <= _largest_value

@@ -10,6 +10,11 @@ func Integer(from: Json.Value): Integer? {
     return from.text
 }
 
+# https://github.com/Spite-Language/spite_documentation/blob/master/foreign_libraries.md#c-classes
+func Integer(from: DynamicLibrary.CInt): Integer? {
+    return from._value
+}
+
 func Integer(from: Null): Integer? {
     return 0
 }
