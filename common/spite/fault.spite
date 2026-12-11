@@ -65,7 +65,7 @@ func program_place(address: Long): String {
         if address >= start and address < end {
             var record_count = _read_long(record)
             var record_offset = address - start
-            return place_in(record_count, record + 32, record_offset)
+            return place_in(record_count, record + 40, record_offset)
         }
         record = _read_long(record + 8)
     }
@@ -272,6 +272,18 @@ func call_text_index(table: Long, offset: Long): Long {
     return found.shifted_right(32)
 }
 
+# https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#crash-reports-inside-reloaded-code
+func reloaded_call_text(address: Long): String {
+    var record = reload_record_of(address)
+    fallback record != 0
+    var calls = _read_long(record + 32)
+    fallback calls != 0
+    var start = _read_long(record + 16)
+    var found = call_text_index(calls, address - start)
+    fallback found >= 0
+    return call_text(calls, found)
+}
+
 func call_text(table: Long, index: Long): String {
     var count = _read_long(table)
     var texts = table + 8 + count * 8
@@ -368,7 +380,7 @@ func reloaded_function(address: Long): String {
     fallback record != 0
     var record_count = _read_long(record)
     var start = _read_long(record + 16)
-    var place = place_in(record_count, record + 32, address - start)
+    var place = place_in(record_count, record + 40, address - start)
     var fields = place.split("\t")
     var class_name = fields[1]
     var function_name = fields[2]
@@ -472,9 +484,14 @@ func _frames_from(start: Long): String {
         var returned = _read_long(at + 8)
         var offset = returned - code_start
         var found = call_text_index(table, offset)
-        walking = found >= -1
+        var text = ""
         if found >= 0 {
-            var text = call_text(table, found)
+            text = call_text(table, found)
+        } else {
+            text = reloaded_call_text(returned)
+        }
+        walking = found >= -1 or not text.is_empty()
+        if not text.is_empty() {
             var frame_lines = text.split("\n")
             var index = 0
             while index < frame_lines.count() {
