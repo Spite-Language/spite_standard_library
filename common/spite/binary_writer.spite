@@ -1,8 +1,6 @@
 generic $value_type
 
 var _bytes: Buffer? = null
-var _walked = 0
-var _found = 0
 var _low_byte_mask = 255
 var _low_short_mask = 65535
 
@@ -57,6 +55,8 @@ func _append(value: $value_type, bytes: Buffer) {
         _write_buffer(value)
     } else if $value_type == Enum {
         _write_enum(value)
+    } else if $value_type == Spite.Class {
+        _write_long(value.fingerprint)
     } else if $value_type == List {
         _write_list(value)
     } else if $value_type == Dictionary {
@@ -66,13 +66,39 @@ func _append(value: $value_type, bytes: Buffer) {
     }
 }
 
+# https://github.com/Spite-Language/spite_documentation/blob/master/json.md#an-enum-crosses-as-its-number
 func _write_enum(shown: $value_type) {
+    var number: Integer = shown
+    var width = _enum_width()
+    if width == 1 {
+        _write_byte(number)
+    } else if width == 2 {
+        _write_short(number)
+    } else {
+        _write_integer(number)
+    }
+}
+
+# https://github.com/Spite-Language/spite_documentation/blob/master/json.md#an-enum-crosses-as-its-number
+func _enum_width(): Integer {
     var values = $value_type.values
-    var place = values.index_of(shown)
-    crash place
-    _walked = values.count()
-    _found = place
-    _write_index()
+    var smallest = 0
+    var largest = 0
+    var index = 0
+    while index < values.count() {
+        var value = values[index]
+        crash value
+        var value_number: Integer = value
+        smallest = smallest.minimum(value_number)
+        largest = largest.maximum(value_number)
+        index = index + 1
+    }
+    if smallest >= 0 and largest <= _low_byte_mask {
+        return 1
+    } else if smallest >= 0 and largest <= _low_short_mask {
+        return 2
+    }
+    return 4
 }
 
 func _write_list(value: $value_type) {
@@ -179,16 +205,6 @@ func _write_buffer(bytes: Buffer) {
     _write_count(count)
     var target = _target()
     target.append_buffer(bytes, 0, count)
-}
-
-func _write_index() {
-    if _walked <= 256 {
-        _write_byte(_found)
-    } else if _walked <= 65536 {
-        _write_short(_found)
-    } else {
-        _write_integer(_found)
-    }
 }
 
 func _target(): Buffer {

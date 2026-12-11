@@ -1,5 +1,4 @@
 # https://github.com/Spite-Language/spite_documentation/blob/master/compiler.md#linux-builds
-var _system = Linux.Kernel()
 var _image_start: Long = 4194304
 var _image_reach: Long = 2147483648
 var _standard_input = -10
@@ -18,9 +17,10 @@ func _module_handle_ex(_flags: Integer, address: Long, room: Buffer): Integer {
 
 # https://github.com/Spite-Language/spite_documentation/blob/master/foreign_libraries.md#rooms
 func _module_file_name(_module: Long): String {
+    var system = Linux.Kernel()
     var room = DynamicLibrary.CBuffer(_longest_path)
     var size: Long = _longest_path
-    var arrived = _system.read_link_into("/proc/self/exe", room, size)
+    var arrived = system.read_link_into("/proc/self/exe", room, size)
     fallback arrived > 0
     var counted: Integer? = arrived
     crash counted
@@ -40,7 +40,8 @@ func _standard_handle(kind: Integer): Long {
 }
 
 func _write_file(handle: Long, text: String, length: Integer, _written: Buffer, _overlapped: Long) {
-    _system.write(handle, text, length)
+    var system = Linux.Kernel()
+    system.write(handle, text, length)
 }
 
 func _create_file(
@@ -52,7 +53,8 @@ func _create_file(
     _flags: Integer,
     _template: Long,
 ): Long {
-    var file: Integer = _system.open(path, 0, 0)
+    var system = Linux.Kernel()
+    var file: Integer = system.open(path, 0, 0)
     if file < 0 {
         return -1
     }
@@ -60,8 +62,9 @@ func _create_file(
 }
 
 func _file_size(handle: Long, _high: Long): Integer {
-    var size: Long = _system.seek(handle, 0, 2)
-    var rewound: Long = _system.seek(handle, 0, 0)
+    var system = Linux.Kernel()
+    var size: Long = system.seek(handle, 0, 2)
+    var rewound: Long = system.seek(handle, 0, 0)
     fallback rewound == 0
     var counted: Integer? = size
     fallback counted
@@ -69,11 +72,13 @@ func _file_size(handle: Long, _high: Long): Integer {
 }
 
 func _close_handle(handle: Long) {
-    _system.close(handle)
+    var system = Linux.Kernel()
+    system.close(handle)
 }
 
 func _read_file(handle: Long, room: Buffer, size: Integer, read: Buffer, _overlapped: Long) {
-    var got = _system.read(handle, room, size)
+    var system = Linux.Kernel()
+    var got = system.read(handle, room, size)
     var got_count: Integer? = got
     if got_count and got_count > 0 {
         read.write_integer_little_endian_at(0, got_count)
