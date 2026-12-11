@@ -66,6 +66,13 @@ func _open_handle(mode: String): Long {
     return _open_file(wide_path, wide_mode)
 }
 
+func get_is_executable(): Boolean {
+    return false
+}
+
+func set_is_executable(_value: Boolean) {
+}
+
 func _close_handle(handle: Long): Integer {
     return library.close_handle(handle)
 }

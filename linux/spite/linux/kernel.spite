@@ -129,6 +129,14 @@ func Kernel() {
         ],
         DynamicLibrary.CInt,
     )
+    _library.declarations["change_mode"] = DynamicLibrary.FunctionDeclaration(
+        "chmod",
+        [
+            DynamicLibrary.Argument("path", DynamicLibrary.CString),
+            DynamicLibrary.Argument("mode", DynamicLibrary.CInt),
+        ],
+        Nothing,
+    )
     _library.declarations["make_directory"] = DynamicLibrary.FunctionDeclaration(
         "mkdir",
         [
@@ -611,6 +619,13 @@ func lock_file(file: Integer, operation: Integer): Integer {
     call.arguments["file"] = file
     call.arguments["operation"] = operation
     return call.call()
+}
+
+func change_mode(path: String, mode: Integer) {
+    var call = DynamicLibrary.Call(_library.declarations["change_mode"])
+    call.arguments["path"] = path
+    call.arguments["mode"] = mode
+    call.call()
 }
 
 func make_directory(path: String, mode: Integer): Integer {
