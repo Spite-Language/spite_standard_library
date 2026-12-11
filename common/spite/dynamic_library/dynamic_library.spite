@@ -13,8 +13,7 @@ func load_file(path: String): Boolean {
 
 # https://github.com/Spite-Language/spite_documentation/blob/master/foreign_libraries.md#what-a-library-exports
 func get_exports(): List<DynamicLibrary.Export> {
-    var nothing_exported = List<DynamicLibrary.Export>()
-    return nothing_exported
+    return List<DynamicLibrary.Export>()
 }
 
 func drop() {
