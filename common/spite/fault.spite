@@ -284,6 +284,17 @@ func reloaded_call_text(address: Long): String {
     return call_text(calls, found)
 }
 
+# https://github.com/Spite-Language/spite_compiler/blob/master/HOT_RELOAD.md#crash-reports-inside-reloaded-code
+func is_a_reloaded_call(address: Long): Boolean {
+    var record = reload_record_of(address)
+    fallback record != 0
+    var calls = _read_long(record + 32)
+    fallback calls != 0
+    var start = _read_long(record + 16)
+    var found = call_text_index(calls, address - start)
+    return found >= -1
+}
+
 func call_text(table: Long, index: Long): String {
     var count = _read_long(table)
     var texts = table + 8 + count * 8
@@ -487,10 +498,12 @@ func _frames_from(start: Long): String {
         var text = ""
         if found >= 0 {
             text = call_text(table, found)
-        } else {
+        }
+        var reloaded = found < -1 and is_a_reloaded_call(returned)
+        if reloaded {
             text = reloaded_call_text(returned)
         }
-        walking = found >= -1 or not text.is_empty()
+        walking = found >= -1 or reloaded
         if not text.is_empty() {
             var frame_lines = text.split("\n")
             var index = 0
