@@ -6,6 +6,10 @@ var _name_pointer_marker = 192
 
 # https://github.com/Spite-Language/spite_documentation/blob/master/compiler.md#linux-builds
 func resolve_ip_addresses(): List<IpAddress> {
+    var literal = IpAddress()
+    if literal._read_text(this) {
+        return [literal]
+    }
     var from_hosts = _addresses_in_hosts()
     if not from_hosts.is_empty() {
         return from_hosts
