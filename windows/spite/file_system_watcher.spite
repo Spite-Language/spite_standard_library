@@ -65,7 +65,7 @@ func _zeroed(size: Integer): Buffer {
 
 func _open_watch(folder: String, root: String, file_name: String): Boolean {
     var no_value: Long = 0
-    var wide_folder = folder._to_wide()
+    var wide_folder = folder._long_path()._to_wide()
     var handle = _create_file(
         wide_folder,
         1,
@@ -194,7 +194,7 @@ func _note_notice(watching: Integer, name: String, action: Integer) {
         return
     }
     var path = _joined(root, name)
-    var wide_path = path._to_wide()
+    var wide_path = path._long_path()._to_wide()
     var attributes = _file_attributes(wide_path)
     var is_folder = attributes != -1 and attributes.bits_and(16) != 0
     if action != 3 or not is_folder {

@@ -6,6 +6,10 @@ var _write_create_append = 1089
 var _read_write_create = 66
 var _close_on_exec = 524288
 var _new_file_mode = 420
+var _permission_bits = 4095
+var _readable_bits = 292
+var _runnable_bits = 73
+var _read_to_run_shift = 2
 var _current_directory = -100
 var _status_size = 256
 var _basic_status = 2047
@@ -184,6 +188,29 @@ func _modified_nanoseconds_since_1970(): Long? {
     crash seconds and nanoseconds
     var part: Long = nanoseconds
     return seconds * _nanoseconds_per_second + part
+}
+
+func get_is_executable(): Boolean {
+    var status = _status_of(path)
+    fallback status
+    var mode = _mode_in(status)
+    return mode.bits_and(_runnable_bits) != 0
+}
+
+func set_is_executable(value: Boolean) {
+    var status = _status_of(path)
+    fallback status
+    var mode = _mode_in(status)
+    var permissions = mode.bits_and(_permission_bits)
+    var run_bits_cleared = _runnable_bits.bits_inverted()
+    var not_runnable = permissions.bits_and(run_bits_cleared)
+    var changed = not_runnable
+    if value {
+        var readable = permissions.bits_and(_readable_bits)
+        var runnable = readable.shifted_right(_read_to_run_shift)
+        changed = not_runnable.bits_or(runnable)
+    }
+    _system.change_mode(path, changed)
 }
 
 func _status_of(of_path: String): Buffer? {

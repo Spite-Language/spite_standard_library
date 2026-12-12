@@ -158,17 +158,16 @@ func _note_notice(number: Integer, mask: Integer, name: String) {
     }
     var path = _joined(folder, name)
     var made_a_folder = mask.bits_and(_is_a_folder) != 0 and mask.bits_and(_made + _moved_in) != 0
-    if made_a_folder {
-        _watch_tree(path, root)
-    }
     _note(path)
+    if made_a_folder {
+        fallback _watch_tree(path, root)
+    }
 }
 
 func _note_every_root() {
     var index = 0
     while index < _roots.count() {
         var root = _roots[index]
-        crash root
         _note(root)
         index = index + 1
     }
@@ -193,5 +192,6 @@ func _wait_for_event(waiting_at_most: Duration?) {
         waiting.append_integer_little_endian(_readable)
         count = 1
     }
-    _system.poll(waiting, count, milliseconds)
+    var ready = _system.poll(waiting, count, milliseconds)
+    crash ready >= 0 or ready == _interrupted
 }

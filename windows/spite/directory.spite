@@ -14,7 +14,7 @@ func exists(): Boolean {
             return false
         }
     }
-    var wide_path = path._to_wide()
+    var wide_path = path._long_path()._to_wide()
     var attributes = _file_attributes(wide_path)
     return attributes != -1 and attributes.bits_and(16) != 0
 }
@@ -24,25 +24,27 @@ func create(): Boolean {
         var place = _place_on_a_volume()
         fallback not place
     }
-    var wide_path = path._to_wide()
+    var wide_path = path._long_path()._to_wide()
     var created = _create_directory(wide_path, 0)
     return created != 0 or exists()
 }
 
 func remove(): Boolean {
-    var wide_path = path._to_wide()
+    var wide_path = path._long_path()._to_wide()
     var removed = _remove_directory(wide_path)
     return removed != 0
 }
 
 func _is_a_link(): Boolean {
-    var wide_path = path._to_wide()
+    var wide_path = path._long_path()._to_wide()
     var attributes = _file_attributes(wide_path)
     return attributes != -1 and attributes.bits_and(_reparse_point) != 0
 }
 
 func _rename_to(new_path: String): Boolean {
-    return kernel.move_file(path, new_path, 0)
+    var from = path._long_path()
+    var to = new_path._long_path()
+    return kernel.move_file(from, to, 0)
 }
 
 func _entry_names(want_folders: Boolean): List<String>? {
@@ -55,7 +57,7 @@ func _entry_names(want_folders: Boolean): List<String>? {
     var names = List<String>()
     var found = Buffer(_find_data_bytes)
     var pattern = "{path}/*"
-    var wide_pattern = pattern._to_wide()
+    var wide_pattern = pattern._long_path()._to_wide()
     var search = _find_first_file(wide_pattern, found)
     fallback search != -1
     var readable = true

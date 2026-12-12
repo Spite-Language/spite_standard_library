@@ -211,6 +211,20 @@ func remove() {
     _tell_down()
 }
 
+func remove_children(start: Integer, count: Integer) {
+    var first = start
+    if first < 0 {
+        first = 0
+    }
+    var removed = 0
+    while removed < count and first < _children.count() {
+        var child = _children[first]
+        crash child
+        child.node.remove()
+        removed = removed + 1
+    }
+}
+
 func _key_of(owner: $tree_type): String? {
     fallback owner.class.satisfies_type(Keyed)
     return owner.key
